@@ -1,0 +1,62 @@
+# 09 — Plano de Testes e Definição de Pronto
+
+## Estratégia (pirâmide)
+| Nível | O que testa | Ferramenta | Onde |
+|---|---|---|---|
+| **Unitário** | Regras musicais, mapeamento de instrumento, geração/validação de exercícios | Vitest | `src/core/**`, `src/exercises/**` |
+| **Componente** | Renderização do braço, lição, exercício | Vitest + Testing Library | `src/ui/**` |
+| **Integração** | Carregar lição → mostrar no braço → exercício → salvar progresso | Vitest | `tests/integration/` |
+| **E2E (leve)** | Fluxo principal no navegador | Playwright | `tests/e2e/` |
+| **Manual** | Áudio, latência, uso no celular, offline | Checklist por release | `docs/` |
+
+O foco está no **núcleo** (RNF-01): muita cobertura, testes rápidos e sem DOM.
+
+## Casos de teste essenciais do núcleo (exemplos)
+**Notas e MIDI:** E2→40, A4→69, C4→60; 69→440 Hz; C#4 e Db4 têm o mesmo MIDI.
+**Intervalos:** C→E = 3ª maior (4 semitons); C→G = 5ª justa (7); E→B♭ = 5ª diminuta (6).
+**Escalas:**
+- C maior = C D E F G A B.
+- G maior = G A B C D E F♯ (grafia com F♯, não G♭).
+- F♯ maior contém E♯ (grafia correta).
+- A menor natural = A B C D E F G.
+- A pentatônica menor = A C D E G.
+**Acordes:** Cmaj7 = C E G B; Am7 = A C E G; G7 = G B D F; Bm7(♭5) = B D F A.
+**Instrumento:** guitarra padrão, corda 6 traste 0 = E2; corda 6 traste 5 = A2 (igual à corda 5 solta); corda 2 traste 1 = C4; dada a nota A3, lista todas as posições no braço.
+**Exercícios:** `find-note` nunca gera pergunta com resposta inexistente; `check` aceita todas as posições equivalentes (a mesma nota em cordas diferentes), quando a regra do exercício permitir.
+**Progresso:** salvar e recarregar mantém os dados; dado de versão antiga é migrado.
+
+**Notação:** C→Dó, D→Ré, E→Mi, F→Fá, G→Sol, A→Lá, B→Si; C♯→Dó♯; B♭→Si♭; acorde Am7 em solfejo segue a convenção do glossário; trocar o estilo não altera nenhuma altura (MIDI).
+**Violão:** afinação padrão tem as mesmas cordas soltas da guitarra; posição ↔ nota funciona nos dois instrumentos com o mesmo código.
+**Pauta:** nota real E2 aparece escrita uma oitava acima (E3) na pauta de guitarra/violão.
+
+## Testes de propriedade (opcional, avançado)
+- Para qualquer nota e escala, o número de notas geradas bate com a fórmula.
+- `noteAt(position)` e `positionsOf(note)` são inversos.
+
+## Critérios de qualidade
+- Cobertura mínima: **≥ 90% em `src/core/`**, ≥ 70% no restante.
+- Nenhum teste dependente de relógio/áudio real (usar relógio simulado).
+- Lint e checagem de tipos sem erros.
+
+## Definition of Done (história pronta)
+- [ ] Critérios de aceite da história atendidos.
+- [ ] Testes escritos e passando (unitários; integração quando fizer sentido).
+- [ ] Sem erros de lint e de tipos.
+- [ ] Termos novos incluídos no glossário.
+- [ ] Decisão arquitetural nova registrada em ADR.
+- [ ] Documentação afetada atualizada (backlog, arquitetura).
+- [ ] Revisado (PR) e mesclado; CI verde; deploy funcionando.
+- [ ] Testado manualmente no desktop e em um celular (quando envolver UI/áudio).
+
+## Paridade web e desktop (RNF-15)
+- A mesma suíte unitária, de componentes e de integração roda contra `createInMemoryPlatform()`.
+- Teste de arquitetura: falha se algo fora de `src/platform/` importar `localStorage`, `window.electron` ou módulos do shell.
+- A partir do R3: **teste de fumaça do desktop** (macOS e Windows) (abrir o app, carregar uma lição, tocar uma nota, salvar progresso, fechar e reabrir) automatizado no CI quando viável; caso contrário, no checklist manual.
+
+## Checklist manual por release
+- Áudio toca após o primeiro clique; volume e mudo funcionam.
+- Metrônomo estável por 2 minutos sem desvio perceptível.
+- Funciona em modo avião após o primeiro acesso.
+- Layout usável em 360 px.
+- Navegação por teclado nos controles principais.
+- (R3+) No app desktop: instalar/abrir em macOS e Windows, funcionar offline, áudio com latência aceitável, progresso salvo entre execuções.
