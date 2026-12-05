@@ -4,8 +4,8 @@
 
 | Release | Foco | Histórias principais |
 |---|---|---|
-| **R1 — MVP (web)** | Guitarra elétrica e violão: núcleo + braço + áudio + exercícios básicos + nível iniciante do zero + notação em letras/solfejo; camada `platform/` | US-101..104, 201, 203, 301..303, 306, 401, 402, 501, 502, 601..603, 901, 1001, 1002, 1101 |
-| **R2 — Leitura e intermediário** | Tablatura e partitura, abrir Guitar Pro e MusicXML, intermediário, técnicas | SP-01, US-701, 702, 703, 105, 304, 503, 801, 902 |
+| **R1 — MVP (web)** | Guitarra elétrica e violão: núcleo + ritmo básico + graus e I–IV–V da tonalidade maior + braço (com a primeira caixa da pentatônica) + áudio + exercícios básicos + nível iniciante do zero + notação em letras/solfejo + sequência de dias e pontuação; camada `platform/` | US-101..104, 106, 107, 201, 203, 301..303, 305, 306, 401, 402, 501, 502, 601..603, 901, 905, 1001, 1002, 1101 |
+| **R2 — Leitura e intermediário** | Tablatura e partitura, abrir Guitar Pro e MusicXML, intermediário (campo harmônico completo, modos, 5 caixas e CAGED), técnicas, estatísticas detalhadas | SP-01, US-701, 702, 703, 105, 304, 503, 801, 902 |
 | **R3 — Desktop** | App desktop para macOS e Windows, arquivos nativos e MIDI | SP-04, US-1102, 1103, 1104, 1105 |
 | **R4** | Baixo, afinações, ouvido, afinador, acompanhamento, avançado | US-205, 202, 403, 404, 604, 504 |
 | **R5** | Piano/teclado e exportação de progresso | US-204, 903 |
@@ -13,20 +13,22 @@
 Cada release deve terminar com algo **usável** pelo autor.
 
 ## Sprints sugeridos para o R1
-Duração: **1 a 2 semanas** (ajustar à disponibilidade). Capacidade inicial assumida: baixa (~8–10 pontos por sprint); recalibrar após o Sprint 1.
+Duração: **1 a 2 semanas** (ajustar à disponibilidade). Capacidade assumida: **12 a 16 pontos por sprint** (decisão do PO); recalibrar após o Sprint 1. Total do R1: 96 pontos.
 
 | Sprint | Meta | Histórias |
 |---|---|---|
-| **S0** | Fundações: repo, stack, CI, estrutura de pastas | US-1002 + setup |
-| **S1** | Núcleo musical básico | US-101, 102, 103 |
-| **S2** | Acordes + modelo de instrumento + violão | US-104, 201, 203 |
-| **S3** | Primeira tela útil: braço com escala + notação | US-301, 302, 306 |
-| **S4** | Som: tocar notas e escalas, metrônomo | US-401, 402 |
-| **S5** | Acordes no braço + primeiros exercícios | US-303, 601 |
-| **S6** | Currículo e lições iniciais + progresso | US-501, 502, 901 |
-| **S7** | Mais exercícios + PWA offline | US-602, 603, 1001 |
+| Sprint | Meta | Histórias | Pontos |
+|---|---|---|---|
+| **S0** | Fundações: repositório, stack, CI, deploy no GitHub Pages, estrutura de pastas, `LICENSE` (MIT), GitHub Projects | US-1002 + setup | 3 |
+| **S1** | Núcleo musical básico | US-101, 102, 103 | 13 |
+| **S2** | Acordes + modelo de instrumento + violão + camada `platform/` | US-104, 201, 203, 1101 | 15 |
+| **S3** | Primeira tela útil: braço com escala, primeira caixa da pentatônica e notação | US-301, 302, 305, 306 | 14 |
+| **S4** | Som, metrônomo, ritmo e graus da tonalidade | US-401, 402, 106, 107 | 14 |
+| **S5** | Acordes no braço + primeiros exercícios | US-303, 601, 602 | 13 |
+| **S6** | Currículo e lições iniciais + progresso | US-501, 502, 901 | 16 |
+| **S7** | Treino com metrônomo, sequência e pontuação, PWA offline; folga para estabilizar | US-603, 905, 1001 | 8 |
 
-A história **US-1101** (e o violão, US-203, que é só dados) (camada `platform/`) entra cedo, junto do S2 ou S6 (antes de `progress/` ser implementado, para que já use `KeyValueStore`). Ajustar a capacidade ao incluí-la.
+A **US-1101** (camada `platform/`) fica no S2 para existir bem antes de `progress/` (S6), que já nasce usando `KeyValueStore`. A US-106 (ritmo) fica no S4, junto do metrônomo, que a usa. A US-107 (graus) e a US-305 (primeira caixa) vêm antes do S6 porque as lições 3.3, 3.5 e 4.6 do currículo dependem delas. O S7 é mais leve de propósito: sobra espaço para corrigir o que aparecer ao estudar o currículo de ponta a ponta.
 
 **Marco do MVP:** fim do S7 — o autor consegue estudar o nível iniciante de ponta a ponta, na web.
 

@@ -21,11 +21,16 @@ O foco está no **núcleo** (RNF-01): muita cobertura, testes rápidos e sem DOM
 - A menor natural = A B C D E F G.
 - A pentatônica menor = A C D E G.
 **Acordes:** Cmaj7 = C E G B; Am7 = A C E G; G7 = G B D F; Bm7(♭5) = B D F A.
+**Ritmo:** em 4/4, semínima = 1 tempo, colcheia = 1/2, semicolcheia = 1/4; semínima a 60 BPM = 1 s; colcheia a 120 BPM = 0,25 s; 3/4 tem 3 tempos com acento no 1º.
+**Graus da tonalidade maior:** C maior → I–IV–V = C, F, G; G maior → G, C, D; F♯ maior → F♯, B, C♯; vii° de C maior = B diminuto; ii de D maior = Em.
+**Primeira caixa da pentatônica:** A menor → caixa 1 a partir do 5º traste (tônica na corda 6), todas as notas pertencem à escala; a mesma forma é a pentatônica de C maior; tônica que exige trastes altos ou perto da pestana gera caixa válida dentro do braço.
+**Digitações:** cada digitação de `content/voicings/` só soa notas do acorde, contém a raiz e só usa trastes existentes no instrumento.
 **Instrumento:** guitarra padrão, corda 6 traste 0 = E2; corda 6 traste 5 = A2 (igual à corda 5 solta); corda 2 traste 1 = C4; dada a nota A3, lista todas as posições no braço.
 **Exercícios:** `find-note` nunca gera pergunta com resposta inexistente; `check` aceita todas as posições equivalentes (a mesma nota em cordas diferentes), quando a regra do exercício permitir.
-**Progresso:** salvar e recarregar mantém os dados; dado de versão antiga é migrado.
+**Progresso:** salvar e recarregar mantém os dados, incluindo `settings`; dado de versão antiga é migrado.
 
-**Notação:** C→Dó, D→Ré, E→Mi, F→Fá, G→Sol, A→Lá, B→Si; C♯→Dó♯; B♭→Si♭; acorde Am7 em solfejo segue a convenção do glossário; trocar o estilo não altera nenhuma altura (MIDI).
+**Notação:** C→Dó, D→Ré, E→Mi, F→Fá, G→Sol, A→Lá, B→Si; C♯→Dó♯; B♭→Si♭; Am7→Lám7; F♯7→Fá♯7; Bm7(♭5)→Sim7(♭5); Cmaj7 → "C7M" em letras e "Dó7M" em solfejo; trocar o estilo não altera nenhuma altura (MIDI).
+**Sequência e pontuação:** com relógio simulado, estudar em dias seguidos soma a sequência; pular um dia zera; a virada de dia usa o fuso local; cada acerto soma pontos.
 **Violão:** afinação padrão tem as mesmas cordas soltas da guitarra; posição ↔ nota funciona nos dois instrumentos com o mesmo código.
 **Pauta:** nota real E2 aparece escrita uma oitava acima (E3) na pauta de guitarra/violão.
 

@@ -24,6 +24,18 @@ Registro das respostas do PO (Guilherme) à lista de dúvidas, em 04/12/2026. Ca
 | 18 | Acompanhamento | **GitHub Projects**. | Convenções, roadmap |
 | 19 | Nome | **Em aberto** (provisório: Semínima). | — |
 
+### Revisão de 04/12/2026 (após a leitura crítica dos documentos)
+
+| # | Tema | Decisão | Onde se reflete |
+|---|---|---|---|
+| 20 | Hospedagem | **GitHub Pages**. | ADR-0010, US-1002, US-1001, arquitetura |
+| 21 | Licença | **MIT para o código**; licença do conteúdo das lições continua em aberto. | ADR-0009, convenções, README |
+| 22 | Escopo extra do R1 | Entram no R1: **ritmo básico** (US-106), **acordes e graus de uma tonalidade maior, I–IV–V** (US-107) e **primeira caixa da pentatônica** (US-305). Campo harmônico completo (US-105) e as 5 caixas (US-304) ficam no R2. | Backlog, roadmap, arquitetura, currículo |
+| 23 | Digitação dos acordes | **Dados curados** em `content/voicings/`, validados por teste. | US-303, arquitetura §4.4, glossário |
+| 24 | Cifras em solfejo | Só a **raiz** muda; o **sufixo** fica igual. Acorde maior com sétima maior exibido como **7M**. | ADR-0008, glossário, US-306, testes |
+| 25 | Gamificação no R1 | **Sequência de dias e pontuação** entram no R1 (US-905); estatísticas detalhadas ficam no R2 (US-902). | Backlog, roadmap, modelo de progresso |
+| 26 | Capacidade dos sprints | **12 a 16 pontos**; recalibrar após o Sprint 1. | Roadmap |
+
 ## Consequência no roadmap
 Com o violão no MVP e a leitura antecipada, os releases foram reordenados:
 - **R1** MVP web: guitarra elétrica + violão, nível iniciante.
@@ -36,4 +48,4 @@ O desktop passou do R2 para o R3 por causa da leitura antecipada. Se preferir o 
 
 ## Pendências
 - Nome definitivo.
-- Licença do repositório (proposta no ADR-0009).
+- Licença do conteúdo das lições (`content/`), ADR-0009. O código já é MIT.

@@ -8,18 +8,22 @@ seminima/                    # pasta local: "Projeto Semínima"
 ├── docs/                    # esta documentação
 │   ├── adr/
 │   └── retros/              # uma nota de retrospectiva por sprint
-├── content/                 # lições e exercícios (dados)
+├── LICENSE                  # MIT, só para o código (ADR-0009)
+├── .github/workflows/       # CI e deploy no GitHub Pages (ADR-0010)
+├── content/                 # lições e exercícios (dados); licença em aberto (ADR-0009)
 │   ├── lessons/
 │   ├── instruments/         # definições de instrumentos (JSON)
+│   ├── voicings/            # digitações de acordes, curadas à mão (JSON)
 │   └── strings/pt-BR.json   # textos da interface
 ├── src/
+│   ├── config/app.ts        # nome de exibição e identificadores centralizados
 │   ├── core/                # teoria musical (TS puro)
-│   │   ├── pitch/ interval/ scale/ chord/ harmony/ instrument/ fretboard/
+│   │   ├── pitch/ notation/ interval/ rhythm/ scale/ chord/ harmony/ instrument/ fretboard/
 │   ├── exercises/           # motor e tipos de exercício
 │   ├── lessons/             # carregador de currículo
 │   ├── audio/               # AudioEngine
 │   ├── progress/            # persistência
-│   ├── platform/            # PlatformServices: web/, desktop/, memory/ (testes)
+│   ├── platform/            # PlatformServices: web/, memory/ (testes); desktop/ no R3
 │   └── ui/                  # componentes React, páginas
 ├── desktop/                 # (R3) shell desktop: processo principal, ponte (preload), empacotamento
 ├── tests/
@@ -50,7 +54,7 @@ O nome **Semínima** é provisório. Em identificadores técnicos (repositório,
 - Descrição do PR: história relacionada, o que mudou, como testar.
 
 ## CI/CD
-- A cada PR: instalar, checar tipos, lint, testes. A cada merge na `main`: build e deploy estático.
+- A cada PR: instalar, checar tipos, lint, testes (com cobertura) e o teste de arquitetura. A cada merge na `main`: build e deploy no GitHub Pages (ADR-0010).
 
 ## Revisão
 Mesmo trabalhando sozinho, abrir PR e revisar o próprio diff antes de mesclar (hábito de engenharia). Quando o Claude Code implementar, revisar com atenção: regras musicais, arquitetura (dependências entre camadas) e testes.
@@ -67,7 +71,7 @@ Mesmo trabalhando sozinho, abrir PR e revisar o próprio diff antes de mesclar (
 - Não versionar tablaturas, partituras, arquivos Guitar Pro/MusicXML nem áudios de músicas protegidas.
 - Exercícios e lições são originais ou de domínio público. Arquivos de exemplo para testar leitura de tab/partitura são criados por nós.
 - Nada de dados pessoais, chaves ou tokens no repositório ou nos documentos.
-- Licença do repositório: ver ADR-0009 (em aberto).
+- Licença: **código sob MIT**; o conteúdo de `content/` ainda não tem licença e, até a decisão, fica com todos os direitos reservados (ADR-0009).
 
 ## Acompanhamento no GitHub
 - **GitHub Projects** ligado ao repositório. Uma issue por história, com o ID no título (`US-103 Escalas`).

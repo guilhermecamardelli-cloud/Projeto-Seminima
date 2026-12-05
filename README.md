@@ -4,6 +4,9 @@ App de aulas de guitarra para **web (PWA) e desktop**: teoria musical aplicada a
 
 **Status:** fase de planejamento — documentação pronta para revisão; código ainda não iniciado.
 
+## Licença
+O código é distribuído sob a licença **MIT** (arquivo `LICENSE`, criado no Sprint 0). O conteúdo das lições (`content/`) ainda não tem licença definida e, até lá, tem todos os direitos reservados (ver `docs/adr/0009-repositorio-publico-e-licenca.md`).
+
 ## Documentação
 Comece por `CLAUDE.md` e depois `docs/01-visao-produto.md`. O índice está no `CLAUDE.md`.
 

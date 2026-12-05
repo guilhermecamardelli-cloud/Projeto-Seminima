@@ -16,19 +16,19 @@ Esboço dos módulos do MVP. Cada lição é um arquivo de conteúdo (ver ADR-00
 ## Módulo 3 — Escalas
 - 3.1 Escala maior: a fórmula T-T-S-T-T-T-S.
 - 3.2 Escala maior em uma posição do braço.
-- 3.3 Graus da escala e tonalidade.
+- 3.3 Graus da escala e tonalidade. *(usa US-107)*
 - 3.4 Escala menor natural e a relação com a maior (relativa).
-- 3.5 Pentatônica menor e maior (primeira caixa).
+- 3.5 Pentatônica menor e maior (primeira caixa). *(usa US-305; as 5 caixas ficam no R2)*
 
 ## Módulo 4 — Acordes
 - 4.1 Tríades: maior e menor.
-- 4.2 Acordes abertos (violão e guitarra).
+- 4.2 Acordes abertos (violão e guitarra). *(digitações curadas em `content/voicings/`, US-303)*
 - 4.3 Como se constrói uma tríade (terças sobrepostas).
-- 4.4 Ler cifras e nomes de acordes.
+- 4.4 Ler cifras e nomes de acordes. *(convenção de cifras do glossário: Lám7, C7M)*
 - 4.5 O acorde de sétima dominante (introdução).
-- 4.6 Primeira progressão: I–IV–V.
+- 4.6 Primeira progressão: I–IV–V. *(usa US-107; campo harmônico completo no R2)*
 
-## Módulo 5 — Ritmo
+## Módulo 5 — Ritmo *(usa US-106)*
 - 5.1 Pulso e compasso 4/4.
 - 5.2 Figuras: semínima, colcheia, semicolcheia.
 - 5.3 Prática com metrônomo.
@@ -43,4 +43,4 @@ Esboço dos módulos do MVP. Cada lição é um arquivo de conteúdo (ver ADR-00
 - **Avançado (R4):** substituições de acordes, escalas simétricas, improvisação.
 
 ## Como entra no backlog
-Os módulos 1 a 5 formam a US-502. Os exercícios usam os tipos do MVP (achar a nota, identificar, treino com metrônomo). O módulo 6 depende do R2.
+Os módulos 1 a 5 formam a US-502. Os exercícios usam os tipos do MVP (achar a nota, identificar, treino com metrônomo). As lições dependem, além do núcleo básico, de US-106 (ritmo), US-107 (graus e I–IV–V), US-303 (digitações) e US-305 (primeira caixa), todas no R1 e planejadas antes do S6. O módulo 6 depende do R2.

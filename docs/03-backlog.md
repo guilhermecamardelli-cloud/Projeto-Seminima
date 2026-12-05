@@ -20,8 +20,14 @@ Base de tudo. Sem interface.
 **US-104 (M, 5)** — Como desenvolvedor, quero gerar **acordes** (tríades e tétrades), para mostrar e exercitar.
 - CA: maior, menor, diminuto, aumentado, 7, maj7, m7, m7b5; nomes e notas corretos; testes.
 
-**US-105 (R2, 5)** — Como desenvolvedor, quero **modos** (jônio a lócrio) e **campo harmônico**.
-- CA: dado tom, devolve os 7 graus com acordes e funções.
+**US-106 (M, 3)** — Como desenvolvedor, quero um modelo de **ritmo básico** (figuras, compasso e duração em BPM), para o metrônomo, o treino com metrônomo e o módulo 5 do currículo.
+- CA: figuras semínima, colcheia e semicolcheia como frações do tempo (1, 1/2, 1/4) em compassos x/4; compassos 2/4, 3/4 e 4/4 com número de tempos e tempo acentuado; dada uma figura e um BPM, devolve a duração em segundos (ex.: semínima a 60 BPM = 1 s; colcheia a 120 BPM = 0,25 s); subdivisão do tempo para o metrônomo (1, 2 ou 4 cliques por tempo); fica em `core/rhythm`, sem áudio; testes.
+
+**US-107 (M, 3)** — Como desenvolvedor, quero os **acordes e graus de uma tonalidade maior** (com foco em I–IV–V), para as lições de graus, tonalidade e primeira progressão.
+- CA: dada uma tonalidade maior, devolve as tríades de cada grau com numeral romano (I, ii, iii, IV, V, vi, vii°) e grafia correta; atalho para I–IV–V (ex.: G maior → G, C, D); funciona nas 12 tonalidades maiores com a grafia da escala (ex.: F♯ maior → F♯, B, C♯); fica em `core/harmony`; testes em ao menos 5 tonalidades. Tétrades por grau, funções harmônicas, modos e tonalidades menores ficam na US-105 (R2).
+
+**US-105 (R2, 5)** — Como desenvolvedor, quero **modos** (jônio a lócrio) e o **campo harmônico completo**.
+- CA: dado tom (maior ou menor), devolve os 7 graus com tríades e tétrades e suas funções (tônica, subdominante, dominante); modos gerados a partir da escala-mãe. Amplia a US-107.
 
 ---
 
@@ -46,12 +52,15 @@ Base de tudo. Sem interface.
 - CA: tônica destacada; demais notas da escala em outra cor; muda ao trocar tônica/escala.
 
 **US-303 (M, 3)** — Quero **ver um acorde** no braço (digitação) escolhendo tipo e raiz.
-- CA: mostra ao menos uma digitação por acorde; indica cordas mudas.
+- CA: mostra ao menos uma digitação por acorde do currículo iniciante; indica cordas mudas e soltas; as digitações são **dados curados** em `content/voicings/` (decisão do PO), não geradas por algoritmo; um teste valida cada digitação contra `core/chord` (todas as notas pertencem ao acorde e a raiz está presente); digitações valem para guitarra e violão quando a afinação é a mesma.
 
-**US-304 (R2, 5)** — Quero ver **posições/caixas** (CAGED e 5 caixas pentatônicas).
+**US-305 (M, 3)** — Como Guilherme, quero ver a **primeira caixa da pentatônica** (menor e maior) no braço, para a lição 3.5 do currículo.
+- CA: dada a tônica, mostra a caixa 1 da pentatônica menor (tônica na corda 6) e a mesma forma como pentatônica maior da relativa; tônica destacada; a caixa é calculada por `core/fretboard` (notas da escala numa janela de trastes a partir da tônica), sem desenho fixo por tom; testes em ao menos 3 tônicas, incluindo uma que exige trastes acima do 12º ou volta para perto da pestana.
+
+**US-304 (R2, 5)** — Quero ver **posições/caixas**: as **5 caixas** da pentatônica e o sistema **CAGED**. Amplia a US-305.
 
 **US-306 (M, 3)** — Como Guilherme, quero **alternar a notação entre letras e solfejo** (C ou Dó), para ver as notas como eu preferir.
-- CA: opção na interface, salva nas configurações; vale para braço, lições, exercícios e nomes de acordes; padrão em letras; testes em `core/notation` (ADR-0008).
+- CA: opção na interface, salva em `settings.notationStyle` (documento de progresso); vale para braço, lições, exercícios e nomes de acordes; padrão em letras; no solfejo só a raiz do acorde muda e o sufixo da cifra fica igual (Am7 → Lám7); acorde maior com sétima maior exibido como "7M" nos dois estilos (C7M, Dó7M); testes em `core/notation` (ADR-0008).
 
 ---
 
@@ -83,7 +92,10 @@ Base de tudo. Sem interface.
 - CA: gera pergunta; usuário toca no braço; feedback imediato; placar da sessão.
 
 **US-602 (M, 5)** — Quero exercícios de **identificar intervalo/escala/acorde** (múltipla escolha ou no braço).
+- CA: três tipos (`identify-interval`, `identify-scale`, `identify-chord`); a pergunta é mostrada no braço (posições destacadas) e pode ser ouvida; resposta por múltipla escolha com 4 opções, sem repetidas, sempre incluindo a correta; o conjunto de opções vem dos parâmetros da lição (`pool`); feedback imediato com a explicação (`explain`); nomes exibidos no estilo de notação escolhido; placar da sessão; testes do motor (opções sem duplicatas, a correta sempre presente, `check` correto).
+
 **US-603 (M, 3)** — Quero **treino com metrônomo** (ex.: escala em colcheias com BPM crescente) e registro do BPM máximo.
+- CA: o exercício define escala, figura, BPM inicial e incremento; o app toca o metrônomo e mostra a escala no braço; como o R1 não detecta notas, o usuário marca "consegui" ou "não consegui" a cada rodada; "consegui" sobe o BPM pelo incremento, "não consegui" encerra; o maior BPM com "consegui" é salvo em `bestBpm` por exercício; o motor do exercício não toca som (quem toca é a `ui/` via `AudioEngine`); testes do motor sem relógio real.
 **US-604 (R4, 8)** — Quero exercícios de **ouvido** (identificar intervalo/acorde pelo som).
 
 ---
@@ -92,7 +104,7 @@ Base de tudo. Sem interface.
 **US-701 (R2, 8)** — Quero **ver tablatura** de um exercício sincronizada com o áudio.
 **US-702 (R2, 8)** — Quero **ver partitura** (pauta) do mesmo exercício.
 **US-703 (R2, 5)** — Quero **abrir arquivos Guitar Pro e MusicXML** pelo seletor de arquivos, para ver e estudar tabs e partituras.
-- CA: arquivo escolhido aparece como tablatura e pauta; erro claro para arquivo inválido; nenhum arquivo é enviado para fora do dispositivo.
+- CA: arquivo escolhido aparece como tablatura e pauta; erro claro para arquivo inválido; nenhum arquivo é enviado para fora do dispositivo; cria a interface `FileService` em `platform/` com a implementação web (seletor de arquivo).
 - Nota: antes de implementar, fazer um **spike** (ADR-0005) para escolher a biblioteca.
 
 ---
@@ -106,7 +118,10 @@ Base de tudo. Sem interface.
 **US-901 (M, 3)** — Como Guilherme, quero que meu **progresso seja salvo** no dispositivo.
 - CA: lições concluídas e pontuações persistem ao fechar o navegador.
 
-**US-902 (R2, 3)** — Quero ver **estatísticas** e sequência de dias (gamificação básica).
+**US-905 (M, 2)** — Como Guilherme, quero uma **sequência de dias** e uma **pontuação**, para manter o hábito de estudo (gamificação básica, decisão do PO).
+- CA: um dia conta para a sequência quando há ao menos uma lição ou exercício concluído; pular um dia zera a sequência; o dia segue o fuso local do dispositivo; cada resposta correta soma pontos a um total; sequência e pontuação aparecem na tela inicial e ficam salvas no progresso (`streak`, `score`); testes com relógio simulado (virada de dia, dia pulado).
+
+**US-902 (R2, 3)** — Quero ver **estatísticas detalhadas** (taxa de acerto por tipo de exercício, histórico por dia, evolução do BPM).
 
 **US-904 (ideia, futuro)** — Gamificação além do básico: conquistas, metas semanais e desafios.
 **US-903 (R5, 5)** — Exportar/importar progresso (arquivo) para trocar de dispositivo. *(a parte de formato web↔desktop foi antecipada em US-1103)*
@@ -115,13 +130,16 @@ Base de tudo. Sem interface.
 
 ## Épico E10 — Plataforma e qualidade
 **US-1001 (M, 3)** — Quero **instalar como PWA** e usar offline.
+- CA: manifest com nome (vindo da configuração central do nome), ícones e `start_url`/`scope` corretos no subcaminho do GitHub Pages (ADR-0010); service worker guarda o app e o `content/`; depois do primeiro acesso, abre e funciona em modo avião, com áudio; instalável no Chrome/Edge e adicionável à tela inicial no Safari (iOS); ao publicar versão nova, o app passa a usá-la no próximo carregamento sem precisar limpar o cache.
+
 **US-1002 (M, 3)** — Quero **deploy automático** (CI) a cada merge na branch principal, com testes rodando.
+- CA: workflow do GitHub Actions; a cada PR: instalar, checar tipos, lint e testes com cobertura (falha se `src/core/` ficar abaixo de 90%); a cada merge na `main`: build e deploy no **GitHub Pages** (ADR-0010) com o `base` do subcaminho; a `main` é protegida e só recebe PR com CI verde; o site publicado abre sem erro no console.
 
 ---
 
 ## Épico E11 — Plataforma desktop
-**US-1101 (M, 5)** — Como desenvolvedor, quero uma **camada `platform/`** com interfaces (`KeyValueStore`, `FileService`, `MidiService`, `Capabilities`) e implementação web, para isolar o que depende da plataforma.
-- CA: nenhuma chamada direta a `localStorage` ou APIs de shell fora de `platform/`; `progress/` usa `KeyValueStore`; testes com implementação em memória.
+**US-1101 (M, 3)** — Como desenvolvedor, quero uma **camada `platform/`** com `PlatformServices`, `KeyValueStore` e `Capabilities`, com implementação web e em memória, para isolar o que depende da plataforma.
+- CA: nenhuma chamada direta a `localStorage` ou APIs de shell fora de `platform/`; `progress/` usa `KeyValueStore`; testes com `createInMemoryPlatform()`; teste de arquitetura (dependency-cruiser) no CI. `FileService` e `MidiService` **não** entram no R1: `FileService` chega com a US-703 (R2, seletor de arquivo da web) e ganha a versão desktop na US-1104; `MidiService` chega com a US-1105 (R3). Até lá, `capabilities` informa `nativeFileDialogs: false` e `midi: false`.
 
 **US-1102 (R3, 8)** — Como Guilherme, quero **instalar o app no desktop** (macOS e Windows), para estudar sem abrir o navegador.
 - CA: o app abre numa janela própria com a mesma interface; funciona offline; instaladores para **macOS e Windows** gerados pelo CI (matriz de sistemas); atualizações de conteúdo vêm junto com a versão.
@@ -130,10 +148,10 @@ Base de tudo. Sem interface.
 - CA: arquivo JSON versionado exportado de um e importado no outro sem perda.
 
 **US-1104 (R3, 5)** — Como Guilherme, quero **abrir arquivos de tablatura/partitura do meu computador** no app desktop.
-- CA: diálogo "Abrir arquivo" via `FileService`; formatos suportados definidos após SP-01; na web, usar seletor de arquivo como alternativa.
+- CA: diálogo "Abrir arquivo" via implementação desktop do `FileService` (a interface nasce na US-703); formatos suportados definidos após SP-01; na web, continua o seletor de arquivo.
 
 **US-1105 (R3, 5)** — Quero **conectar um teclado MIDI** (principalmente no desktop) para tocar e responder exercícios.
-- CA: lista dispositivos via `MidiService`; notas recebidas acionam o exercício; na web, mostrar aviso se o navegador não suportar.
+- CA: cria a interface `MidiService` em `platform/` e suas implementações; lista dispositivos; notas recebidas acionam o exercício; na web, mostrar aviso se o navegador não suportar.
 
 ---
 

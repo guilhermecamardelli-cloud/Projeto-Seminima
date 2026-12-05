@@ -32,9 +32,13 @@ Termo em português (na interface) → **nome no código (inglês)**.
 ## Acordes
 - **Acorde** → `Chord`: três ou mais notas soando juntas.
 - **Tríade** → `triad`: raiz + 3ª + 5ª. Tipos: **maior** (1-3-5), **menor** (1-♭3-5), **diminuta** (1-♭3-♭5), **aumentada** (1-3-♯5).
-- **Tétrade** → `seventh chord`: tríade + 7ª. Ex.: **dominante 7** (1-3-5-♭7), **maj7** (1-3-5-7), **m7** (1-♭3-5-♭7), **m7(♭5)** (1-♭3-♭5-♭7).
+- **Tétrade** → `seventh chord`: tríade + 7ª. Ex.: **dominante 7** (1-3-5-♭7), **maj7** (1-3-5-7, exibido como **7M**), **m7** (1-♭3-5-♭7), **m7(♭5)** (1-♭3-♭5-♭7).
+- **Cifra** → `chord symbol`: nome escrito do acorde (C, Am7, C7M). Ver a convenção de cifras abaixo.
+- **Digitação** → `ChordVoicing`: forma concreta de tocar um acorde no braço (traste por corda, cordas mudas, dedos). No app, são dados curados em `content/voicings/`.
 - **Inversão** → `inversion`: quando a nota mais grave não é a raiz.
 - **Arpejo** → `arpeggio`: notas do acorde tocadas em sequência.
+- **Tonalidade** → `Key`: tônica + modo (maior ou menor) que organiza as notas e acordes de uma música (ex.: Sol maior).
+- **Grau do acorde / numeral romano** → `RomanNumeral`: posição do acorde na tonalidade (I, ii, iii, IV, V, vi, vii°); maiúsculo = maior, minúsculo = menor, ° = diminuto.
 - **Campo harmônico** → `harmonic field`: acordes formados sobre cada grau de uma escala.
 - **Função harmônica**: tônica (I), subdominante (IV), dominante (V).
 - **Progressão** → `progression`: sequência de acordes (ex.: I–V–vi–IV).
@@ -49,7 +53,10 @@ Termo em português (na interface) → **nome no código (inglês)**.
 - **Partitura / pauta**: notação em cinco linhas com claves; a guitarra soa uma oitava abaixo da escrita (clave de sol transposta).
 
 ## Ritmo
-- **BPM**: batidas por minuto. **Compasso** → `time signature`: ex.: 4/4. **Figuras**: semínima, colcheia, semicolcheia, tercina.
+- **BPM**: batidas por minuto. **Tempo (batida)** → `beat`: a unidade de pulso contada pelo metrônomo.
+- **Compasso** → `TimeSignature`: ex.: 4/4 (4 tempos, a semínima vale 1 tempo); o primeiro tempo é acentuado.
+- **Figura** → `NoteValue`: duração relativa ao tempo. Em x/4: **semínima** = 1 tempo, **colcheia** = 1/2, **semicolcheia** = 1/4; **tercina** fica para depois do R1.
+- **Subdivisão** → `subdivision`: quantos cliques do metrônomo por tempo (1, 2 ou 4).
 - **Metrônomo** → `metronome`.
 
 ## Técnicas (resumo)
@@ -57,9 +64,12 @@ Termo em português (na interface) → **nome no código (inglês)**.
 
 ## Domínio do app
 - **Lição** → `Lesson`; **Nível** → `Level` (beginner/intermediate/advanced); **Exercício** → `Exercise`; **Tipo de exercício** → `ExerciseType`; **Progresso** → `Progress`.
+- **Sequência de dias** → `streak`: dias seguidos com ao menos uma lição ou exercício concluído. **Pontuação** → `score`: total de pontos por respostas corretas.
+- **Configurações** → `UserSettings` (campo `settings` do progresso): estilo de notação, instrumento ativo, volume.
 
 ## Notação e convenções adotadas (decisões do PO)
 - **Notação de exibição** → `NotationStyle`: `letters` (C, D, E, F, G, A, B) ou `solfege` (Dó, Ré, Mi, Fá, Sol, Lá, Si). O código sempre usa letras; a conversão é só de exibição (ADR-0008).
+- **Convenção de cifras:** no solfejo, só a raiz muda e o sufixo fica igual (Am7 → Lám7, F♯7 → Fá♯7, Bm7(♭5) → Sim7(♭5)). O acorde maior com sétima maior é exibido como **7M** nos dois estilos (C7M, Dó7M); no código o tipo é `maj7`.
 - **Numeração das cordas:** 1 = mais fina (aguda), N = mais grossa (grave).
 - **Referências:** Dó central = C4 (MIDI 60); Lá = 440 Hz (A4).
 - **Pauta de guitarra e violão:** escrita uma oitava **acima** do som real. O núcleo guarda a altura real; a pauta aplica a transposição na exibição.

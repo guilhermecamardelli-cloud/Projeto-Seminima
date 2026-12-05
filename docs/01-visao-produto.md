@@ -58,7 +58,7 @@ Um caminho de estudo **do básico ao avançado** em que cada conceito teórico �
 ## Riscos
 | Risco | Mitigação |
 |---|---|
-| Escopo grande demais | Roadmap por releases; MVP só guitarra elétrica |
+| Escopo grande demais | Roadmap por releases; MVP só com guitarra elétrica e violão, nível iniciante |
 | Erro em teoria musical | Núcleo isolado com testes e glossário |
 | Complexidade de tab/partitura | Usar bibliotecas maduras; validar com protótipo (spike) |
 | Latência de áudio no celular | Medir cedo; requisito não funcional explícito |

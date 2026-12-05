@@ -8,12 +8,12 @@ flowchart LR
     U -->|usa instalado - R3| DESK[Semínima Desktop<br/>shell + mesma aplicação]
     DESK -->|carrega| APP
     APP -->|toca sons| AUDIO[(Web Audio API)]
-    APP -->|lê microfone - R3| MIC[(getUserMedia)]
+    APP -->|lê microfone - R4| MIC[(getUserMedia)]
     APP -->|lê teclado MIDI - R3| MIDI[(Web MIDI)]
     APP -->|salva progresso| STORE[(localStorage / IndexedDB)]
     DESK -->|abre arquivos - R3| FS[(Sistema de arquivos)]
     DEV[Desenvolvedor] -->|git push| GH[GitHub]
-    GH -->|CI/CD| HOST[Hospedagem estática]
+    GH -->|CI/CD| HOST[GitHub Pages - ADR-0010]
     GH -->|CI/CD| PKG[Instaladores desktop]
     HOST -->|serve| APP
 ```
@@ -30,7 +30,6 @@ flowchart TB
     UI --> PRG[progress/ — persistência]
     UI --> PLT[platform/ — PlatformServices]
     PRG --> PLT
-    AUD --> PLT
     PLT --> WEB[implementação web]
     PLT --> DSK[implementação desktop - R3]
     EX --> CORE[core/ — teoria musical + instrumentos]
@@ -40,7 +39,7 @@ flowchart TB
     PRG --> STORE[(storage)]
 ```
 
-**Regra de dependência:** setas só apontam para baixo. `core/` não importa nada de fora.
+**Regra de dependência:** setas só apontam para baixo. `core/` não importa nada de fora. `exercises/` e `lessons/` não importam `audio/`: quando um exercício precisa de som (ex.: `metronome-drill`), a `ui/` orquestra o `AudioEngine` a partir dos dados do exercício. `audio/` não depende de `platform/`: a Web Audio API existe igual no navegador e no shell desktop, e o próprio `AudioEngine` já é a abstração trocável (ADR-0006).
 
 ## 3. Módulos
 
@@ -48,13 +47,14 @@ flowchart TB
 | Submódulo | Responsabilidade |
 |---|---|
 | `pitch` | `Note`, `Pitch` (nota + oitava), conversão MIDI/frequência, enarmonia |
-| `notation` | Formatar notas e acordes para exibição: letras (C, Am7) ou solfejo (Dó, Lám7). Só apresentação; ver ADR-0008 |
+| `notation` | Formatar notas e acordes para exibição: letras (C, Am7, C7M) ou solfejo (Dó, Lám7, Dó7M); no solfejo só a raiz muda. Só apresentação; ver ADR-0008 |
 | `interval` | Distância em semitons e qualidade; soma/subtração de intervalos |
 | `scale` | Fórmulas de escalas e geração a partir de uma tônica |
 | `chord` | Fórmulas de acordes, inversões, nomes |
-| `harmony` | Modos, campo harmônico, graus e funções (R2) |
+| `rhythm` | Figuras (`NoteValue`), compasso (`TimeSignature`), duração em segundos a partir do BPM, subdivisão do tempo (R1, US-106) |
+| `harmony` | R1: tríades por grau e I–IV–V de uma tonalidade maior (US-107). R2: modos, campo harmônico completo e funções (US-105) |
 | `instrument` | `InstrumentDefinition` (dados) e funções de mapeamento posição ↔ nota |
-| `fretboard` | Dado um instrumento + escala/acorde, devolve as posições que contêm cada nota |
+| `fretboard` | Dado um instrumento + escala/acorde, devolve as posições que contêm cada nota; calcula caixas de escala numa janela de trastes (R1: primeira caixa da pentatônica, US-305; R2: 5 caixas, US-304) |
 
 ### 3.2 `exercises/` — Motor de exercícios
 Padrão **Strategy**: cada tipo de exercício implementa uma interface comum.
@@ -69,30 +69,33 @@ interface ExerciseType<Q, A> {
 ```
 Tipos do MVP: `find-note`, `identify-interval/scale/chord`, `metronome-drill`.
 
+O motor não toca som nem lê o relógio: `metronome-drill` só descreve a rodada (escala, figura, BPM) e calcula o próximo BPM a partir da resposta do usuário. A `ui/` usa esses dados para chamar o `AudioEngine`. Assim `exercises/` continua dependendo só de `core/`.
+
 ### 3.3 `lessons/` — Currículo
 Carrega lições de `content/`, resolve a ordem e pré-requisitos, entrega ao `ui/`.
 
 ### 3.4 `audio/` — Som
-Interface `AudioEngine` com `playNote`, `playSequence`, `startMetronome`, `stop`. Implementação inicial com Web Audio API. O metrônomo agenda eventos no relógio do `AudioContext` (RNF-04).
+Interface `AudioEngine` com `playNote`, `playSequence`, `startMetronome`, `stop`. Implementação inicial com Web Audio API. O metrônomo agenda eventos no relógio do `AudioContext` (RNF-04), com tempos e subdivisões calculados por `core/rhythm`. Depende só de `core/`; não passa por `platform/` (ver a regra de dependência acima).
 
 ### 3.5 `progress/` — Persistência
-Interface `ProgressRepository` (`load`, `save`). Implementação inicial em `localStorage`/IndexedDB. Trocar por backend no futuro não afeta o resto (padrão **Repository**).
+Interface `ProgressRepository` (`load`, `save`). Grava pelo `KeyValueStore` de `platform/` (no navegador, `localStorage`/IndexedDB). Guarda também as configurações do usuário (`settings`: notação, instrumento, volume), no mesmo documento versionado (§4.3). Trocar por backend no futuro não afeta o resto (padrão **Repository**).
 
 ### 3.5.1 `platform/` — Serviços de plataforma (web e desktop)
 Fronteira única entre a aplicação e o ambiente onde ela roda. Padrão **Adapter** + **Abstract Factory** simples: no início, a aplicação escolhe a implementação (web ou desktop) e injeta nos módulos que precisam.
 
 ```ts
 interface PlatformServices {
-  storage: KeyValueStore;            // get/set/remove (web: localStorage/IndexedDB; desktop: idem ou arquivo)
-  files: FileService;                // openFile(filters), saveFile(name, data) — web: seletor/download; desktop: diálogos nativos
-  midi?: MidiService;                // listInputs(), onNote(cb) — opcional
-  capabilities: {                    // o que existe nesta plataforma
-    nativeFileDialogs: boolean;
-    midi: boolean;
+  storage: KeyValueStore;            // R1 — get/set/remove (web: localStorage/IndexedDB; desktop: idem ou arquivo)
+  capabilities: {                    // R1 — o que existe nesta plataforma
+    nativeFileDialogs: boolean;      // false até o desktop (R3)
+    midi: boolean;                   // false até a US-1105 (R3)
     kind: "web" | "desktop";
   };
+  files?: FileService;               // R2 (US-703) — openFile(filters), saveFile(name, data); web: seletor/download; desktop (R3): diálogos nativos
+  midi?: MidiService;                // R3 (US-1105) — listInputs(), onNote(cb); opcional
 }
 ```
+No R1 só existem `storage` e `capabilities` (US-1101). `files` e `midi` são acrescentados pelas histórias que os usam; não se cria interface sem uso.
 Regras:
 - A interface pergunta `capabilities` para mostrar ou esconder recursos (ex.: botão "Abrir do computador").
 - Nenhum módulo fora de `platform/` acessa `localStorage`, `window.electron` (ou equivalente) ou APIs nativas diretamente.
@@ -119,10 +122,10 @@ React. Componentes de apresentação recebem dados prontos; **não contêm regra
     { "index": 6, "open": "E2" }
   ],
   "frets": 22,
-  "markers": [3, 5, 7, 9, 12, 15, 17, 19, 21, 24]
+  "markers": [3, 5, 7, 9, 12, 15, 17, 19, 21]
 }
 ```
-Violão (de nylon e de aço) e baixo são outras definições no mesmo formato, só com dados diferentes. Piano (R5) será `family: "keyboard"` com faixa de teclas, no mesmo contrato de "dar a nota de uma posição".
+Os `markers` só podem citar trastes que existem (≤ `frets`); a validação por esquema garante isso. Violão (de nylon e de aço) e baixo são outras definições no mesmo formato, só com dados diferentes. Piano (R5) será `family: "keyboard"` com faixa de teclas, no mesmo contrato de "dar a nota de uma posição".
 
 ### 4.2 Lição (dado)
 ```json
@@ -148,10 +151,29 @@ Violão (de nylon e de aço) e baixo são outras definições no mesmo formato, 
   "completedLessons": ["beginner-tones-semitones"],
   "exerciseStats": { "find-note": { "attempts": 120, "correct": 97 } },
   "bestBpm": { "major-scale-8th": 92 },
-  "streak": { "current": 4, "lastDay": "2026-12-03" }
+  "streak": { "current": 4, "lastDay": "2026-12-03" },
+  "score": { "total": 1240 },
+  "settings": {
+    "notationStyle": "letters",
+    "instrumentId": "guitar-6-standard",
+    "volume": 0.8
+  }
 }
 ```
-O campo `schemaVersion` permite migrar dados no futuro.
+O campo `schemaVersion` permite migrar dados no futuro. `streak` e `score` são do R1 (US-905); `settings` guarda as escolhas do usuário (US-306 e seletor de instrumento).
+
+### 4.4 Digitação de acorde (dado curado)
+Digitações ficam em `content/voicings/`, escritas à mão (decisão do PO), e são validadas contra `core/chord` por teste.
+```json
+{
+  "id": "C-major-open",
+  "chord": { "root": "C", "type": "major" },
+  "instruments": ["guitar-6-standard", "acoustic-steel-standard", "classical-nylon-standard"],
+  "frets": [0, 1, 0, 2, 3, null],
+  "fingers": [null, 1, null, 2, 3, null]
+}
+```
+`frets` e `fingers` seguem a numeração das cordas (posição 0 do array = corda 1, a mais fina); `null` em `frets` é corda muda, `0` é corda solta. O teste verifica que todas as notas soam dentro do acorde e que a raiz está presente.
 
 ## 5. Fluxo exemplo: "Tocar a escala maior de Sol"
 1. `ui/` pede a `core/scale` a escala `G major` → lista de `Pitch`.
@@ -161,15 +183,15 @@ O campo `schemaVersion` permite migrar dados no futuro.
 5. `AudioEngine` converte `Pitch` em frequência e agenda a reprodução.
 
 ## 6. Decisões-chave
-Ver `docs/adr/`. Resumo: PWA (0001), TypeScript (0002), conteúdo em dados (0003), instrumento como dado (0004), biblioteca de tab/partitura a decidir após spike (0005), áudio via Web Audio API (0006), desktop como shell sobre a mesma base web (0007, shell a definir após SP-04), notação em letras e solfejo (0008), repositório público e licença (0009, em aberto).
+Ver `docs/adr/`. Resumo: PWA (0001), TypeScript (0002), conteúdo em dados (0003), instrumento como dado (0004), biblioteca de tab/partitura a decidir após spike (0005), áudio via Web Audio API (0006), desktop como shell sobre a mesma base web (0007, shell a definir após SP-04), notação em letras e solfejo (0008), repositório público e licença (0009: código MIT, conteúdo em aberto), hospedagem no GitHub Pages (0010).
 
 ## 7. Estrutura de pastas (alvo)
 Ver `docs/10-convencoes.md`.
 
 ## 8. Evolução prevista
-- **R1:** `platform/` (web e em memória para testes), `core/notation`, instrumentos guitarra e violão.
-- **R2:** `harmony`, `ScoreView`/`TabView` (via biblioteca; abre Guitar Pro e MusicXML), conteúdo intermediário.
-- **R3:** shell desktop para macOS e Windows (ADR-0007), exportar/importar progresso, `FileService` e `MidiService` no desktop.
+- **R1:** `platform/` com `storage` e `capabilities` (web e em memória para testes), `core/notation`, `core/rhythm`, `core/harmony` básico (graus e I–IV–V), primeira caixa da pentatônica, digitações curadas, instrumentos guitarra e violão.
+- **R2:** `harmony` completo, 5 caixas e CAGED, `ScoreView`/`TabView` (via biblioteca; abre Guitar Pro e MusicXML), `FileService` web, conteúdo intermediário.
+- **R3:** shell desktop para macOS e Windows (ADR-0007), exportar/importar progresso, `FileService` desktop e `MidiService`.
 - **R4:** baixo e afinações (só dados), detecção de altura em `audio/` (`PitchDetector`), exercícios de ouvido.
 - **R5:** `Keyboard` (piano), possível backend opcional.
 
