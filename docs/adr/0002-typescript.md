@@ -32,3 +32,6 @@ Os outros documentos já contavam com estas ferramentas; o registro fica aqui pa
 | **dependency-cruiser** | Teste de arquitetura: proíbe imports que quebram as camadas e acesso a APIs de plataforma fora de `platform/` | `06-arquitetura.md`, `09-plano-testes.md` |
 
 Antes de adotar cada uma, conferir a licença vigente (ADR-0009). Trocar uma delas por equivalente não exige ADR novo, só atualizar esta tabela.
+
+## Complemento (2026-12-04): versão do TypeScript
+O projeto usa **TypeScript 6.0**, não o 7. No Sprint 0, o `typescript-eslint` (necessário para o ESLint entender TypeScript com checagem de tipos) só aceitava TypeScript abaixo de 6.1. Subir para o 7 quando o `typescript-eslint` passar a suportá-lo. O modo `strict` está ligado explicitamente no `tsconfig.app.json`, junto com `noUncheckedIndexedAccess` (acesso a array/objeto por índice pode ser `undefined`).
