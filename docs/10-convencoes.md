@@ -54,7 +54,23 @@ O nome **Semínima** é provisório. Em identificadores técnicos (repositório,
 - Descrição do PR: história relacionada, o que mudou, como testar.
 
 ## CI/CD
-- A cada PR: instalar, checar tipos, lint, testes (com cobertura) e o teste de arquitetura. A cada merge na `main`: build e deploy no GitHub Pages (ADR-0010).
+- A cada PR: instalar, checar tipos, lint, formatação, teste de arquitetura, testes com cobertura e build. A cada merge na `main`: as mesmas checagens e depois deploy no GitHub Pages (ADR-0010). Workflow: `.github/workflows/ci.yml`.
+
+## Comandos
+| Comando | O que faz |
+|---|---|
+| `npm run dev` | Servidor de desenvolvimento |
+| `npm run build` / `npm run preview` | Build de produção e servidor para conferir o build |
+| `npm test` / `npm run test:watch` | Testes (unidade em ambiente Node; `src/ui/` em jsdom) |
+| `npm run coverage` | Testes com cobertura; falha abaixo de 90% em `src/core/` e 70% no resto |
+| `npm run lint` / `npm run typecheck` | ESLint e checagem de tipos |
+| `npm run format` / `npm run format:check` | Prettier (código; os `.md` ficam de fora) |
+| `npm run arch` | Teste de arquitetura (dependency-cruiser, regras em `.dependency-cruiser.cjs`) |
+| `npm run check` | Tudo o que o CI checa, menos o build |
+
+## Regras automáticas de arquitetura
+- **dependency-cruiser** (`npm run arch`): `core` não importa nada de fora (nem pacotes npm); `exercises`, `lessons` e `audio` só importam `core`; `progress` importa `core` e `platform`; nada abaixo da `ui` importa a `ui`; sem ciclos; código da aplicação não importa testes nem `devDependencies`.
+- **ESLint**: `localStorage`, `sessionStorage` e `indexedDB` só em `src/platform/web/`; `console` proibido (usar o `logger`, quando existir).
 
 ## Revisão
 Mesmo trabalhando sozinho, abrir PR e revisar o próprio diff antes de mesclar (hábito de engenharia). Quando o Claude Code implementar, revisar com atenção: regras musicais, arquitetura (dependências entre camadas) e testes.

@@ -37,6 +37,7 @@ Ver `docs/04-roadmap.md` e `docs/11-decisoes-de-produto.md`. **Release 1 (MVP, s
 Nome de trabalho: **Semínima** (provisório, pode mudar). Pasta local: `Projeto Semínima`. Para repositório, pacote e identificadores técnicos use o slug sem acento: `seminima`. Evite espalhar o nome no código; centralize em uma constante/arquivo de configuração para facilitar uma troca.
 
 ## Como trabalhar
+- Antes de abrir PR, rode `npm run check` (tipos, lint, formatação, arquitetura, testes com cobertura). Lista de comandos em `docs/10-convencoes.md`.
 - Antes de implementar uma história, leia sua entrada em `docs/03-backlog.md` e os critérios de aceite.
 - Toda decisão arquitetural nova vira um ADR em `docs/adr/`.
 - Escreva testes junto com o código, principalmente em `src/core/` (ver `docs/09-plano-testes.md`).
