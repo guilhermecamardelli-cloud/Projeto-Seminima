@@ -69,7 +69,7 @@ O nome **Semínima** é provisório. Em identificadores técnicos (repositório,
 | `npm run check` | Tudo o que o CI checa, menos o build |
 
 ## Regras automáticas de arquitetura
-- **dependency-cruiser** (`npm run arch`): `core` não importa nada de fora (nem pacotes npm); `exercises`, `lessons` e `audio` só importam `core`; `progress` importa `core` e `platform`; nada abaixo da `ui` importa a `ui`; sem ciclos; código da aplicação não importa testes nem `devDependencies`.
+- **dependency-cruiser** (`npm run arch`): `core` não importa nada de fora (nem pacotes npm; só os testes dele podem importar o Vitest); `exercises`, `lessons` e `audio` só importam `core`; `progress` importa `core` e `platform`; nada abaixo da `ui` importa a `ui`; sem ciclos; código da aplicação não importa testes nem `devDependencies`.
 - **ESLint**: `localStorage`, `sessionStorage` e `indexedDB` só em `src/platform/web/`; `console` proibido (usar o `logger`, quando existir).
 
 ## Revisão
