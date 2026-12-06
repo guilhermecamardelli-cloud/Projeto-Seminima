@@ -8,9 +8,12 @@ Termo em português (na interface) → **nome no código (inglês)**.
 - **Semitom** → `semitone`: menor distância entre duas notas na afinação ocidental (1 traste na guitarra).
 - **Tom** → `whole tone`: 2 semitons.
 - **Oitava** → `octave`: intervalo de 12 semitons; mesma nota, mais aguda/grave.
-- **Acidente**: sustenido (♯, +1 semitom), bemol (♭, −1), dobrado sustenido/bemol.
+- **Letra** → `Letter`: o nome natural da nota, sem acidente (C D E F G A B).
+- **Acidente** → `Accidental`: sustenido (♯, +1 semitom), bemol (♭, −1), dobrado sustenido (+2) e dobrado bemol (−2). No código é o número de semitons (−2 a +2); em texto, `#`, `b`, `##`, `bb`.
+- **Classe de altura** → `PitchClass`: a nota sem oitava nem grafia, de 0 (C) a 11 (B). Duas notas são enarmônicas quando têm a mesma classe de altura.
 - **Enarmonia** → `enharmonic`: notas com nomes diferentes e mesma altura (C♯ = D♭). A **grafia** correta depende do contexto (tonalidade).
-- **Número MIDI**: inteiro que representa a altura; C4 = 60, A4 = 69.
+- **Número MIDI** → `midi`: inteiro de 0 a 127 que representa a altura; C4 = 60, A4 = 69. Não guarda a grafia: ao converter MIDI em nota, escolhe-se sustenidos ou bemóis (`AccidentalPreference`).
+- **Oitava da grafia**: a oitava acompanha a letra, não o som: B♯3 soa como C4 e C♭4 soa como B3.
 - **Frequência de referência**: A4 = 440 Hz (configurável no futuro).
 
 ## Intervalos
