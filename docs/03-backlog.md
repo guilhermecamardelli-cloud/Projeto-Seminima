@@ -37,7 +37,7 @@ Base de tudo. Sem interface.
 
 **US-202 (R4, 3)** — Quero afinações alternativas (Drop D, DADGAD, meio tom abaixo).
 **US-203 (M, 2)** — Como Guilherme, quero o **violão** (aço e nylon) como instrumento, para estudar no meu violão também.
-- CA: definido só por dados (mesmo modelo da guitarra, com as particularidades do instrumento); selecionável na interface; braço, escalas, acordes e áudio funcionam com ele; testes de mapeamento posição ↔ nota.
+- CA: definido só por dados (mesmo modelo da guitarra, com as particularidades do instrumento); testes de mapeamento posição ↔ nota. A seleção na interface e o braço ficam na US-301; o áudio, na US-401; as digitações de acordes, na US-303.
 
 **US-205 (R4, 3)** — Quero o **baixo** (4 e 5 cordas) como instrumento.
 **US-204 (R5, 8)** — Quero piano/teclado como instrumento, com modelo de teclas.
@@ -46,7 +46,7 @@ Base de tudo. Sem interface.
 
 ## Épico E3 — Braço interativo
 **US-301 (M, 5)** — Como Guilherme, quero ver o **braço da guitarra** na tela com todas as notas, para me localizar.
-- CA: mostra 6 cordas e 12+ trastes; rótulos de notas liga/desliga (nome, grau ou nada); destaca marcações (3, 5, 7, 9, 12); funciona em tela de celular (rolável) e desktop.
+- CA: mostra 6 cordas e 12+ trastes; rótulos de notas liga/desliga (nome, grau ou nada); destaca marcações (3, 5, 7, 9, 12); funciona em tela de celular (rolável) e desktop; guitarra ou violão selecionável na interface, e o braço acompanha a escolha.
 
 **US-302 (M, 3)** — Quero **destacar uma escala** no braço escolhendo tônica e tipo, para ver os padrões.
 - CA: tônica destacada; demais notas da escala em outra cor; muda ao trocar tônica/escala.
@@ -60,13 +60,13 @@ Base de tudo. Sem interface.
 **US-304 (R2, 5)** — Quero ver **posições/caixas**: as **5 caixas** da pentatônica e o sistema **CAGED**. Amplia a US-305.
 
 **US-306 (M, 3)** — Como Guilherme, quero **alternar a notação entre letras e solfejo** (C ou Dó), para ver as notas como eu preferir.
-- CA: opção na interface, salva em `settings.notationStyle` (documento de progresso); vale para braço, lições, exercícios e nomes de acordes; padrão em letras; no solfejo só a raiz do acorde muda e o sufixo da cifra fica igual (Am7 → Lám7); acorde maior com sétima maior exibido como "7M" nos dois estilos (C7M, Dó7M); testes em `core/notation` (ADR-0008).
+- CA: opção na interface, válida enquanto o app está aberto (salvar a escolha fica na US-901); vale para braço, lições, exercícios e nomes de acordes; padrão em letras; no solfejo só a raiz do acorde muda e o sufixo da cifra fica igual (Am7 → Lám7); acorde maior com sétima maior exibido como "7M" nos dois estilos (C7M, Dó7M); testes em `core/notation` (ADR-0008).
 
 ---
 
 ## Épico E4 — Áudio
 **US-401 (M, 5)** — Como Guilherme, quero **ouvir** notas, escalas e acordes, para associar som e teoria.
-- CA: clicar numa nota do braço toca a nota correta; botão toca a escala subindo e descendo; botão toca o acorde; volume ajustável.
+- CA: clicar numa nota do braço toca a nota correta; botão toca a escala subindo e descendo; botão toca o acorde; volume ajustável; funciona com guitarra e violão.
 
 **US-402 (M, 3)** — Quero um **metrônomo** com BPM ajustável e compasso.
 - CA: 30–240 BPM; acento no tempo 1; sem atraso audível perceptível.
@@ -116,7 +116,7 @@ Base de tudo. Sem interface.
 
 ## Épico E9 — Progresso e persistência
 **US-901 (M, 3)** — Como Guilherme, quero que meu **progresso seja salvo** no dispositivo.
-- CA: lições concluídas e pontuações persistem ao fechar o navegador.
+- CA: lições concluídas e pontuações persistem ao fechar o navegador; as configurações (`settings`: notação, instrumento ativo e volume) também; `progress/` grava pelo `KeyValueStore` de `platform/`.
 
 **US-905 (M, 2)** — Como Guilherme, quero uma **sequência de dias** e uma **pontuação**, para manter o hábito de estudo (gamificação básica, decisão do PO).
 - CA: um dia conta para a sequência quando há ao menos uma lição ou exercício concluído; pular um dia zera a sequência; o dia segue o fuso local do dispositivo; cada resposta correta soma pontos a um total; sequência e pontuação aparecem na tela inicial e ficam salvas no progresso (`streak`, `score`); testes com relógio simulado (virada de dia, dia pulado).
@@ -139,7 +139,7 @@ Base de tudo. Sem interface.
 
 ## Épico E11 — Plataforma desktop
 **US-1101 (M, 3)** — Como desenvolvedor, quero uma **camada `platform/`** com `PlatformServices`, `KeyValueStore` e `Capabilities`, com implementação web e em memória, para isolar o que depende da plataforma.
-- CA: nenhuma chamada direta a `localStorage` ou APIs de shell fora de `platform/`; `progress/` usa `KeyValueStore`; testes com `createInMemoryPlatform()`; teste de arquitetura (dependency-cruiser) no CI. `FileService` e `MidiService` **não** entram no R1: `FileService` chega com a US-703 (R2, seletor de arquivo da web) e ganha a versão desktop na US-1104; `MidiService` chega com a US-1105 (R3). Até lá, `capabilities` informa `nativeFileDialogs: false` e `midi: false`.
+- CA: nenhuma chamada direta a `localStorage` ou APIs de shell fora de `platform/`; testes com `createInMemoryPlatform()`; teste de arquitetura (dependency-cruiser) no CI. O uso do `KeyValueStore` por `progress/` fica na US-901. `FileService` e `MidiService` **não** entram no R1: `FileService` chega com a US-703 (R2, seletor de arquivo da web) e ganha a versão desktop na US-1104; `MidiService` chega com a US-1105 (R3). Até lá, `capabilities` informa `nativeFileDialogs: false` e `midi: false`.
 
 **US-1102 (R3, 8)** — Como Guilherme, quero **instalar o app no desktop** (macOS e Windows), para estudar sem abrir o navegador.
 - CA: o app abre numa janela própria com a mesma interface; funciona offline; instaladores para **macOS e Windows** gerados pelo CI (matriz de sistemas); atualizações de conteúdo vêm junto com a versão.
