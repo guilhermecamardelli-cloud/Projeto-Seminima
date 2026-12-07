@@ -14,6 +14,7 @@ No Brasil convivem duas formas de nomear notas e acordes: **letras** (C, D, E, F
 5. **Convenção de cifras** (decisão do PO, 2026-12-04):
    - No solfejo, **só a raiz muda**; o sufixo da cifra fica igual: Am7 → Lám7, F♯7 → Fá♯7, Bm7(♭5) → Sim7(♭5).
    - O acorde maior com sétima maior é exibido como **"7M"** nos dois estilos: C7M e Dó7M. No código, o tipo continua `maj7`; "7M" é só exibição.
+   - Tríade diminuta: **dim** (Bdim); aumentada: **aug** (Caug). O ° fica só nos numerais romanos (vii°). *(Confirmado pelo PO em 2026-12-06, US-104.)*
 
 ## Consequências
 - (+) Troca de notação sem tocar na teoria nem nos testes de domínio.
