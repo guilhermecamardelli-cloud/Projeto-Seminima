@@ -61,7 +61,7 @@ O nome **Semínima** é provisório. Em identificadores técnicos (repositório,
 |---|---|
 | `npm run dev` | Servidor de desenvolvimento |
 | `npm run build` / `npm run preview` | Build de produção e servidor para conferir o build |
-| `npm test` / `npm run test:watch` | Testes (unidade em ambiente Node; `src/ui/` em jsdom) |
+| `npm test` / `npm run test:watch` | Testes (unidade em ambiente Node; `src/ui/` em jsdom; outro teste que precise do navegador declara `// @vitest-environment jsdom` no topo) |
 | `npm run coverage` | Testes com cobertura; falha abaixo de 90% em `src/core/` e 70% no resto |
 | `npm run lint` / `npm run typecheck` | ESLint e checagem de tipos |
 | `npm run format` / `npm run format:check` | Prettier (código; os `.md` ficam de fora) |
@@ -69,8 +69,8 @@ O nome **Semínima** é provisório. Em identificadores técnicos (repositório,
 | `npm run check` | Tudo o que o CI checa, menos o build |
 
 ## Regras automáticas de arquitetura
-- **dependency-cruiser** (`npm run arch`): `core` não importa nada de fora (nem pacotes npm; só os testes dele podem importar o Vitest); `exercises`, `lessons` e `audio` só importam `core`; `progress` importa `core` e `platform`; nada abaixo da `ui` importa a `ui`; sem ciclos; código da aplicação não importa testes nem `devDependencies`.
-- **ESLint**: `localStorage`, `sessionStorage` e `indexedDB` só em `src/platform/web/`; `console` proibido (usar o `logger`, quando existir).
+- **dependency-cruiser** (`npm run arch`): `core` não importa nada de fora (nem pacotes npm; só os testes dele podem importar o Vitest); `exercises`, `lessons` e `audio` só importam `core`; `progress` importa `core` e `platform`; só o ponto de entrada (`src/main.tsx`) e os testes importam uma implementação de `platform/` (`web/`, `desktop/`), e `memory/` é só para testes; módulos do shell (Electron, Tauri) só em `src/platform/desktop/`; nada abaixo da `ui` importa a `ui`; sem ciclos; código da aplicação não importa testes nem `devDependencies`.
+- **ESLint**: `localStorage`, `sessionStorage` e `indexedDB` só em `src/platform/web/`, também por `window`, `globalThis` ou `self`; `window.electron` e `window.__TAURI__` proibidos fora de `platform/`; `console` proibido (usar o `logger`, quando existir).
 
 ## Revisão
 Mesmo trabalhando sozinho, abrir PR e revisar o próprio diff antes de mesclar (hábito de engenharia). Quando o Claude Code implementar, revisar com atenção: regras musicais, arquitetura (dependências entre camadas) e testes.

@@ -12,6 +12,9 @@ const platformGlobals = ['localStorage', 'sessionStorage', 'indexedDB'].map((nam
   message: 'Use PlatformServices (src/platform/) instead of browser storage directly.',
 }));
 
+/** Where the candidate desktop shells (ADR-0007) expose their bridge on the window. */
+const shellGlobals = ['electron', '__TAURI__'];
+
 export default defineConfig([
   globalIgnores(['dist', 'coverage', 'node_modules']),
   {
@@ -31,11 +34,14 @@ export default defineConfig([
       'no-restricted-globals': ['error', ...platformGlobals],
       'no-restricted-properties': [
         'error',
-        ...platformGlobals.map(({ name, message }) => ({
-          object: 'window',
-          property: name,
-          message,
-        })),
+        ...['window', 'globalThis', 'self'].flatMap((object) => [
+          ...platformGlobals.map(({ name, message }) => ({ object, property: name, message })),
+          ...shellGlobals.map((property) => ({
+            object,
+            property,
+            message: 'Use PlatformServices (src/platform/) instead of the desktop shell directly.',
+          })),
+        ]),
       ],
     },
   },
