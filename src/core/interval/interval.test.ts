@@ -7,6 +7,7 @@ import {
   intervalSemitones,
   intervalToString,
   parseInterval,
+  parseIntervals,
   transposeNote,
 } from './interval.ts';
 
@@ -142,6 +143,16 @@ describe('parseInterval', () => {
   it('tells major from minor by case', () => {
     expect(parseInterval('M3')).toEqual({ number: 3, quality: 'major' });
     expect(parseInterval('m3')).toEqual({ number: 3, quality: 'minor' });
+  });
+});
+
+describe('parseIntervals', () => {
+  it('reads a formula in order', () => {
+    expect(parseIntervals('P1 m3 d5').map(intervalToString)).toEqual(['P1', 'm3', 'd5']);
+  });
+
+  it('rejects a formula with an invalid interval', () => {
+    expect(() => parseIntervals('P1 M5')).toThrow(InvalidIntervalError);
   });
 });
 

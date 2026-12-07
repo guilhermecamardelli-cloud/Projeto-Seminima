@@ -79,6 +79,11 @@ export function parseInterval(text: string): Interval {
   return interval;
 }
 
+/** Parses a formula: intervals separated by a space, such as "P1 M3 P5". */
+export function parseIntervals(text: string): readonly Interval[] {
+  return text.split(' ').map(parseInterval);
+}
+
 /** Canonical short text ("M3"). The name shown to the user comes from core/notation. */
 export function intervalToString(interval: Interval): string {
   return `${SYMBOL_BY_QUALITY[interval.quality]}${interval.number}`;
