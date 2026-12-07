@@ -45,6 +45,9 @@ Termo em português (na interface) → **nome no código (inglês)**.
 - **Acorde** → `Chord`: três ou mais notas soando juntas.
 - **Tríade** → `triad`: raiz + 3ª + 5ª. Tipos: **maior** (1-3-5), **menor** (1-♭3-5), **diminuta** (1-♭3-♭5), **aumentada** (1-3-♯5).
 - **Tétrade** → `seventh chord`: tríade + 7ª. Ex.: **dominante 7** (1-3-5-♭7), **maj7** (1-3-5-7, exibido como **7M**), **m7** (1-♭3-5-♭7), **m7(♭5)** (1-♭3-♭5-♭7).
+- **Raiz (fundamental)** → `root`: nota que dá nome ao acorde. Nas escalas, o mesmo campo `root` é a tônica.
+- **Fórmula do acorde** → `ChordFormula`: os intervalos da raiz até cada nota, começando no uníssono (maior: `P1 M3 P5`).
+- **Tipo de acorde** → `ChordType`: `major`, `minor`, `diminished`, `augmented`, `7`, `maj7`, `m7`, `m7b5`. São os ids usados também em `content/`.
 - **Cifra** → `chord symbol`: nome escrito do acorde (C, Am7, C7M). Ver a convenção de cifras abaixo.
 - **Digitação** → `ChordVoicing`: forma concreta de tocar um acorde no braço (traste por corda, cordas mudas, dedos). No app, são dados curados em `content/voicings/`.
 - **Inversão** → `inversion`: quando a nota mais grave não é a raiz.
@@ -81,7 +84,7 @@ Termo em português (na interface) → **nome no código (inglês)**.
 
 ## Notação e convenções adotadas (decisões do PO)
 - **Notação de exibição** → `NotationStyle`: `letters` (C, D, E, F, G, A, B) ou `solfege` (Dó, Ré, Mi, Fá, Sol, Lá, Si). O código sempre usa letras; a conversão é só de exibição (ADR-0008).
-- **Convenção de cifras:** no solfejo, só a raiz muda e o sufixo fica igual (Am7 → Lám7, F♯7 → Fá♯7, Bm7(♭5) → Sim7(♭5)). O acorde maior com sétima maior é exibido como **7M** nos dois estilos (C7M, Dó7M); no código o tipo é `maj7`.
+- **Convenção de cifras:** no solfejo, só a raiz muda e o sufixo fica igual (Am7 → Lám7, F♯7 → Fá♯7, Bm7(♭5) → Sim7(♭5)). O acorde maior com sétima maior é exibido como **7M** nos dois estilos (C7M, Dó7M); no código o tipo é `maj7`. Tríade diminuta: **dim** (Bdim); aumentada: **aug** (Caug). O símbolo ° fica só nos numerais romanos (vii°), porque em cifra costuma indicar a tétrade diminuta.
 - **Numeração das cordas:** 1 = mais fina (aguda), N = mais grossa (grave).
 - **Referências:** Dó central = C4 (MIDI 60); Lá = 440 Hz (A4).
 - **Pauta de guitarra e violão:** escrita uma oitava **acima** do som real. O núcleo guarda a altura real; a pauta aplica a transposição na exibição.

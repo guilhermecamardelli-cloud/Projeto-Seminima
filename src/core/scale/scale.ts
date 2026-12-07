@@ -1,4 +1,4 @@
-import { parseInterval, transposeNote, type Interval } from '../interval/index.ts';
+import { parseIntervals, transposeNote, type Interval } from '../interval/index.ts';
 import type { Note } from '../pitch/index.ts';
 
 /** Ids used in code and in content files. */
@@ -25,15 +25,15 @@ export interface Scale {
 }
 
 export const SCALE_FORMULAS: Readonly<Record<ScaleType, ScaleFormula>> = {
-  major: parseFormula('P1 M2 M3 P4 P5 M6 M7'),
-  'natural-minor': parseFormula('P1 M2 m3 P4 P5 m6 m7'),
-  'harmonic-minor': parseFormula('P1 M2 m3 P4 P5 m6 M7'),
+  major: parseIntervals('P1 M2 M3 P4 P5 M6 M7'),
+  'natural-minor': parseIntervals('P1 M2 m3 P4 P5 m6 m7'),
+  'harmonic-minor': parseIntervals('P1 M2 m3 P4 P5 m6 M7'),
   // Ascending form, used in both directions.
-  'melodic-minor': parseFormula('P1 M2 m3 P4 P5 M6 M7'),
-  'major-pentatonic': parseFormula('P1 M2 M3 P5 M6'),
-  'minor-pentatonic': parseFormula('P1 m3 P4 P5 m7'),
+  'melodic-minor': parseIntervals('P1 M2 m3 P4 P5 M6 M7'),
+  'major-pentatonic': parseIntervals('P1 M2 M3 P5 M6'),
+  'minor-pentatonic': parseIntervals('P1 m3 P4 P5 m7'),
   // The blue note is a diminished 5th: A blues has Eb, not D#.
-  blues: parseFormula('P1 m3 P4 d5 P5 m7'),
+  blues: parseIntervals('P1 m3 P4 d5 P5 m7'),
 };
 
 /**
@@ -44,8 +44,4 @@ export const SCALE_FORMULAS: Readonly<Record<ScaleType, ScaleFormula>> = {
 export function createScale(root: Note, type: ScaleType): Scale {
   const notes = SCALE_FORMULAS[type].map((interval) => transposeNote(root, interval));
   return { root, type, notes };
-}
-
-function parseFormula(text: string): ScaleFormula {
-  return text.split(' ').map(parseInterval);
 }
