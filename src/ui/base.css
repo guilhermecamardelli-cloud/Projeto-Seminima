@@ -1,0 +1,67 @@
+/* Theme values and elements shared by every screen. Component styles live in *.module.css. */
+@import '@fontsource-variable/inter-tight';
+@import '@fontsource-variable/bricolage-grotesque';
+
+[data-theme='measure'] {
+  --font: 'Inter Tight Variable', sans-serif;
+  --page: #eef0f2;
+  --surface: #ffffff;
+  --module: #dde1e6;
+  --module-marked: #c3cad4;
+  --module-gap: 0.25rem;
+  --text: #111827;
+  --text-soft: #4a5362;
+  --strong: #111827;
+  --accent: #1737a6;
+  --on-accent: #ffffff;
+  --highlight: #ff8a1f;
+  --control-radius: 0;
+}
+
+[data-theme='wood'] {
+  --font: 'Bricolage Grotesque Variable', sans-serif;
+  --page: #d5e0cb;
+  --surface: #f1f6ec;
+  --text: #1d3427;
+  --text-soft: #3d5546;
+  --strong: #23402f;
+  --accent: #23402f;
+  --on-accent: #ffffff;
+  --highlight: #f2b632;
+  --control-radius: 1.625rem 1.375rem 1.75rem 1.25rem;
+}
+
+/* Both looks are light. The page color also shows when scrolling past the edges. */
+:root {
+  color-scheme: light;
+  background: #eef0f2;
+}
+
+:root:has([data-theme='wood']) {
+  background: #d5e0cb;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--strong);
+  outline-offset: 3px;
+}
+
+/* Read by screen readers, not shown. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

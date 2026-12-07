@@ -1,0 +1,44 @@
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--text-soft);
+  font: inherit;
+  cursor: pointer;
+}
+
+.current {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.track {
+  width: 3.25rem;
+  height: 1.75rem;
+  padding: 0.25rem;
+  border-radius: var(--control-radius);
+  background: var(--strong);
+}
+
+.lever {
+  display: block;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: var(--highlight);
+  transition: transform 160ms ease-out;
+}
+
+.switch[aria-checked='true'] .lever {
+  transform: translateX(1.5rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lever {
+    transition: none;
+  }
+}

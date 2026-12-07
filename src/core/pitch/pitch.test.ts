@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { InvalidPitchError } from './errors.ts';
+import { noteToString } from './note.ts';
 import {
+  chromaticNotes,
   isSameSound,
   midiToPitch,
   parsePitch,
@@ -81,5 +83,12 @@ describe('pitchToFrequency', () => {
     ['E4', 329.63],
   ])('%s is about %d Hz', (text, hertz) => {
     expect(pitchToFrequency(parsePitch(text))).toBeCloseTo(hertz, 2);
+  });
+});
+
+describe('chromaticNotes', () => {
+  it('lists the 12 notes from C, in sharps or in flats', () => {
+    expect(chromaticNotes().map(noteToString)).toEqual(SHARP_NAMES);
+    expect(chromaticNotes('flats').map(noteToString)).toEqual(FLAT_NAMES);
   });
 });

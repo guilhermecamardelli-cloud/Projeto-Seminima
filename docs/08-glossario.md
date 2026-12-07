@@ -33,6 +33,7 @@ Termo em português (na interface) → **nome no código (inglês)**.
 - **Tipo de escala** → `ScaleType`: `major`, `natural-minor`, `harmonic-minor`, `melodic-minor`, `major-pentatonic`, `minor-pentatonic`, `blues`. São os ids usados também em `content/`.
 - **Escala relativa** → `relative`: maior e menor com as mesmas notas e tônicas diferentes (C maior e A menor).
 - **Grau** → `degree`: posição da nota na escala (1º, 2º, ... 7º).
+- **Grau em relação à tônica** → `chromaticInterval` + `formatDegree`: quando não há escala escolhida, cada um dos 12 sons recebe um grau comparado com a escala maior da tônica: 1, ♭2, 2, ♭3, 3, 4, ♭5, 5, ♭6, 6, ♭7, 7. Com uma escala ou acorde, vale a grafia da fórmula (♯4 ou ♭5).
 - **Escala maior**: T-T-S-T-T-T-S (T = tom, S = semitom). Intervalos: 1, 2, 3, 4, 5, 6, 7.
 - **Escala menor natural**: T-S-T-T-S-T-T. Graus: 1, 2, ♭3, 4, 5, ♭6, ♭7.
 - **Menor harmônica**: menor natural com 7ª maior.
@@ -59,6 +60,8 @@ Termo em português (na interface) → **nome no código (inglês)**.
 - **Progressão** → `progression`: sequência de acordes (ex.: I–V–vi–IV).
 
 ## Instrumento
+- **Braço** → `Fretboard`: o desenho das cordas e trastes na tela, com a corda 1 em cima, como na tablatura.
+- **Rótulo** → `label`: o que aparece escrito em cada nota do braço: nome, grau ou nada.
 - **Instrumento** → `InstrumentDefinition`: cordas, afinação, número de trastes e marcações, definidos em `content/instruments/` (ADR-0004).
 - **Marcação** → `marker`: traste com o desenho no braço (3, 5, 7, 9, 12...).
 - **Corda** → `string`: numerada de 1 (mais fina/aguda) a N (mais grossa/grave).
@@ -82,7 +85,8 @@ Termo em português (na interface) → **nome no código (inglês)**.
 ## Domínio do app
 - **Lição** → `Lesson`; **Nível** → `Level` (beginner/intermediate/advanced); **Exercício** → `Exercise`; **Tipo de exercício** → `ExerciseType`; **Progresso** → `Progress`.
 - **Sequência de dias** → `streak`: dias seguidos com ao menos uma lição ou exercício concluído. **Pontuação** → `score`: total de pontos por respostas corretas.
-- **Configurações** → `UserSettings` (campo `settings` do progresso): estilo de notação, instrumento ativo, volume.
+- **Configurações** → `UserSettings` (campo `settings` do progresso): estilo de notação, instrumento ativo, volume, visual.
+- **Visual** → `Theme`: a aparência do app, `measure` (Compasso) ou `wood` (Madeira).
 - **Serviços de plataforma** → `PlatformServices`: tudo o que o app pede ao ambiente onde roda (navegador ou desktop), na camada `platform/` (ADR-0007).
 - **Armazenamento** → `KeyValueStore`: guarda textos por chave e os mantém ao fechar o app. Falha (bloqueado ou cheio) vira `StorageError`.
 - **Capacidades** → `Capabilities`: o que a plataforma atual oferece (tipo, diálogos de arquivo nativos, MIDI); a interface consulta para mostrar ou esconder recursos.

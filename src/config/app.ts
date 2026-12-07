@@ -5,3 +5,6 @@
  */
 export const APP_NAME = 'Semínima';
 export const APP_SLUG = 'seminima';
+
+/** Instrument shown until the user picks another: an id from content/instruments. */
+export const DEFAULT_INSTRUMENT_ID = 'guitar-6-standard';

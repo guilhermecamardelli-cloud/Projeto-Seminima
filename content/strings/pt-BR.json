@@ -1,4 +1,17 @@
 {
   "app.tagline": "Teoria musical aplicada ao braço do instrumento.",
-  "app.status": "Em construção."
+  "app.status": "Em construção.",
+  "instrument.label": "Instrumento",
+  "labels.legend": "Rótulos",
+  "labels.name": "Nome",
+  "labels.degree": "Grau",
+  "labels.none": "Nenhum",
+  "root.label": "Tônica",
+  "fretboard.caption": "Braço:",
+  "fretboard.string": "Corda",
+  "fretboard.fret": "Traste",
+  "fretboard.marker": "com marcação",
+  "theme.label": "Visual Madeira",
+  "theme.measure": "Compasso",
+  "theme.wood": "Madeira"
 }

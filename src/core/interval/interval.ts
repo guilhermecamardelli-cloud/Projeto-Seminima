@@ -3,6 +3,7 @@ import {
   LETTERS,
   MAX_ACCIDENTAL,
   noteToString,
+  pitchClassOf,
   pitchToMidi,
   pitchToString,
   semitonesFromC,
@@ -137,6 +138,20 @@ export function transposeNote(note: Note, interval: Interval): Note {
     );
   }
   return { letter, accidental: accidental as Accidental };
+}
+
+/** Interval from a root to each of the 12 sounds of the octave, by semitones. */
+const CHROMATIC_INTERVALS = parseIntervals('P1 m2 M2 m3 M3 P4 d5 P5 m6 M6 m7 M7');
+
+/**
+ * Interval going up from the root to the sound of the note, whatever its spelling.
+ * For when there is no scale or chord to define the spelling: C to D# and C to Eb are
+ * both m3. Six semitones are d5, as in the blues scale.
+ */
+export function chromaticInterval(root: Note, note: Note): Interval {
+  const semitones = pitchClassOf(note) - pitchClassOf(root);
+  const index = (semitones + SEMITONES_PER_OCTAVE) % SEMITONES_PER_OCTAVE;
+  return CHROMATIC_INTERVALS[index] as Interval;
 }
 
 function letterPosition(pitch: Pitch): number {

@@ -1,0 +1,119 @@
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { loadInstruments } from '../../lessons/instruments.ts';
+import { FretboardExplorer } from './fretboard-explorer.tsx';
+
+/** Added to the root for screen readers. */
+const ROOT_HINT = ' (Tônica)';
+
+function renderExplorer() {
+  render(
+    <FretboardExplorer instruments={loadInstruments()} initialInstrumentId="guitar-6-standard" />,
+  );
+}
+
+/** What is written on one string, from the open string up. */
+function labelsOnString(string: number): string[] {
+  const row = screen.getByRole('rowheader', { name: `Corda ${string}` }).closest('tr')!;
+  return within(row)
+    .getAllByRole('cell')
+    .map((cell) => cell.textContent.replace(ROOT_HINT, ''));
+}
+
+/** Frets of one string announced as the root. */
+function rootFrets(string: number): number[] {
+  const row = screen.getByRole('rowheader', { name: `Corda ${string}` }).closest('tr')!;
+  return within(row)
+    .getAllByRole('cell')
+    .flatMap((cell, fret) => (cell.textContent.endsWith(ROOT_HINT) ? [fret] : []));
+}
+
+function choose(label: string, option: string) {
+  const select = screen.getByLabelText<HTMLSelectElement>(label);
+  const { value } = within(select).getByRole<HTMLOptionElement>('option', { name: option });
+  fireEvent.change(select, { target: { value } });
+}
+
+describe('FretboardExplorer', () => {
+  it('shows the 6 strings, with string 1 on top, and all the frets', () => {
+    renderExplorer();
+    expect(screen.getAllByRole('rowheader').map((header) => header.textContent)).toEqual(
+      [1, 2, 3, 4, 5, 6].map((string) => `Corda ${string}`),
+    );
+    expect(labelsOnString(6)).toHaveLength(23);
+  });
+
+  it('starts with the note names', () => {
+    renderExplorer();
+    expect(labelsOnString(6).slice(0, 13).join(' ')).toBe('E F F♯ G G♯ A A♯ B C C♯ D D♯ E');
+    expect(labelsOnString(2).slice(0, 4).join(' ')).toBe('B C C♯ D');
+  });
+
+  it('tells which frets have a marker', () => {
+    renderExplorer();
+    const markers = screen.getAllByRole('columnheader', { name: /com marcação/ });
+    expect(markers.map((header) => header.textContent.match(/\d+/)?.[0])).toEqual([
+      '3',
+      '5',
+      '7',
+      '9',
+      '12',
+      '15',
+      '17',
+      '19',
+      '21',
+    ]);
+  });
+
+  it('shows the degrees from the chosen root', () => {
+    renderExplorer();
+    fireEvent.click(screen.getByRole('radio', { name: 'Grau' }));
+    expect(labelsOnString(5).slice(0, 4).join(' ')).toBe('6 ♭7 7 1');
+    choose('Tônica', 'A');
+    expect(labelsOnString(5).slice(0, 13).join(' ')).toBe('1 ♭2 2 ♭3 3 4 ♭5 5 ♭6 6 ♭7 7 1');
+  });
+
+  it('highlights the root on every string, and follows the choice', () => {
+    renderExplorer();
+    expect(rootFrets(5)).toEqual([3, 15]);
+    choose('Tônica', 'A');
+    expect(rootFrets(5)).toEqual([0, 12]);
+    expect(rootFrets(6)).toEqual([5, 17]);
+  });
+
+  it('hides the labels and brings them back', () => {
+    renderExplorer();
+    fireEvent.click(screen.getByRole('radio', { name: 'Nenhum' }));
+    expect(labelsOnString(6).join('')).toBe('');
+    expect(screen.getAllByRole('columnheader')).toHaveLength(23);
+    fireEvent.click(screen.getByRole('radio', { name: 'Nome' }));
+    expect(labelsOnString(6)[0]).toBe('E');
+  });
+
+  it.each([
+    ['Violão de aço (afinação padrão)', 20, 8],
+    ['Violão de nylon (afinação padrão)', 19, 4],
+  ])('follows the change to %s', (name, frets, markers) => {
+    renderExplorer();
+    choose('Instrumento', name);
+    expect(screen.getByRole('table', { name: `Braço: ${name}` })).toBeInTheDocument();
+    expect(labelsOnString(1)).toHaveLength(frets + 1);
+    expect(screen.getAllByRole('columnheader', { name: /com marcação/ })).toHaveLength(markers);
+  });
+
+  it('keeps the label choice when the instrument changes', () => {
+    renderExplorer();
+    fireEvent.click(screen.getByRole('radio', { name: 'Grau' }));
+    choose('Instrumento', 'Violão de aço (afinação padrão)');
+    expect(screen.getByRole('radio', { name: 'Grau' })).toBeChecked();
+    expect(labelsOnString(6)[0]).toBe('3');
+  });
+
+  it('fails clearly when the initial instrument does not exist', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    expect(() => render(<FretboardExplorer instruments={[]} initialInstrumentId="lute" />)).toThrow(
+      'Unknown instrument: "lute"',
+    );
+    vi.restoreAllMocks();
+  });
+});

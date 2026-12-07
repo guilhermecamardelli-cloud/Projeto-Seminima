@@ -22,6 +22,8 @@
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run arch && npm run coverage"
   },
   "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.1",
+    "@fontsource-variable/inter-tight": "^5.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zod": "^4.6.7"
