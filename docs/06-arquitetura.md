@@ -47,7 +47,7 @@ flowchart TB
 | Submódulo | Responsabilidade |
 |---|---|
 | `pitch` | `Note`, `Pitch` (nota + oitava), conversão MIDI/frequência, enarmonia |
-| `notation` | Formatar notas e acordes para exibição: letras (C, Am7, C7M) ou solfejo (Dó, Lám7, Dó7M); no solfejo só a raiz muda. Só apresentação; ver ADR-0008 |
+| `notation` | Formatar notas e acordes para exibição: letras (C, Am7, C7M) ou solfejo (Dó, Lám7, Dó7M); no solfejo só a raiz muda. Também o nome dos intervalos em português (3ª maior). Só apresentação; ver ADR-0008 |
 | `interval` | Distância em semitons e qualidade; soma/subtração de intervalos |
 | `scale` | Fórmulas de escalas e geração a partir de uma tônica |
 | `chord` | Fórmulas de acordes, inversões, nomes |

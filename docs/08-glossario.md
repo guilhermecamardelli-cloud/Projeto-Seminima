@@ -19,6 +19,12 @@ Termo em português (na interface) → **nome no código (inglês)**.
 ## Intervalos
 - **Intervalo** → `Interval`: distância entre duas notas, descrita por **número** (2ª, 3ª, 4ª...) e **qualidade** (justo, maior, menor, aumentado, diminuto).
 - Exemplos: 2ª menor = 1 semitom; 2ª maior = 2; 3ª menor = 3; 3ª maior = 4; 4ª justa = 5; trítono (4ª aum./5ª dim.) = 6; 5ª justa = 7; 6ª menor = 8; 6ª maior = 9; 7ª menor = 10; 7ª maior = 11; 8ª justa = 12.
+- **Número do intervalo** → `number`: quantas letras o intervalo abrange, contando as duas pontas (C→E = C, D, E = 3ª). Por isso C→F♯ é 4ª aumentada e C→G♭ é 5ª diminuta, embora soem igual.
+- **Qualidade** → `IntervalQuality`: `perfect` (justa), `major` (maior), `minor` (menor), `augmented` (aumentada), `diminished` (diminuta). Uníssono, 4ª, 5ª e 8ª são justos; 2ª, 3ª, 6ª e 7ª são maiores ou menores. Qualidades duplamente aumentadas ou diminutas ficam fora do modelo.
+- **Abreviação do intervalo**: qualidade + número, usada no código e nos dados: `P5`, `M3`, `m3`, `A4`, `d5` (`M` maior, `m` menor). Na interface aparece o nome por extenso (3ª maior).
+- **Uníssono** → `P1`: a mesma nota, 0 semitons.
+- **Intervalo composto** → `compound interval`: maior que uma oitava (9ª, 10ª...).
+- **Transpor** → `transpose`: levar uma nota a outra por um intervalo, mantendo a grafia correta (F♯ + 7ª maior = E♯).
 
 ## Escalas
 - **Tônica** → `root`: nota de partida/centro tonal.
