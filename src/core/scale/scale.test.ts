@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import { intervalToString } from '../interval/index.ts';
 import {
+  chromaticNotes,
   InvalidNoteError,
   LETTERS,
   noteToString,
   parseNote,
   pitchClassOf,
+  ROOT_NOTES,
 } from '../pitch/index.ts';
-import { createScale, SCALE_FORMULAS, SCALE_TYPES, type ScaleType } from './scale.ts';
+import { createScale, findInScale, SCALE_FORMULAS, SCALE_TYPES, type ScaleType } from './scale.ts';
 
 function notesOf(root: string, type: ScaleType): string {
   return createScale(parseNote(root), type).notes.map(noteToString).join(' ');
@@ -85,5 +88,36 @@ describe('createScale', () => {
 
   it('rejects roots whose scale needs more than a double accidental', () => {
     expect(() => notesOf('B##', 'major')).toThrow(InvalidNoteError);
+  });
+});
+
+describe('findInScale', () => {
+  function find(root: string, type: ScaleType, sound: string): string | undefined {
+    const found = findInScale(createScale(parseNote(root), type), parseNote(sound));
+    return found && `${noteToString(found.note)} ${intervalToString(found.interval)}`;
+  }
+
+  it.each([
+    ['F', 'major', 'A#', 'Bb P4'],
+    ['F#', 'major', 'F', 'E# M7'],
+    ['A', 'blues', 'D#', 'Eb d5'],
+    ['A', 'minor-pentatonic', 'A', 'A P1'],
+  ] as const)('in %s %s, the sound of %s is %s', (root, type, sound, expected) => {
+    expect(find(root, type, sound)).toBe(expected);
+  });
+
+  it('gives undefined for a sound outside the scale', () => {
+    expect(find('C', 'major', 'C#')).toBeUndefined();
+    expect(find('A', 'minor-pentatonic', 'B')).toBeUndefined();
+  });
+
+  it('finds as many sounds as the scale has notes, for every usual root', () => {
+    for (const root of ROOT_NOTES) {
+      for (const type of SCALE_TYPES) {
+        const scale = createScale(root, type);
+        const found = chromaticNotes().filter((sound) => findInScale(scale, sound));
+        expect(found, `${noteToString(root)} ${type}`).toHaveLength(scale.notes.length);
+      }
+    }
   });
 });

@@ -49,7 +49,7 @@ Base de tudo. Sem interface.
 - CA: mostra 6 cordas e 12+ trastes; rótulos de notas liga/desliga (nome, grau ou nada); destaca marcações (3, 5, 7, 9, 12); funciona em tela de celular (rolável) e desktop; guitarra ou violão selecionável na interface, e o braço acompanha a escolha.
 
 **US-302 (M, 3)** — Quero **destacar uma escala** no braço escolhendo tônica e tipo, para ver os padrões.
-- CA: tônica destacada; demais notas da escala em outra cor; muda ao trocar tônica/escala.
+- CA: tônica destacada; demais notas da escala em outra cor; muda ao trocar tônica/escala; as notas fora da escala somem; nomes com a grafia da escala (F maior tem B♭, não A♯); sem rótulos, o padrão da escala continua visível.
 
 **US-303 (M, 3)** — Quero **ver um acorde** no braço (digitação) escolhendo tipo e raiz.
 - CA: mostra ao menos uma digitação por acorde do currículo iniciante; indica cordas mudas e soltas; as digitações são **dados curados** em `content/voicings/` (decisão do PO), não geradas por algoritmo; um teste valida cada digitação contra `core/chord` (todas as notas pertencem ao acorde e a raiz está presente); digitações valem para guitarra e violão quando a afinação é a mesma.

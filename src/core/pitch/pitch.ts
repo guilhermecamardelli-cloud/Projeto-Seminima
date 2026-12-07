@@ -2,6 +2,7 @@ import { InvalidPitchError } from './errors.ts';
 import {
   noteToString,
   parseNote,
+  pitchClassOf,
   semitonesFromC,
   SEMITONES_PER_OCTAVE,
   type Note,
@@ -33,6 +34,20 @@ const SPELLINGS: Readonly<Record<AccidentalPreference, readonly Note[]>> = {
 /** The 12 notes of the octave, from C, with the black keys spelled as asked. */
 export function chromaticNotes(preference: AccidentalPreference = 'sharps'): readonly Note[] {
   return SPELLINGS[preference];
+}
+
+/** The 17 usual roots, from C: the naturals and both spellings of each black key. */
+export const ROOT_NOTES: readonly Note[] = SPELLINGS.sharps.flatMap((sharp, index) => {
+  const flat = SPELLINGS.flats[index] as Note;
+  return sharp.accidental === 0 ? [sharp] : [sharp, flat];
+});
+
+/**
+ * The same sound spelled to go with a root when no scale defines the spelling:
+ * flats for a root with a flat, sharps for the others.
+ */
+export function respellForRoot(note: Note, root: Note): Note {
+  return chromaticNotes(root.accidental < 0 ? 'flats' : 'sharps')[pitchClassOf(note)] as Note;
 }
 
 const PITCH_PATTERN = /^(\D+?)(-?\d+)$/;

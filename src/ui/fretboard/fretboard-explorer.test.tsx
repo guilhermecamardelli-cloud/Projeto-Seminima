@@ -3,8 +3,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { loadInstruments } from '../../lessons/instruments.ts';
 import { FretboardExplorer } from './fretboard-explorer.tsx';
 
-/** Added to the root for screen readers. */
+/** Added for screen readers. */
 const ROOT_HINT = ' (Tônica)';
+const SCALE_HINT = ' (na escala)';
 
 function renderExplorer() {
   render(
@@ -17,15 +18,15 @@ function labelsOnString(string: number): string[] {
   const row = screen.getByRole('rowheader', { name: `Corda ${string}` }).closest('tr')!;
   return within(row)
     .getAllByRole('cell')
-    .map((cell) => cell.textContent.replace(ROOT_HINT, ''));
+    .map((cell) => cell.textContent.replace(ROOT_HINT, '').replace(SCALE_HINT, ''));
 }
 
-/** Frets of one string announced as the root. */
-function rootFrets(string: number): number[] {
+/** Frets of one string announced with the hint. */
+function fretsWith(hint: string, string: number): number[] {
   const row = screen.getByRole('rowheader', { name: `Corda ${string}` }).closest('tr')!;
   return within(row)
     .getAllByRole('cell')
-    .flatMap((cell, fret) => (cell.textContent.endsWith(ROOT_HINT) ? [fret] : []));
+    .flatMap((cell, fret) => (cell.textContent.endsWith(hint) ? [fret] : []));
 }
 
 function choose(label: string, option: string) {
@@ -75,10 +76,79 @@ describe('FretboardExplorer', () => {
 
   it('highlights the root on every string, and follows the choice', () => {
     renderExplorer();
-    expect(rootFrets(5)).toEqual([3, 15]);
+    expect(fretsWith(ROOT_HINT, 5)).toEqual([3, 15]);
     choose('Tônica', 'A');
-    expect(rootFrets(5)).toEqual([0, 12]);
-    expect(rootFrets(6)).toEqual([5, 17]);
+    expect(fretsWith(ROOT_HINT, 5)).toEqual([0, 12]);
+    expect(fretsWith(ROOT_HINT, 6)).toEqual([5, 17]);
+  });
+
+  it('shows only the notes of the chosen scale, with the root apart', () => {
+    renderExplorer();
+    choose('Tônica', 'A');
+    choose('Escala', 'Pentatônica menor');
+    expect(labelsOnString(6).slice(0, 13)).toEqual([
+      'E',
+      '',
+      '',
+      'G',
+      '',
+      'A',
+      '',
+      '',
+      'C',
+      '',
+      'D',
+      '',
+      'E',
+    ]);
+    expect(fretsWith(ROOT_HINT, 6)).toEqual([5, 17]);
+    expect(fretsWith(SCALE_HINT, 6)).toEqual([0, 3, 8, 10, 12, 15, 20, 22]);
+  });
+
+  it('spells the notes as the scale asks', () => {
+    renderExplorer();
+    choose('Tônica', 'F');
+    expect(labelsOnString(5)[1]).toBe('A♯');
+    choose('Escala', 'Maior');
+    expect(labelsOnString(5)[1]).toBe('B♭');
+    choose('Tônica', 'F♯');
+    expect(labelsOnString(6)[1]).toBe('E♯');
+  });
+
+  it('uses flats with a flat root even without a scale', () => {
+    renderExplorer();
+    choose('Tônica', 'B♭');
+    expect(labelsOnString(5).slice(0, 5).join(' ')).toBe('A B♭ B C D♭');
+  });
+
+  it('follows the change of root and of scale, and goes back to all the notes', () => {
+    renderExplorer();
+    choose('Escala', 'Maior');
+    const shown = () => labelsOnString(6).slice(0, 12).filter(Boolean).join(' ');
+    expect(shown()).toBe('E F G A B C D');
+    choose('Tônica', 'G');
+    expect(shown()).toBe('E F♯ G A B C D');
+    choose('Escala', 'Menor natural');
+    expect(shown()).toBe('F G A B♭ C D E♭');
+    choose('Escala', 'Todas as notas');
+    expect(shown()).toBe('E F F♯ G G♯ A A♯ B C C♯ D D♯');
+  });
+
+  it('shows the degrees of the scale', () => {
+    renderExplorer();
+    choose('Tônica', 'A');
+    choose('Escala', 'Blues');
+    fireEvent.click(screen.getByRole('radio', { name: 'Grau' }));
+    expect(labelsOnString(5).slice(0, 12).filter(Boolean).join(' ')).toBe('1 ♭3 4 ♭5 5 ♭7');
+  });
+
+  it('keeps the pattern of the scale without labels', () => {
+    renderExplorer();
+    choose('Escala', 'Maior');
+    fireEvent.click(screen.getByRole('radio', { name: 'Nenhum' }));
+    expect(labelsOnString(5).join('')).toBe('');
+    expect(fretsWith(ROOT_HINT, 5)).toEqual([3, 15]);
+    expect(fretsWith(SCALE_HINT, 5).slice(0, 4)).toEqual([0, 2, 5, 7]);
   });
 
   it('hides the labels and brings them back', () => {
