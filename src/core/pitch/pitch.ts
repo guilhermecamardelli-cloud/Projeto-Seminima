@@ -30,6 +30,11 @@ const SPELLINGS: Readonly<Record<AccidentalPreference, readonly Note[]>> = {
   flats: ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'].map(parseNote),
 };
 
+/** The 12 notes of the octave, from C, with the black keys spelled as asked. */
+export function chromaticNotes(preference: AccidentalPreference = 'sharps'): readonly Note[] {
+  return SPELLINGS[preference];
+}
+
 const PITCH_PATTERN = /^(\D+?)(-?\d+)$/;
 
 /** Parses "E2", "C#4", "Bb3" or "C-1". */

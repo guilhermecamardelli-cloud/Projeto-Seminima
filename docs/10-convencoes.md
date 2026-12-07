@@ -44,6 +44,7 @@ O nome **Semínima** é provisório. Em identificadores técnicos (repositório,
 - Funções pequenas, com um propósito. Imutabilidade por padrão.
 - Sem números mágicos: usar constantes nomeadas (ex.: `SEMITONES_PER_OCTAVE = 12`).
 - Erros do domínio com tipos próprios (ex.: `InvalidNoteError`), não strings soltas.
+- Estilos: CSS Modules ao lado do componente (`fretboard.module.css`); cores e elementos comuns em `src/ui/base.css`, com tema claro e escuro conforme o sistema.
 - Logs: usar um módulo `logger` (níveis `debug/info/warn/error`); sem `console.log` solto no código final.
 
 ## Git

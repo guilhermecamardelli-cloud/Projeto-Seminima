@@ -109,6 +109,8 @@ Regras:
 ### 3.6 `ui/` — Interface
 React. Componentes de apresentação recebem dados prontos; **não contêm regra musical**. Componentes principais: `Fretboard`, `Keyboard` (R5), `ScoreView`/`TabView` (R2), `ExercisePlayer`, `LessonView`, `ProgressDashboard`.
 
+O `Fretboard` recebe o instrumento e uma função que diz o que escrever em cada nota; quem o usa decide (nome, grau ou nada). É uma **tabela HTML** (cordas × trastes), não um desenho em SVG ou canvas: leitores de tela conseguem percorrê-la, ela rola no celular e cada posição pode virar um botão nos exercícios. O `main.tsx` carrega os instrumentos e os passa para a interface.
+
 ## 4. Modelo de dados
 
 ### 4.1 Instrumento (dado)

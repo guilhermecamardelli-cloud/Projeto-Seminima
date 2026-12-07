@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { InvalidNoteError, noteToString, parseNote, parsePitch } from '../pitch/index.ts';
 import { InvalidIntervalError } from './errors.ts';
 import {
+  chromaticInterval,
   intervalBetweenNotes,
   intervalBetweenPitches,
   intervalSemitones,
@@ -159,5 +160,21 @@ describe('parseIntervals', () => {
 describe('intervalSemitones', () => {
   it.each([0, -2, 2.5, Number.NaN])('rejects the interval number %d', (number) => {
     expect(() => intervalSemitones({ number, quality: 'major' })).toThrow(InvalidIntervalError);
+  });
+});
+
+describe('chromaticInterval', () => {
+  it.each([
+    ['C', 'C', 'P1'],
+    ['C', 'D#', 'm3'],
+    ['C', 'Eb', 'm3'],
+    ['C', 'F#', 'd5'],
+    ['A', 'C', 'm3'],
+    ['A', 'G#', 'M7'],
+    ['C#', 'F', 'M3'],
+    ['C', 'Cb', 'M7'],
+    ['B', 'B#', 'm2'],
+  ])('from %s to the sound of %s is %s', (root, note, interval) => {
+    expect(intervalToString(chromaticInterval(parseNote(root), parseNote(note)))).toBe(interval);
   });
 });

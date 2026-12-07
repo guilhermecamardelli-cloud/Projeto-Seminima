@@ -43,11 +43,13 @@ export function parseInstrument(path: string, data: unknown): InstrumentDefiniti
   return result.data;
 }
 
-/** Every instrument in content/instruments. Adding a file there is enough (RNF-09). */
+/** Every instrument in content/instruments, by name. Adding a file there is enough (RNF-09). */
 export function loadInstruments(): readonly InstrumentDefinition[] {
   const files = import.meta.glob<unknown>('../../content/instruments/*.json', {
     eager: true,
     import: 'default',
   });
-  return Object.entries(files).map(([path, data]) => parseInstrument(path, data));
+  return Object.entries(files)
+    .map(([path, data]) => parseInstrument(path, data))
+    .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
 }

@@ -1,0 +1,109 @@
+/* The wood looks the same in the light and dark themes. */
+.scroller {
+  --wood: #3b2a21;
+  --nut: #efe6d8;
+  --fret-wire: #a99c90;
+  --string-color: #d3c7b8;
+  --inlay: #b8a68f;
+  --note: #fff6e9;
+  --note-text: #2a1d16;
+
+  overflow-x: auto;
+}
+
+.fretboard {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: center;
+}
+
+.fretboard th {
+  color: var(--text-soft);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.fretboard thead th {
+  position: relative;
+  height: 1.75rem;
+}
+
+.fretboard thead .markerFret {
+  color: var(--accent);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+/* String numbers stay in view while the neck scrolls. */
+.corner,
+.fretboard tbody th {
+  position: sticky;
+  left: -1px; /* covers the edge, where rounding lets the notes show through */
+  z-index: 2;
+  min-width: 1.75rem;
+  background: var(--page);
+  box-shadow: 0 1px var(--page);
+}
+
+.fretboard tbody td {
+  position: relative;
+  min-width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border-right: 2px solid var(--fret-wire);
+  background: var(--wood);
+  box-shadow: 0 2px var(--wood); /* covers the thin gap some zoom levels leave between rows */
+}
+
+.fretboard tbody .open {
+  border-right: 6px solid var(--nut);
+}
+
+/* The string: thicker from 1 to N. */
+.fretboard tbody td::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: -2px;
+  height: calc(0.75px + var(--string) * 0.45px);
+  background: var(--string-color);
+  transform: translateY(-50%);
+}
+
+.inlay {
+  position: absolute;
+  bottom: -0.3125rem;
+  left: 50%;
+  z-index: 1;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--inlay);
+  transform: translateX(-50%);
+}
+
+.natural,
+.altered {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 2px solid var(--note);
+  border-radius: 50%;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.natural {
+  background: var(--note);
+  color: var(--note-text);
+}
+
+.altered {
+  background: var(--wood);
+  color: var(--note);
+}

@@ -1,6 +1,8 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { loadInstruments } from './lessons/instruments.ts';
 import { App } from './ui/app.tsx';
+import './ui/base.css';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {
@@ -9,6 +11,6 @@ if (!rootElement) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    <App />
+    <App instruments={loadInstruments()} />
   </StrictMode>,
 );
