@@ -4,6 +4,9 @@ export const SEMITONES_PER_OCTAVE = 12;
 
 export type Letter = 'C' | 'D' | 'E' | 'F' | 'G' | 'A' | 'B';
 
+/** The letters in octave order: the octave number changes at C. */
+export const LETTERS: readonly Letter[] = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+
 /** Semitones added to the natural letter: -2 (double flat) to +2 (double sharp). */
 export type Accidental = -2 | -1 | 0 | 1 | 2;
 
@@ -12,6 +15,8 @@ export interface Note {
   readonly letter: Letter;
   readonly accidental: Accidental;
 }
+
+export const MAX_ACCIDENTAL = 2;
 
 /** Position within the octave, from 0 (C) to 11 (B), regardless of spelling. */
 export type PitchClass = number;
