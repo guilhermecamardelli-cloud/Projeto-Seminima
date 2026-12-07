@@ -176,8 +176,8 @@ Digitações ficam em `content/voicings/`, escritas à mão (decisão do PO), e 
 `frets` e `fingers` seguem a numeração das cordas (posição 0 do array = corda 1, a mais fina); `null` em `frets` é corda muda, `0` é corda solta. O teste verifica que todas as notas soam dentro do acorde e que a raiz está presente.
 
 ## 5. Fluxo exemplo: "Tocar a escala maior de Sol"
-1. `ui/` pede a `core/scale` a escala `G major` → lista de `Pitch`.
-2. `core/fretboard` mapeia as notas para posições no instrumento ativo.
+1. `ui/` pede a `core/scale` a escala `G major` → `Scale`, com a lista de `Note` (sem oitava).
+2. `core/fretboard` mapeia as notas para posições no instrumento ativo; cada posição tem seu `Pitch` (com oitava).
 3. `ui/Fretboard` destaca as posições.
 4. Ao clicar em "Ouvir", `ui/` chama `audio.playSequence(pitches)`.
 5. `AudioEngine` converte `Pitch` em frequência e agenda a reprodução.

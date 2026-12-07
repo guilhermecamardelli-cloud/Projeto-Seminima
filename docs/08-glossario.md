@@ -29,11 +29,14 @@ Termo em português (na interface) → **nome no código (inglês)**.
 ## Escalas
 - **Tônica** → `root`: nota de partida/centro tonal.
 - **Escala** → `Scale`: sequência de notas definida por uma **fórmula** de intervalos a partir da tônica.
+- **Fórmula da escala** → `ScaleFormula`: os intervalos da tônica até cada nota, começando no uníssono (maior: `P1 M2 M3 P4 P5 M6 M7`).
+- **Tipo de escala** → `ScaleType`: `major`, `natural-minor`, `harmonic-minor`, `melodic-minor`, `major-pentatonic`, `minor-pentatonic`, `blues`. São os ids usados também em `content/`.
+- **Escala relativa** → `relative`: maior e menor com as mesmas notas e tônicas diferentes (C maior e A menor).
 - **Grau** → `degree`: posição da nota na escala (1º, 2º, ... 7º).
 - **Escala maior**: T-T-S-T-T-T-S (T = tom, S = semitom). Intervalos: 1, 2, 3, 4, 5, 6, 7.
 - **Escala menor natural**: T-S-T-T-S-T-T. Graus: 1, 2, ♭3, 4, 5, ♭6, ♭7.
 - **Menor harmônica**: menor natural com 7ª maior.
-- **Menor melódica** (ascendente): menor com 6ª e 7ª maiores.
+- **Menor melódica** (ascendente): menor com 6ª e 7ª maiores. O app usa essa forma subindo e descendo.
 - **Pentatônica maior**: 1, 2, 3, 5, 6. **Pentatônica menor**: 1, ♭3, 4, 5, ♭7.
 - **Escala de blues**: pentatônica menor + ♭5 ("blue note").
 - **Modo** → `Mode`: escala obtida começando por outro grau de uma escala-mãe. Modos da escala maior: jônio (I), dórico (II), frígio (III), lídio (IV), mixolídio (V), eólio (VI), lócrio (VII).
