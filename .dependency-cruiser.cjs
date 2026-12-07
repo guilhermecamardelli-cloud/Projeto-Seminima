@@ -57,6 +57,28 @@ module.exports = {
       to: { path: '^src/', pathNot: ['^src/(platform|core)/'] },
     },
     {
+      name: 'platform-implementation-only-in-entry',
+      comment:
+        'The app depends on the PlatformServices contract; only the entry point picks an implementation.',
+      severity: 'error',
+      from: { path: '^src/', pathNot: ['^src/platform/', '^src/main\\.tsx$', '\\.test\\.tsx?$'] },
+      to: { path: '^src/platform/[^/]+/' },
+    },
+    {
+      name: 'memory-platform-only-in-tests',
+      comment: 'The in-memory platform loses the data on close; it exists for tests.',
+      severity: 'error',
+      from: { path: '^src/', pathNot: ['^src/platform/memory/', '\\.test\\.tsx?$'] },
+      to: { path: '^src/platform/memory/' },
+    },
+    {
+      name: 'shell-only-in-platform-desktop',
+      comment: 'Desktop shell modules stay behind PlatformServices (ADR-0007).',
+      severity: 'error',
+      from: { path: '^src/', pathNot: '^src/platform/desktop/' },
+      to: { path: '(^|/)(electron|@tauri-apps)(/|$)' },
+    },
+    {
       name: 'only-entry-uses-ui',
       comment: 'Nothing below the UI may import it.',
       severity: 'error',

@@ -83,6 +83,9 @@ Termo em português (na interface) → **nome no código (inglês)**.
 - **Lição** → `Lesson`; **Nível** → `Level` (beginner/intermediate/advanced); **Exercício** → `Exercise`; **Tipo de exercício** → `ExerciseType`; **Progresso** → `Progress`.
 - **Sequência de dias** → `streak`: dias seguidos com ao menos uma lição ou exercício concluído. **Pontuação** → `score`: total de pontos por respostas corretas.
 - **Configurações** → `UserSettings` (campo `settings` do progresso): estilo de notação, instrumento ativo, volume.
+- **Serviços de plataforma** → `PlatformServices`: tudo o que o app pede ao ambiente onde roda (navegador ou desktop), na camada `platform/` (ADR-0007).
+- **Armazenamento** → `KeyValueStore`: guarda textos por chave e os mantém ao fechar o app. Falha (bloqueado ou cheio) vira `StorageError`.
+- **Capacidades** → `Capabilities`: o que a plataforma atual oferece (tipo, diálogos de arquivo nativos, MIDI); a interface consulta para mostrar ou esconder recursos.
 
 ## Notação e convenções adotadas (decisões do PO)
 - **Notação de exibição** → `NotationStyle`: `letters` (C, D, E, F, G, A, B) ou `solfege` (Dó, Ré, Mi, Fá, Sol, Lá, Si). O código sempre usa letras; a conversão é só de exibição (ADR-0008).

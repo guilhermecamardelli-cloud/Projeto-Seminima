@@ -99,7 +99,11 @@ No R1 só existem `storage` e `capabilities` (US-1101). `files` e `midi` são ac
 Regras:
 - A interface pergunta `capabilities` para mostrar ou esconder recursos (ex.: botão "Abrir do computador").
 - Nenhum módulo fora de `platform/` acessa `localStorage`, `window.electron` (ou equivalente) ou APIs nativas diretamente.
-- Implementação em memória para testes (`createInMemoryPlatform()`).
+- O `KeyValueStore` é assíncrono (`Promise`), para aceitar IndexedDB ou arquivo sem mudar quem usa. Guarda só texto; o formato e a validação dos dados são de `progress/`.
+- Na web, usa `localStorage` com o slug do app como prefixo das chaves (`seminima:...`), porque todos os sites do GitHub Pages da mesma conta dividem a mesma origem.
+- Armazenamento bloqueado ou cheio rejeita com `StorageError`; quem chama decide o que mostrar ao usuário.
+- `platform/index.ts` exporta só o contrato. O ponto de entrada (`main.tsx`) escolhe a implementação e a injeta, a partir da US-901, primeira a usar o armazenamento.
+- Implementação em memória para testes (`createInMemoryPlatform()`). Os mesmos testes de contrato rodam contra todas as implementações.
 - No desktop, a ponte com o shell é mínima e tipada; ver ADR-0007 e RNF-16.
 
 ### 3.6 `ui/` — Interface
