@@ -59,10 +59,12 @@ Termo em português (na interface) → **nome no código (inglês)**.
 - **Progressão** → `progression`: sequência de acordes (ex.: I–V–vi–IV).
 
 ## Instrumento
+- **Instrumento** → `InstrumentDefinition`: cordas, afinação, número de trastes e marcações, definidos em `content/instruments/` (ADR-0004).
+- **Marcação** → `marker`: traste com o desenho no braço (3, 5, 7, 9, 12...).
 - **Corda** → `string`: numerada de 1 (mais fina/aguda) a N (mais grossa/grave).
 - **Traste** → `fret`: 0 = corda solta (`open`); cada traste sobe 1 semitom.
 - **Afinação** → `tuning`: notas das cordas soltas. Guitarra padrão (da 6ª à 1ª): E2 A2 D3 G3 B3 E4. Baixo 4 cordas: E1 A1 D2 G2. Violão: mesma afinação da guitarra.
-- **Posição** → `FretPosition`: par (corda, traste).
+- **Posição** → `FretPosition`: par (corda, traste). Cada posição tem uma só altura (`pitchAt`), mas uma altura pode ter várias posições (`positionsOf`).
 - **Caixa/posição de escala** → `box/position`: padrão de digitação da escala numa região do braço (ex.: 5 caixas da pentatônica; sistema CAGED para acordes).
 - **Tablatura (tab)**: notação que indica corda e traste em linhas, em vez de alturas.
 - **Partitura / pauta**: notação em cinco linhas com claves; a guitarra soa uma oitava abaixo da escrita (clave de sol transposta).

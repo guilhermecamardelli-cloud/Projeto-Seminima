@@ -72,7 +72,7 @@ Tipos do MVP: `find-note`, `identify-interval/scale/chord`, `metronome-drill`.
 O motor não toca som nem lê o relógio: `metronome-drill` só descreve a rodada (escala, figura, BPM) e calcula o próximo BPM a partir da resposta do usuário. A `ui/` usa esses dados para chamar o `AudioEngine`. Assim `exercises/` continua dependendo só de `core/`.
 
 ### 3.3 `lessons/` — Currículo
-Carrega lições de `content/`, resolve a ordem e pré-requisitos, entrega ao `ui/`.
+Carrega lições de `content/`, resolve a ordem e pré-requisitos, entrega ao `ui/`. É a única camada que lê os dados de `content/` (a `ui/` só lê os textos de `content/strings/`), então também carrega e valida os instrumentos (`loadInstruments`). Arquivo inválido gera `InvalidContentError`, com o nome do arquivo e o problema.
 
 ### 3.4 `audio/` — Som
 Interface `AudioEngine` com `playNote`, `playSequence`, `startMetronome`, `stop`. Implementação inicial com Web Audio API. O metrônomo agenda eventos no relógio do `AudioContext` (RNF-04), com tempos e subdivisões calculados por `core/rhythm`. Depende só de `core/`; não passa por `platform/` (ver a regra de dependência acima).
@@ -125,7 +125,7 @@ React. Componentes de apresentação recebem dados prontos; **não contêm regra
   "markers": [3, 5, 7, 9, 12, 15, 17, 19, 21]
 }
 ```
-Os `markers` só podem citar trastes que existem (≤ `frets`); a validação por esquema garante isso. Violão (de nylon e de aço) e baixo são outras definições no mesmo formato, só com dados diferentes. Piano (R5) será `family: "keyboard"` com faixa de teclas, no mesmo contrato de "dar a nota de uma posição".
+Os `markers` só podem citar trastes que existem (≤ `frets`); a validação por esquema (Zod, em `lessons/`) garante isso, além das cordas numeradas de 1 a N em ordem e do nome do arquivo igual ao `id`. Violão (de nylon e de aço) e baixo são outras definições no mesmo formato, só com dados diferentes. Piano (R5) será `family: "keyboard"` com faixa de teclas, no mesmo contrato de "dar a nota de uma posição".
 
 ### 4.2 Lição (dado)
 ```json
