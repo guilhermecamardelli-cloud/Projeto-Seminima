@@ -11,8 +11,15 @@ module.exports = {
       comment:
         'src/core is pure TypeScript: no other app layer, no npm package and no Node built-in.',
       severity: 'error',
-      from: { path: '^src/core/' },
+      from: { path: '^src/core/', pathNot: '\\.test\\.ts$' },
       to: { pathNot: ['^src/core/'] },
+    },
+    {
+      name: 'core-tests-only-vitest',
+      comment: 'Core unit tests may use Vitest, and nothing else from outside core.',
+      severity: 'error',
+      from: { path: '^src/core/.*\\.test\\.ts$' },
+      to: { pathNot: ['^src/core/', '^node_modules/vitest/'] },
     },
     {
       name: 'exercises-only-core',
