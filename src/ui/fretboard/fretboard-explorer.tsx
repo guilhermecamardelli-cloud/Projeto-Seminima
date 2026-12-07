@@ -19,8 +19,9 @@ interface FretboardExplorerProps {
 export function FretboardExplorer({ instruments, initialInstrumentId }: FretboardExplorerProps) {
   const [instrumentId, setInstrumentId] = useState(initialInstrumentId);
   const [labelMode, setLabelMode] = useState<LabelMode>('name');
-  const [root, setRoot] = useState('C');
+  const [rootName, setRootName] = useState('C');
   const id = useId();
+  const root = parseNote(rootName);
 
   const instrument = instruments.find((candidate) => candidate.id === instrumentId);
   if (instrument === undefined) {
@@ -30,7 +31,7 @@ export function FretboardExplorer({ instruments, initialInstrumentId }: Fretboar
   return (
     <section>
       <div className={styles.controls}>
-        <div className={styles.field}>
+        <div className={`${styles.field} ${styles.instrument}`}>
           <label htmlFor={`${id}-instrument`}>{t('instrument.label')}</label>
           <select
             id={`${id}-instrument`}
@@ -45,7 +46,7 @@ export function FretboardExplorer({ instruments, initialInstrumentId }: Fretboar
           </select>
         </div>
 
-        <fieldset className={styles.field}>
+        <fieldset className={`${styles.field} ${styles.labels}`}>
           <legend>{t('labels.legend')}</legend>
           <div className={styles.segments}>
             {LABEL_MODES.map((mode) => (
@@ -62,25 +63,23 @@ export function FretboardExplorer({ instruments, initialInstrumentId }: Fretboar
           </div>
         </fieldset>
 
-        {labelMode === 'degree' && (
-          <div className={styles.field}>
-            <label htmlFor={`${id}-root`}>{t('root.label')}</label>
-            <select
-              id={`${id}-root`}
-              value={root}
-              onChange={(event) => setRoot(event.target.value)}
-            >
-              {chromaticNotes().map((note) => (
-                <option key={noteToString(note)} value={noteToString(note)}>
-                  {formatNote(note)}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
+        <div className={styles.field}>
+          <label htmlFor={`${id}-root`}>{t('root.label')}</label>
+          <select
+            id={`${id}-root`}
+            value={rootName}
+            onChange={(event) => setRootName(event.target.value)}
+          >
+            {chromaticNotes().map((note) => (
+              <option key={noteToString(note)} value={noteToString(note)}>
+                {formatNote(note)}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
-      <Fretboard instrument={instrument} labelFor={labelFunction(labelMode, parseNote(root))} />
+      <Fretboard instrument={instrument} labelFor={labelFunction(labelMode, root)} root={root} />
     </section>
   );
 }

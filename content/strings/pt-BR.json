@@ -10,5 +10,8 @@
   "fretboard.caption": "Braço:",
   "fretboard.string": "Corda",
   "fretboard.fret": "Traste",
-  "fretboard.marker": "com marcação"
+  "fretboard.marker": "com marcação",
+  "theme.label": "Visual Madeira",
+  "theme.measure": "Compasso",
+  "theme.wood": "Madeira"
 }

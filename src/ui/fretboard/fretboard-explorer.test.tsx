@@ -3,6 +3,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { loadInstruments } from '../../lessons/instruments.ts';
 import { FretboardExplorer } from './fretboard-explorer.tsx';
 
+/** Added to the root for screen readers. */
+const ROOT_HINT = ' (Tônica)';
+
 function renderExplorer() {
   render(
     <FretboardExplorer instruments={loadInstruments()} initialInstrumentId="guitar-6-standard" />,
@@ -14,7 +17,15 @@ function labelsOnString(string: number): string[] {
   const row = screen.getByRole('rowheader', { name: `Corda ${string}` }).closest('tr')!;
   return within(row)
     .getAllByRole('cell')
-    .map((cell) => cell.textContent);
+    .map((cell) => cell.textContent.replace(ROOT_HINT, ''));
+}
+
+/** Frets of one string announced as the root. */
+function rootFrets(string: number): number[] {
+  const row = screen.getByRole('rowheader', { name: `Corda ${string}` }).closest('tr')!;
+  return within(row)
+    .getAllByRole('cell')
+    .flatMap((cell, fret) => (cell.textContent.endsWith(ROOT_HINT) ? [fret] : []));
 }
 
 function choose(label: string, option: string) {
@@ -62,11 +73,12 @@ describe('FretboardExplorer', () => {
     expect(labelsOnString(5).slice(0, 13).join(' ')).toBe('1 ♭2 2 ♭3 3 4 ♭5 5 ♭6 6 ♭7 7 1');
   });
 
-  it('asks for the root only when showing degrees', () => {
+  it('highlights the root on every string, and follows the choice', () => {
     renderExplorer();
-    expect(screen.queryByLabelText('Tônica')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('radio', { name: 'Grau' }));
-    expect(screen.getByLabelText('Tônica')).toBeInTheDocument();
+    expect(rootFrets(5)).toEqual([3, 15]);
+    choose('Tônica', 'A');
+    expect(rootFrets(5)).toEqual([0, 12]);
+    expect(rootFrets(6)).toEqual([5, 17]);
   });
 
   it('hides the labels and brings them back', () => {

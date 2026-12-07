@@ -78,7 +78,7 @@ Carrega lições de `content/`, resolve a ordem e pré-requisitos, entrega ao `u
 Interface `AudioEngine` com `playNote`, `playSequence`, `startMetronome`, `stop`. Implementação inicial com Web Audio API. O metrônomo agenda eventos no relógio do `AudioContext` (RNF-04), com tempos e subdivisões calculados por `core/rhythm`. Depende só de `core/`; não passa por `platform/` (ver a regra de dependência acima).
 
 ### 3.5 `progress/` — Persistência
-Interface `ProgressRepository` (`load`, `save`). Grava pelo `KeyValueStore` de `platform/` (no navegador, `localStorage`/IndexedDB). Guarda também as configurações do usuário (`settings`: notação, instrumento, volume), no mesmo documento versionado (§4.3). Trocar por backend no futuro não afeta o resto (padrão **Repository**).
+Interface `ProgressRepository` (`load`, `save`). Grava pelo `KeyValueStore` de `platform/` (no navegador, `localStorage`/IndexedDB). Guarda também as configurações do usuário (`settings`: notação, instrumento, volume, visual), no mesmo documento versionado (§4.3). Trocar por backend no futuro não afeta o resto (padrão **Repository**).
 
 ### 3.5.1 `platform/` — Serviços de plataforma (web e desktop)
 Fronteira única entre a aplicação e o ambiente onde ela roda. Padrão **Adapter** + **Abstract Factory** simples: no início, a aplicação escolhe a implementação (web ou desktop) e injeta nos módulos que precisam.
@@ -110,6 +110,8 @@ Regras:
 React. Componentes de apresentação recebem dados prontos; **não contêm regra musical**. Componentes principais: `Fretboard`, `Keyboard` (R5), `ScoreView`/`TabView` (R2), `ExercisePlayer`, `LessonView`, `ProgressDashboard`.
 
 O `Fretboard` recebe o instrumento e uma função que diz o que escrever em cada nota; quem o usa decide (nome, grau ou nada). É uma **tabela HTML** (cordas × trastes), não um desenho em SVG ou canvas: leitores de tela conseguem percorrê-la, ela rola no celular e cada posição pode virar um botão nos exercícios. O `main.tsx` carrega os instrumentos e os passa para a interface.
+
+**Visuais:** o app tem dois, `measure` (Compasso) e `wood` (Madeira). O `App` guarda a escolha e marca a página com `data-theme`; a troca é feita **só por CSS**, sobre o mesmo HTML. Os componentes não perguntam qual é o visual, com uma exceção: o desenho decorativo do topo (`ThemeArt`). As fontes vêm no próprio app, sem serviço externo, para funcionar offline (RNF-05) e não expor o usuário (RNF-11).
 
 ## 4. Modelo de dados
 
@@ -162,11 +164,12 @@ Os `markers` só podem citar trastes que existem (≤ `frets`); a validação po
   "settings": {
     "notationStyle": "letters",
     "instrumentId": "guitar-6-standard",
-    "volume": 0.8
+    "volume": 0.8,
+    "theme": "measure"
   }
 }
 ```
-O campo `schemaVersion` permite migrar dados no futuro. `streak` e `score` são do R1 (US-905); `settings` guarda as escolhas do usuário (US-306 e seletor de instrumento).
+O campo `schemaVersion` permite migrar dados no futuro. `streak` e `score` são do R1 (US-905); `settings` guarda as escolhas do usuário (US-306, US-307 e seletor de instrumento).
 
 ### 4.4 Digitação de acorde (dado curado)
 Digitações ficam em `content/voicings/`, escritas à mão (decisão do PO), e são validadas contra `core/chord` por teste.

@@ -85,7 +85,8 @@ Termo em português (na interface) → **nome no código (inglês)**.
 ## Domínio do app
 - **Lição** → `Lesson`; **Nível** → `Level` (beginner/intermediate/advanced); **Exercício** → `Exercise`; **Tipo de exercício** → `ExerciseType`; **Progresso** → `Progress`.
 - **Sequência de dias** → `streak`: dias seguidos com ao menos uma lição ou exercício concluído. **Pontuação** → `score`: total de pontos por respostas corretas.
-- **Configurações** → `UserSettings` (campo `settings` do progresso): estilo de notação, instrumento ativo, volume.
+- **Configurações** → `UserSettings` (campo `settings` do progresso): estilo de notação, instrumento ativo, volume, visual.
+- **Visual** → `Theme`: a aparência do app, `measure` (Compasso) ou `wood` (Madeira).
 - **Serviços de plataforma** → `PlatformServices`: tudo o que o app pede ao ambiente onde roda (navegador ou desktop), na camada `platform/` (ADR-0007).
 - **Armazenamento** → `KeyValueStore`: guarda textos por chave e os mantém ao fechar o app. Falha (bloqueado ou cheio) vira `StorageError`.
 - **Capacidades** → `Capabilities`: o que a plataforma atual oferece (tipo, diálogos de arquivo nativos, MIDI); a interface consulta para mostrar ou esconder recursos.

@@ -1,18 +1,44 @@
-/* Colors and elements shared by every screen. Component styles live in *.module.css. */
-:root {
-  color-scheme: light dark;
-  --page: light-dark(#faf8f5, #191614);
-  --surface: light-dark(#ffffff, #27221f);
-  --text: light-dark(#231d19, #f3ede7);
-  --text-soft: light-dark(#64584f, #b9aca1);
-  --line: light-dark(#8f8177, #86786d);
-  --accent: light-dark(#9a4a12, #f0a35e);
-  --on-accent: light-dark(#ffffff, #231d19);
+/* Theme values and elements shared by every screen. Component styles live in *.module.css. */
+@import '@fontsource-variable/inter-tight';
+@import '@fontsource-variable/bricolage-grotesque';
 
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
-  background: var(--page);
-  color: var(--text);
+[data-theme='measure'] {
+  --font: 'Inter Tight Variable', sans-serif;
+  --page: #eef0f2;
+  --surface: #ffffff;
+  --module: #dde1e6;
+  --module-marked: #c3cad4;
+  --module-gap: 0.25rem;
+  --text: #111827;
+  --text-soft: #4a5362;
+  --strong: #111827;
+  --accent: #1737a6;
+  --on-accent: #ffffff;
+  --highlight: #ff8a1f;
+  --control-radius: 0;
+}
+
+[data-theme='wood'] {
+  --font: 'Bricolage Grotesque Variable', sans-serif;
+  --page: #d5e0cb;
+  --surface: #f1f6ec;
+  --text: #1d3427;
+  --text-soft: #3d5546;
+  --strong: #23402f;
+  --accent: #23402f;
+  --on-accent: #ffffff;
+  --highlight: #f2b632;
+  --control-radius: 1.625rem 1.375rem 1.75rem 1.25rem;
+}
+
+/* Both looks are light. The page color also shows when scrolling past the edges. */
+:root {
+  color-scheme: light;
+  background: #eef0f2;
+}
+
+:root:has([data-theme='wood']) {
+  background: #d5e0cb;
 }
 
 *,
@@ -25,32 +51,9 @@ body {
   margin: 0;
 }
 
-main {
-  max-width: 80rem;
-  margin: 0 auto;
-  padding: 1.5rem 1rem;
-}
-
-h1 {
-  margin: 0;
-  font-size: 1.75rem;
-  line-height: 1.2;
-}
-
-header p {
-  margin: 0.25rem 0 1.5rem;
-  color: var(--text-soft);
-}
-
-footer {
-  margin-top: 1.5rem;
-  color: var(--text-soft);
-  font-size: 0.875rem;
-}
-
 :focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
+  outline: 3px solid var(--strong);
+  outline-offset: 3px;
 }
 
 /* Read by screen readers, not shown. */

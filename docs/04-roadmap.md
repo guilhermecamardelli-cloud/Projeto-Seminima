@@ -13,7 +13,7 @@
 Cada release deve terminar com algo **usável** pelo autor.
 
 ## Sprints sugeridos para o R1
-Duração: **1 a 2 semanas** (ajustar à disponibilidade). Capacidade assumida: **12 a 16 pontos por sprint** (decisão do PO); recalibrar após o Sprint 1. Total do R1: 96 pontos.
+Duração: **1 a 2 semanas** (ajustar à disponibilidade). Capacidade assumida: **12 a 16 pontos por sprint** (decisão do PO); recalibrar após o Sprint 1. Total do R1: 98 pontos.
 
 | Sprint | Meta | Histórias |
 |---|---|---|
@@ -22,7 +22,7 @@ Duração: **1 a 2 semanas** (ajustar à disponibilidade). Capacidade assumida: 
 | **S0** | Fundações: repositório, stack, CI, deploy no GitHub Pages, estrutura de pastas, `LICENSE` (MIT), GitHub Projects | US-1002 + setup | 3 |
 | **S1** | Núcleo musical básico | US-101, 102, 103 | 13 |
 | **S2** | Acordes + modelo de instrumento + violão + camada `platform/` | US-104, 201, 203, 1101 | 15 |
-| **S3** | Primeira tela útil: braço com escala, primeira caixa da pentatônica e notação | US-301, 302, 305, 306 | 14 |
+| **S3** | Primeira tela útil: braço com escala, primeira caixa da pentatônica, notação e os dois visuais | US-301, 302, 305, 306, 307 | 16 |
 | **S4** | Som, metrônomo, ritmo e graus da tonalidade | US-401, 402, 106, 107 | 14 |
 | **S5** | Acordes no braço + primeiros exercícios | US-303, 601, 602 | 13 |
 | **S6** | Currículo e lições iniciais + progresso | US-501, 502, 901 | 16 |

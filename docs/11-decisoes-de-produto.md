@@ -36,6 +36,12 @@ Registro das respostas do PO (Guilherme) à lista de dúvidas, em 04/12/2026. Ca
 | 25 | Gamificação no R1 | **Sequência de dias e pontuação** entram no R1 (US-905); estatísticas detalhadas ficam no R2 (US-902). | Backlog, roadmap, modelo de progresso |
 | 26 | Capacidade dos sprints | **12 a 16 pontos**; recalibrar após o Sprint 1. | Roadmap |
 
+### Design (07/12/2026)
+
+| # | Tema | Decisão | Onde se reflete |
+|---|---|---|---|
+| 27 | Visual | **Compasso** (grid modular) como padrão e **Madeira** (orgânico) como alternativa, trocados por uma **chave**, no lugar do modo claro/escuro. Escolhidos entre quatro direções; ficaram de fora Concreto (brutalismo) e Bossa (papel recortado). | US-307, arquitetura §3.6, convenções |
+
 ## Consequência no roadmap
 Com o violão no MVP e a leitura antecipada, os releases foram reordenados:
 - **R1** MVP web: guitarra elétrica + violão, nível iniciante.

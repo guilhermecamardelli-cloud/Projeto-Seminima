@@ -1,13 +1,4 @@
-/* The wood looks the same in the light and dark themes. */
 .scroller {
-  --wood: #3b2a21;
-  --nut: #efe6d8;
-  --fret-wire: #a99c90;
-  --string-color: #d3c7b8;
-  --inlay: #b8a68f;
-  --note: #fff6e9;
-  --note-text: #2a1d16;
-
   overflow-x: auto;
 }
 
@@ -19,20 +10,15 @@
 }
 
 .fretboard th {
-  color: var(--text-soft);
-  font-size: 0.8125rem;
-  font-weight: 400;
+  font-size: 0.875rem;
+  font-weight: 500;
 }
 
 .fretboard thead th {
   position: relative;
-  height: 1.75rem;
-}
-
-.fretboard thead .markerFret {
-  color: var(--accent);
-  font-size: 0.9375rem;
-  font-weight: 700;
+  height: 2rem;
+  padding: 0;
+  color: var(--text-soft);
 }
 
 /* String numbers stay in view while the neck scrolls. */
@@ -42,68 +28,180 @@
   left: -1px; /* covers the edge, where rounding lets the notes show through */
   z-index: 2;
   min-width: 1.75rem;
+  padding: 0;
   background: var(--page);
-  box-shadow: 0 1px var(--page);
 }
 
 .fretboard tbody td {
   position: relative;
   min-width: 2.75rem;
-  height: 2.75rem;
+  height: 3rem;
   padding: 0;
-  border-right: 2px solid var(--fret-wire);
-  background: var(--wood);
-  box-shadow: 0 2px var(--wood); /* covers the thin gap some zoom levels leave between rows */
 }
 
-.fretboard tbody .open {
-  border-right: 6px solid var(--nut);
+.note {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+  line-height: 1;
+}
+
+/* Compasso: every fret is a module. No strings, wires or inlays, only the grid. */
+[data-theme='measure'] .fretboard {
+  border-spacing: var(--module-gap);
+}
+
+[data-theme='measure'] .scroller {
+  margin-inline: calc(-1 * var(--module-gap));
+}
+
+[data-theme='measure'] .fretboard tbody th {
+  box-shadow:
+    calc(-1 * var(--module-gap)) 0 var(--page),
+    var(--module-gap) 0 var(--page);
+}
+
+[data-theme='measure'] .fretboard tbody td {
+  background: var(--module);
+}
+
+[data-theme='measure'] .fretboard tbody .markerCell {
+  background: var(--module-marked);
+}
+
+[data-theme='measure'] .fretboard tbody .open {
+  background: var(--strong);
+}
+
+[data-theme='measure'] .fretboard thead .markerFret {
+  color: var(--accent);
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+[data-theme='measure'] .inlay {
+  display: none;
+}
+
+[data-theme='measure'] .natural {
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+[data-theme='measure'] .altered {
+  color: #3b4453;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+[data-theme='measure'] .open .natural,
+[data-theme='measure'] .open .altered {
+  color: #ffffff;
+}
+
+[data-theme='measure'] .root {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--highlight);
+  color: var(--strong);
+  font-size: 1.1875rem;
+  font-weight: 800;
+}
+
+/* Madeira: a real neck. Frets get narrower toward the body and the notes are pebbles. */
+[data-theme='wood'] .fretboard thead th {
+  width: calc(3.75rem * pow(2, (1 - var(--fret)) / 46));
+}
+
+[data-theme='wood'] .fretboard thead .markerFret {
+  color: var(--text);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+[data-theme='wood'] .fretboard tbody td {
+  border-right: 3px solid #d9c9a3;
+  background: repeating-linear-gradient(
+    178.6deg,
+    #7a4526 0 5px,
+    #814a2a 5px 11px,
+    #754123 11px 14px
+  );
+  box-shadow: 0 2px #7a4526; /* covers the thin gap some zoom levels leave between rows */
+}
+
+[data-theme='wood'] .fretboard tbody .open {
+  border-right: 8px solid #f3ead2;
+}
+
+[data-theme='wood'] .fretboard tbody tr:first-child td:last-child {
+  border-top-right-radius: 1.75rem 2.5rem;
+}
+
+[data-theme='wood'] .fretboard tbody tr:last-child td {
+  box-shadow: none;
+}
+
+[data-theme='wood'] .fretboard tbody tr:last-child td:last-child {
+  border-bottom-right-radius: 2.5rem 2.75rem;
 }
 
 /* The string: thicker from 1 to N. */
-.fretboard tbody td::before {
+[data-theme='wood'] .fretboard tbody td::before {
   content: '';
   position: absolute;
   top: 50%;
   left: 0;
-  right: -2px;
-  height: calc(0.75px + var(--string) * 0.45px);
-  background: var(--string-color);
+  right: -3px;
+  height: calc(0.75px + var(--string) * 0.5px);
+  background: #eadfc4;
   transform: translateY(-50%);
 }
 
-.inlay {
+[data-theme='wood'] .inlay {
   position: absolute;
-  bottom: -0.3125rem;
+  bottom: -0.4375rem;
   left: 50%;
   z-index: 1;
-  width: 0.625rem;
-  height: 0.625rem;
-  border-radius: 50%;
-  background: var(--inlay);
+  width: 0.875rem;
+  height: 0.8125rem;
+  border-radius: 58% 42% 55% 45%;
+  background: #d9e6cf;
   transform: translateX(-50%);
 }
 
-.natural,
-.altered {
-  position: relative;
-  display: inline-grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border: 2px solid var(--note);
-  border-radius: 50%;
-  font-size: 0.875rem;
+[data-theme='wood'] .note {
+  width: 2.1875rem;
+  height: 2.125rem;
+  border-radius: 52% 48% 45% 55% / 55% 47% 53% 45%;
   font-weight: 600;
-  line-height: 1;
 }
 
-.natural {
-  background: var(--note);
-  color: var(--note-text);
+[data-theme='wood'] td:nth-child(3n) .note {
+  border-radius: 46% 54% 56% 44% / 48% 56% 44% 52%;
 }
 
-.altered {
-  background: var(--wood);
-  color: var(--note);
+[data-theme='wood'] tr:nth-child(even) td:nth-child(even) .note {
+  border-radius: 57% 43% 50% 50% / 46% 52% 48% 54%;
+}
+
+[data-theme='wood'] .natural {
+  background: #f3ead2;
+  color: #2c1a10;
+}
+
+[data-theme='wood'] .altered {
+  background: #4a2814;
+  color: #f8f0dc;
+}
+
+[data-theme='wood'] .root {
+  width: 2.5rem;
+  height: 2.5rem;
+  background: var(--highlight);
+  color: #2c1a10;
+  font-size: 1.125rem;
+  font-weight: 700;
 }

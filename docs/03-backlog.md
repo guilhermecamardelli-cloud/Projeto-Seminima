@@ -62,6 +62,9 @@ Base de tudo. Sem interface.
 **US-306 (M, 3)** — Como Guilherme, quero **alternar a notação entre letras e solfejo** (C ou Dó), para ver as notas como eu preferir.
 - CA: opção na interface, válida enquanto o app está aberto (salvar a escolha fica na US-901); vale para braço, lições, exercícios e nomes de acordes; padrão em letras; no solfejo só a raiz do acorde muda e o sufixo da cifra fica igual (Am7 → Lám7); acorde maior com sétima maior exibido como "7M" nos dois estilos (C7M, Dó7M); testes em `core/notation` (ADR-0008).
 
+**US-307 (M, 2)** — Como Guilherme, quero **trocar o visual do app** entre **Compasso** (grid modular) e **Madeira** (orgânico) com uma chave, para estudar no clima que eu preferir.
+- CA: a chave troca o visual inteiro (cores, letra, formas e desenho do braço) sem perder as escolhas da tela; padrão Compasso; substitui o modo claro/escuro; contraste adequado e layout usável a partir de 360 px nos dois; vale enquanto o app está aberto (salvar a escolha fica na US-901).
+
 ---
 
 ## Épico E4 — Áudio
@@ -116,7 +119,7 @@ Base de tudo. Sem interface.
 
 ## Épico E9 — Progresso e persistência
 **US-901 (M, 3)** — Como Guilherme, quero que meu **progresso seja salvo** no dispositivo.
-- CA: lições concluídas e pontuações persistem ao fechar o navegador; as configurações (`settings`: notação, instrumento ativo e volume) também; `progress/` grava pelo `KeyValueStore` de `platform/`.
+- CA: lições concluídas e pontuações persistem ao fechar o navegador; as configurações (`settings`: notação, instrumento ativo, volume e visual) também; `progress/` grava pelo `KeyValueStore` de `platform/`.
 
 **US-905 (M, 2)** — Como Guilherme, quero uma **sequência de dias** e uma **pontuação**, para manter o hábito de estudo (gamificação básica, decisão do PO).
 - CA: um dia conta para a sequência quando há ao menos uma lição ou exercício concluído; pular um dia zera a sequência; o dia segue o fuso local do dispositivo; cada resposta correta soma pontos a um total; sequência e pontuação aparecem na tela inicial e ficam salvas no progresso (`streak`, `score`); testes com relógio simulado (virada de dia, dia pulado).
