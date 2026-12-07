@@ -1,0 +1,15 @@
+{
+  "id": "acoustic-steel-standard",
+  "name": "Violão de aço (afinação padrão)",
+  "family": "fretted",
+  "strings": [
+    { "index": 1, "open": "E4" },
+    { "index": 2, "open": "B3" },
+    { "index": 3, "open": "G3" },
+    { "index": 4, "open": "D3" },
+    { "index": 5, "open": "A2" },
+    { "index": 6, "open": "E2" }
+  ],
+  "frets": 20,
+  "markers": [3, 5, 7, 9, 12, 15, 17, 19]
+}

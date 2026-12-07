@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { pitchAt } from '../core/instrument/index.ts';
-import { pitchToString } from '../core/pitch/index.ts';
+import {
+  InvalidPositionError,
+  pitchAt,
+  positionsOf,
+  type InstrumentDefinition,
+} from '../core/instrument/index.ts';
+import { parsePitch, pitchToString } from '../core/pitch/index.ts';
 import { InvalidContentError } from './errors.ts';
 import { loadInstruments, parseInstrument } from './instruments.ts';
 
@@ -22,13 +27,39 @@ const dropD = {
   markers: [3, 5, 7, 9, 12],
 };
 
-describe('loadInstruments', () => {
-  it('has the 6-string guitar in standard tuning', () => {
-    const guitar = loadInstruments().find(({ id }) => id === 'guitar-6-standard');
-    expect(guitar?.strings.map(({ open }) => pitchToString(open))).toEqual(
+function loadInstrument(id: string): InstrumentDefinition {
+  const instrument = loadInstruments().find((candidate) => candidate.id === id);
+  if (instrument === undefined) throw new Error(`Instrument not found: ${id}`);
+  return instrument;
+}
+
+// US-201 and US-203: the same tuning and the same code, with each instrument's own frets.
+describe.each([
+  ['guitar-6-standard', 22, 'D6'],
+  ['acoustic-steel-standard', 20, 'C6'],
+  ['classical-nylon-standard', 19, 'B5'],
+])('%s', (id, frets, highestPitch) => {
+  const instrument = loadInstrument(id);
+
+  it('has 6 strings in standard tuning', () => {
+    expect(instrument.strings.map(({ open }) => pitchToString(open))).toEqual(
       'E4 B3 G3 D3 A2 E2'.split(' '),
     );
-    expect(guitar?.frets).toBe(22);
+  });
+
+  it(`goes up to fret ${frets}`, () => {
+    expect(pitchToString(pitchAt(instrument, { string: 1, fret: frets }))).toBe(highestPitch);
+    expect(() => pitchAt(instrument, { string: 1, fret: frets + 1 })).toThrow(InvalidPositionError);
+  });
+
+  it('maps positions to pitches and back', () => {
+    expect(pitchToString(pitchAt(instrument, { string: 2, fret: 1 }))).toBe('C4');
+    expect(positionsOf(instrument, parsePitch('A3'))).toEqual([
+      { string: 3, fret: 2 },
+      { string: 4, fret: 7 },
+      { string: 5, fret: 12 },
+      { string: 6, fret: 17 },
+    ]);
   });
 });
 

@@ -91,6 +91,6 @@ Termo em português (na interface) → **nome no código (inglês)**.
 - **Referências:** Dó central = C4 (MIDI 60); Lá = 440 Hz (A4).
 - **Pauta de guitarra e violão:** escrita uma oitava **acima** do som real. O núcleo guarda a altura real; a pauta aplica a transposição na exibição.
 - **Grafia dos acidentes:** sustenido ou bemol conforme a tonalidade (G maior tem F♯, não G♭), cada letra aparecendo uma vez na escala.
-- **Violão:** de nylon (clássico) e de aço; no modelo, são definições de instrumento com a mesma afinação padrão da guitarra e dados próprios.
+- **Violão:** de nylon (clássico) e de aço; no modelo, são definições de instrumento com a mesma afinação padrão da guitarra e dados próprios: aço com 20 trastes (`acoustic-steel-standard`) e nylon com 19 (`classical-nylon-standard`). No nylon, que em geral não tem desenho na frente do braço, as marcações são pontos de orientação (5, 7, 9 e 12).
 
 > Regra: ao criar um conceito novo no código, adicione primeiro a entrada aqui.
