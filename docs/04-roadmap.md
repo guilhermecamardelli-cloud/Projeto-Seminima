@@ -15,8 +15,6 @@ Cada release deve terminar com algo **usável** pelo autor.
 ## Sprints sugeridos para o R1
 Duração: **1 a 2 semanas** (ajustar à disponibilidade). Capacidade assumida: **12 a 16 pontos por sprint** (decisão do PO); recalibrar após o Sprint 1. Total do R1: 98 pontos.
 
-| Sprint | Meta | Histórias |
-|---|---|---|
 | Sprint | Meta | Histórias | Pontos |
 |---|---|---|---|
 | **S0** | Fundações: repositório, stack, CI, deploy no GitHub Pages, estrutura de pastas, `LICENSE` (MIT), GitHub Projects | US-1002 + setup | 3 |
