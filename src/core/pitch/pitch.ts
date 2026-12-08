@@ -88,6 +88,14 @@ export function midiToPitch(midi: number, preference: AccidentalPreference = 'sh
   return { note, octave: Math.floor(midi / SEMITONES_PER_OCTAVE) - MIDI_OCTAVE_OFFSET };
 }
 
+/** The lowest pitch with this note, in its own spelling, that sounds at or above a MIDI number. */
+export function pitchAtOrAbove(note: Note, midi: number): Pitch {
+  const octaves = Math.ceil((midi - semitonesFromC(note)) / SEMITONES_PER_OCTAVE);
+  const pitch: Pitch = { note, octave: octaves - MIDI_OCTAVE_OFFSET };
+  pitchToMidi(pitch); // rejects pitches outside the MIDI range
+  return pitch;
+}
+
 /** Equal temperament, A4 = 440 Hz. */
 export function pitchToFrequency(pitch: Pitch): number {
   return A4_FREQUENCY_HZ * 2 ** ((pitchToMidi(pitch) - A4_MIDI) / SEMITONES_PER_OCTAVE);

@@ -39,6 +39,31 @@
   padding: 0;
 }
 
+/* The whole cell answers to the finger, not only the drawing of the note. */
+.play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation; /* no zoom on a quick second tap */
+}
+
+.play:focus-visible {
+  z-index: 1;
+  outline-offset: -3px;
+}
+
+.play:active .note {
+  transform: scale(0.9);
+}
+
 .note {
   position: relative;
   display: inline-grid;
@@ -197,6 +222,7 @@
   border-radius: 58% 42% 55% 45%;
   background: #d9e6cf;
   transform: translateX(-50%);
+  pointer-events: none;
 }
 
 [data-theme='wood'] .note {

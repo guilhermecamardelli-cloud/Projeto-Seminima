@@ -1,5 +1,11 @@
 import { parseInterval, parseIntervals, transposeNote, type Interval } from '../interval/index.ts';
-import { areEnharmonic, type Note } from '../pitch/index.ts';
+import {
+  areEnharmonic,
+  pitchAtOrAbove,
+  pitchToMidi,
+  type Note,
+  type Pitch,
+} from '../pitch/index.ts';
 
 /** Ids used in code and in content files. */
 export const SCALE_TYPES = [
@@ -78,4 +84,19 @@ const RELATIVES: Partial<Record<ScaleType, { type: ScaleType; interval: Interval
 export function relativeScale(scale: Scale): Scale | undefined {
   const relative = RELATIVES[scale.type];
   return relative && createScale(transposeNote(scale.root, relative.interval), relative.type);
+}
+
+/**
+ * The scale as it is played: from the lowest root at or above a pitch, up to the octave and
+ * back down with the same notes.
+ */
+export function scaleUpAndDown(scale: Scale, lowest: Pitch): readonly Pitch[] {
+  const up: Pitch[] = [];
+  let floor = pitchToMidi(lowest);
+  for (const note of [...scale.notes, scale.root]) {
+    const pitch = pitchAtOrAbove(note, floor);
+    up.push(pitch);
+    floor = pitchToMidi(pitch) + 1;
+  }
+  return [...up, ...up.slice(0, -1).reverse()];
 }

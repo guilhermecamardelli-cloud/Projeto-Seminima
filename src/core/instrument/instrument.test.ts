@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parsePitch, pitchToString } from '../pitch/index.ts';
 import { InvalidPositionError } from './errors.ts';
-import { pitchAt, positionsOf, type InstrumentDefinition } from './instrument.ts';
+import { lowestPitch, pitchAt, positionsOf, type InstrumentDefinition } from './instrument.ts';
 
 /** Tuning from string 1 (thinnest) to N. */
 function fretted(tuning: string, frets: number): InstrumentDefinition {
@@ -88,5 +88,17 @@ describe.each([
         expect(positionsOf(instrument, pitch)).toContainEqual({ string, fret });
       }
     }
+  });
+});
+
+describe('lowestPitch', () => {
+  it('is the thickest open string, or that string at the given fret', () => {
+    expect(pitchToString(lowestPitch(guitar))).toBe('E2');
+    expect(pitchToString(lowestPitch(guitar, 5))).toBe('A2');
+    expect(pitchToString(lowestPitch(bass))).toBe('E1');
+  });
+
+  it('does not depend on the order of the strings', () => {
+    expect(pitchToString(lowestPitch(fretted('G4 C4 E4 A4', 15)))).toBe('C4');
   });
 });
