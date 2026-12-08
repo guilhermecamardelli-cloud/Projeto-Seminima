@@ -151,6 +151,53 @@ describe('FretboardExplorer', () => {
     expect(fretsWith(SCALE_HINT, 5).slice(0, 4)).toEqual([0, 2, 5, 7]);
   });
 
+  it('shows only box 1 of the minor pentatonic, with the root on string 6', () => {
+    renderExplorer();
+    choose('Tônica', 'A');
+    choose('Escala', 'Pentatônica menor');
+    fireEvent.click(screen.getByRole('radio', { name: 'Caixa 1' }));
+    const shown = [6, 5, 4, 3, 2, 1].map((string) => labelsOnString(string).filter(Boolean));
+    expect(shown.map((labels) => labels.join(' '))).toEqual([
+      'A C',
+      'D E',
+      'G A',
+      'C D',
+      'E G',
+      'A C',
+    ]);
+    expect(fretsWith(ROOT_HINT, 6)).toEqual([5]);
+    expect(fretsWith(SCALE_HINT, 6)).toEqual([8]);
+    expect(
+      screen.getByText('Trastes 5 a 8. Mesma forma da pentatônica maior de C.'),
+    ).toBeInTheDocument();
+  });
+
+  it('shows the same box as the relative major pentatonic, with another root', () => {
+    renderExplorer();
+    choose('Escala', 'Pentatônica maior');
+    fireEvent.click(screen.getByRole('radio', { name: 'Caixa 1' }));
+    expect(fretsWith(SCALE_HINT, 6)).toEqual([5]);
+    expect(fretsWith(ROOT_HINT, 6)).toEqual([8]);
+    expect(
+      screen.getByText('Trastes 5 a 8. Mesma forma da pentatônica menor de A.'),
+    ).toBeInTheDocument();
+  });
+
+  it('offers the box only with a pentatonic, and goes back to the whole neck', () => {
+    renderExplorer();
+    const boxOption = () => screen.queryByRole('radio', { name: 'Caixa 1' });
+    expect(boxOption()).not.toBeInTheDocument();
+    choose('Escala', 'Pentatônica maior');
+    fireEvent.click(boxOption()!);
+    choose('Escala', 'Maior');
+    expect(boxOption()).not.toBeInTheDocument();
+    expect(fretsWith(ROOT_HINT, 6)).toEqual([8, 20]);
+    choose('Escala', 'Pentatônica maior');
+    expect(boxOption()).toBeChecked();
+    fireEvent.click(screen.getByRole('radio', { name: 'Braço todo' }));
+    expect(fretsWith(ROOT_HINT, 6)).toEqual([8, 20]);
+  });
+
   it('hides the labels and brings them back', () => {
     renderExplorer();
     fireEvent.click(screen.getByRole('radio', { name: 'Nenhum' }));

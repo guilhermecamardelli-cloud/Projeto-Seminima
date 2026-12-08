@@ -68,6 +68,24 @@
   outline-offset: 3px;
 }
 
+/* Only with a pentatonic: the whole neck or box 1, and what the box is. */
+.region {
+  display: flex;
+  align-items: stretch;
+  margin-bottom: 1.25rem;
+}
+
+.region .segments span {
+  white-space: nowrap;
+}
+
+.hint {
+  flex: 1;
+  margin: 0;
+  align-self: end;
+  line-height: 1.35;
+}
+
 /* Compasso: instrument and root sit under the title; scale and labels take two beats each. */
 [data-theme='measure'] .controls {
   display: grid;
@@ -111,6 +129,15 @@
   background: var(--module);
 }
 
+[data-theme='measure'] .region {
+  gap: var(--module-gap);
+  margin-top: -1rem; /* one more row of the grid above */
+}
+
+[data-theme='measure'] .hint {
+  padding: 0 1rem 1rem;
+}
+
 /* Madeira: loose, rounded controls. */
 [data-theme='wood'] .controls {
   display: flex;
@@ -133,6 +160,14 @@
   background: var(--surface);
 }
 
+[data-theme='wood'] .region {
+  gap: 1.5rem;
+}
+
+[data-theme='wood'] .hint {
+  padding-bottom: 0.625rem;
+}
+
 @media (max-width: 70rem) {
   [data-theme='measure'] .controls {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -151,6 +186,32 @@
 
   [data-theme='measure'] .controls {
     margin-bottom: 0.5rem;
+  }
+
+  .region {
+    flex-direction: column;
+  }
+
+  [data-theme='measure'] .region {
+    margin-block: -0.25rem 0.5rem;
+  }
+
+  [data-theme='wood'] .region {
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .hint {
+    align-self: stretch;
+    min-height: 2.7em; /* two lines, so that the neck does not jump */
+  }
+
+  [data-theme='measure'] .hint {
+    padding: 0.25rem 0.75rem 0;
+  }
+
+  [data-theme='wood'] .hint {
+    padding: 0 0.875rem;
   }
 
   [data-theme='measure'] .field {

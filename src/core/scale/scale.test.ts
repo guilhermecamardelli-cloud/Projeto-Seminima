@@ -9,7 +9,14 @@ import {
   pitchClassOf,
   ROOT_NOTES,
 } from '../pitch/index.ts';
-import { createScale, findInScale, SCALE_FORMULAS, SCALE_TYPES, type ScaleType } from './scale.ts';
+import {
+  createScale,
+  findInScale,
+  relativeScale,
+  SCALE_FORMULAS,
+  SCALE_TYPES,
+  type ScaleType,
+} from './scale.ts';
 
 function notesOf(root: string, type: ScaleType): string {
   return createScale(parseNote(root), type).notes.map(noteToString).join(' ');
@@ -119,5 +126,37 @@ describe('findInScale', () => {
         expect(found, `${noteToString(root)} ${type}`).toHaveLength(scale.notes.length);
       }
     }
+  });
+});
+
+describe('relativeScale', () => {
+  it.each([
+    ['C', 'major', 'A', 'natural-minor'],
+    ['E', 'natural-minor', 'G', 'major'],
+    ['Eb', 'major-pentatonic', 'C', 'minor-pentatonic'],
+    ['F#', 'minor-pentatonic', 'A', 'major-pentatonic'],
+  ] as const)('the relative of %s %s is %s %s', (root, type, relativeRoot, relativeType) => {
+    expect(relativeScale(createScale(parseNote(root), type))).toEqual(
+      createScale(parseNote(relativeRoot), relativeType),
+    );
+  });
+
+  it.each(['major', 'natural-minor', 'major-pentatonic', 'minor-pentatonic'] as const)(
+    'has the same notes, and goes back to the start (%s)',
+    (type) => {
+      for (const root of ROOT_NOTES) {
+        const scale = createScale(root, type);
+        const relative = relativeScale(scale)!;
+        expect(relative.notes.map(noteToString).sort()).toEqual(
+          scale.notes.map(noteToString).sort(),
+        );
+        expect(relativeScale(relative)).toEqual(scale);
+      }
+    },
+  );
+
+  it('does not exist for the other scales', () => {
+    expect(relativeScale(createScale(parseNote('A'), 'harmonic-minor'))).toBeUndefined();
+    expect(relativeScale(createScale(parseNote('A'), 'blues'))).toBeUndefined();
   });
 });

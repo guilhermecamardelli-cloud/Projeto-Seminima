@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
-import type { InstrumentDefinition } from '../../core/instrument/index.ts';
+import { firstPentatonicBox, type ScaleBox } from '../../core/fretboard/index.ts';
+import type { FretPosition, InstrumentDefinition } from '../../core/instrument/index.ts';
 import { chromaticInterval, type Interval } from '../../core/interval/index.ts';
 import { formatDegree, formatNote } from '../../core/notation/index.ts';
 import {
@@ -9,10 +10,18 @@ import {
   ROOT_NOTES,
   type Note,
 } from '../../core/pitch/index.ts';
-import { createScale, findInScale, SCALE_TYPES, type ScaleType } from '../../core/scale/index.ts';
+import {
+  createScale,
+  findInScale,
+  relativeScale,
+  SCALE_TYPES,
+  type Scale,
+  type ScaleType,
+} from '../../core/scale/index.ts';
 import { t } from '../strings.ts';
 import styles from './fretboard-explorer.module.css';
 import { Fretboard, type NoteMark } from './fretboard.tsx';
+import { Segments } from './segments.tsx';
 
 const LABEL_MODES = ['name', 'degree', 'none'] as const;
 type LabelMode = (typeof LABEL_MODES)[number];
@@ -21,6 +30,10 @@ type LabelMode = (typeof LABEL_MODES)[number];
 const ALL_NOTES = 'all';
 type ScaleChoice = ScaleType | typeof ALL_NOTES;
 const SCALE_CHOICES: readonly ScaleChoice[] = [ALL_NOTES, ...SCALE_TYPES];
+
+/** The whole neck, or only box 1 of the pentatonic. */
+const REGIONS = ['neck', 'box'] as const;
+type Region = (typeof REGIONS)[number];
 
 interface FretboardExplorerProps {
   readonly instruments: readonly InstrumentDefinition[];
@@ -33,6 +46,7 @@ export function FretboardExplorer({ instruments, initialInstrumentId }: Fretboar
   const [labelMode, setLabelMode] = useState<LabelMode>('name');
   const [rootName, setRootName] = useState('C');
   const [scaleChoice, setScaleChoice] = useState<ScaleChoice>(ALL_NOTES);
+  const [region, setRegion] = useState<Region>('neck');
   const id = useId();
   const root = parseNote(rootName);
 
@@ -40,6 +54,10 @@ export function FretboardExplorer({ instruments, initialInstrumentId }: Fretboar
   if (instrument === undefined) {
     throw new Error(`Unknown instrument: "${instrumentId}"`);
   }
+
+  const scale = scaleChoice === ALL_NOTES ? undefined : createScale(root, scaleChoice);
+  const box = scale && firstPentatonicBox(instrument, scale);
+  const shownBox = region === 'box' ? box : undefined;
 
   return (
     <section>
@@ -89,35 +107,47 @@ export function FretboardExplorer({ instruments, initialInstrumentId }: Fretboar
           </select>
         </div>
 
-        <fieldset className={`${styles.field} ${styles.labels}`}>
-          <legend>{t('labels.legend')}</legend>
-          <div className={styles.segments}>
-            {LABEL_MODES.map((mode) => (
-              <label key={mode}>
-                <input
-                  type="radio"
-                  name={`${id}-labels`}
-                  checked={labelMode === mode}
-                  onChange={() => setLabelMode(mode)}
-                />
-                <span>{t(`labels.${mode}`)}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <Segments
+          className={styles.labels}
+          legend={t('labels.legend')}
+          options={LABEL_MODES}
+          textOf={(mode) => t(`labels.${mode}`)}
+          value={labelMode}
+          onChange={setLabelMode}
+        />
       </div>
 
-      <Fretboard instrument={instrument} markFor={markFunction(root, scaleChoice, labelMode)} />
+      {scale && box && (
+        <div className={styles.region}>
+          <Segments
+            legend={t('region.legend')}
+            options={REGIONS}
+            textOf={(option) => t(`region.${option}`)}
+            value={region}
+            onChange={setRegion}
+          />
+          <p className={styles.hint} aria-live="polite">
+            {shownBox && describeBox(shownBox, scale)}
+          </p>
+        </div>
+      )}
+
+      <Fretboard
+        instrument={instrument}
+        markFor={markFunction(root, scale, labelMode, shownBox)}
+        centerFret={shownBox && (shownBox.firstFret + shownBox.lastFret) / 2}
+      />
     </section>
   );
 }
 
 function markFunction(
   root: Note,
-  scaleChoice: ScaleChoice,
+  scale: Scale | undefined,
   labelMode: LabelMode,
-): (sound: Note) => NoteMark | undefined {
-  if (scaleChoice === ALL_NOTES) {
+  box: ScaleBox | undefined,
+): (sound: Note, position: FretPosition) => NoteMark | undefined {
+  if (scale === undefined) {
     return (sound) => {
       // Without a scale there is nothing left to show: the neck stays empty.
       if (labelMode === 'none') return undefined;
@@ -126,8 +156,8 @@ function markFunction(
       return { label, role: isUnison(interval) ? 'root' : 'plain' };
     };
   }
-  const scale = createScale(root, scaleChoice);
-  return (sound) => {
+  return (sound, position) => {
+    if (box && !isInBox(box, position)) return undefined;
     const found = findInScale(scale, sound);
     return (
       found && {
@@ -136,6 +166,18 @@ function markFunction(
       }
     );
   };
+}
+
+function isInBox(box: ScaleBox, { string, fret }: FretPosition): boolean {
+  return box.positions.some((position) => position.string === string && position.fret === fret);
+}
+
+function describeBox(box: ScaleBox, scale: Scale): string {
+  const frets = t('box.frets', { first: box.firstFret, last: box.lastFret });
+  const relative = relativeScale(scale);
+  if (relative === undefined) return frets;
+  const key = relative.type === 'major-pentatonic' ? 'box.sameAsMajor' : 'box.sameAsMinor';
+  return `${frets} ${t(key, { root: formatNote(relative.root) })}`;
 }
 
 function labelOf(note: Note, interval: Interval, mode: LabelMode): string {
