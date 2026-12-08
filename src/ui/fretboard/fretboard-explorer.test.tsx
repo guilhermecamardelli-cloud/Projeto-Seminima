@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import type { NotationStyle } from '../../core/notation/index.ts';
 import { loadInstruments } from '../../lessons/instruments.ts';
 import { FretboardExplorer } from './fretboard-explorer.tsx';
 
@@ -7,9 +8,13 @@ import { FretboardExplorer } from './fretboard-explorer.tsx';
 const ROOT_HINT = ' (Tônica)';
 const SCALE_HINT = ' (na escala)';
 
-function renderExplorer() {
+function renderExplorer(notation: NotationStyle = 'letters') {
   render(
-    <FretboardExplorer instruments={loadInstruments()} initialInstrumentId="guitar-6-standard" />,
+    <FretboardExplorer
+      instruments={loadInstruments()}
+      initialInstrumentId="guitar-6-standard"
+      notation={notation}
+    />,
   );
 }
 
@@ -198,6 +203,22 @@ describe('FretboardExplorer', () => {
     expect(fretsWith(ROOT_HINT, 6)).toEqual([8, 20]);
   });
 
+  it('writes the notes in solfège on the neck, in the roots and in the box', () => {
+    renderExplorer('solfege');
+    expect(labelsOnString(6).slice(0, 5).join(' ')).toBe('Mi Fá Fá♯ Sol Sol♯');
+    choose('Tônica', 'Si♭');
+    choose('Escala', 'Pentatônica maior');
+    fireEvent.click(screen.getByRole('radio', { name: 'Caixa 1' }));
+    expect(labelsOnString(6).filter(Boolean).join(' ')).toBe('Sol Si♭');
+    expect(screen.getByText(/pentatônica menor de Sol\.$/)).toBeInTheDocument();
+  });
+
+  it('keeps the degrees the same in solfège', () => {
+    renderExplorer('solfege');
+    fireEvent.click(screen.getByRole('radio', { name: 'Grau' }));
+    expect(labelsOnString(5).slice(0, 4).join(' ')).toBe('6 ♭7 7 1');
+  });
+
   it('hides the labels and brings them back', () => {
     renderExplorer();
     fireEvent.click(screen.getByRole('radio', { name: 'Nenhum' }));
@@ -228,9 +249,9 @@ describe('FretboardExplorer', () => {
 
   it('fails clearly when the initial instrument does not exist', () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    expect(() => render(<FretboardExplorer instruments={[]} initialInstrumentId="lute" />)).toThrow(
-      'Unknown instrument: "lute"',
-    );
+    expect(() =>
+      render(<FretboardExplorer instruments={[]} initialInstrumentId="lute" notation="letters" />),
+    ).toThrow('Unknown instrument: "lute"');
     vi.restoreAllMocks();
   });
 });

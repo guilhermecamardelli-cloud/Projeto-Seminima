@@ -1,7 +1,23 @@
-import { noteToString, type Note } from '../pitch/index.ts';
+import { noteToString, type Letter, type Note } from '../pitch/index.ts';
 
-/** Note shown to the user, in letters and with the ♯ and ♭ signs: "F♯", "B♭". */
-export function formatNote(note: Note): string {
+/** How notes are shown (ADR-0008): letters (C, D, E) or solfège (Dó, Ré, Mi). */
+export type NotationStyle = 'letters' | 'solfege';
+
+export const DEFAULT_NOTATION_STYLE: NotationStyle = 'letters';
+
+const SOLFEGE_NAMES: Readonly<Record<Letter, string>> = {
+  C: 'Dó',
+  D: 'Ré',
+  E: 'Mi',
+  F: 'Fá',
+  G: 'Sol',
+  A: 'Lá',
+  B: 'Si',
+};
+
+/** Note shown to the user, with the ♯ and ♭ signs: "F♯" or "Fá♯", "B♭" or "Si♭". */
+export function formatNote(note: Note, style: NotationStyle): string {
+  const name = style === 'solfege' ? SOLFEGE_NAMES[note.letter] : note.letter;
   const accidental = noteToString(note).slice(note.letter.length);
-  return note.letter + accidental.replaceAll('#', '♯').replaceAll('b', '♭');
+  return name + accidental.replaceAll('#', '♯').replaceAll('b', '♭');
 }

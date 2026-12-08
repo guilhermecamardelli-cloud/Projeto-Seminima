@@ -2,7 +2,7 @@ import { useId, useState } from 'react';
 import { firstPentatonicBox, type ScaleBox } from '../../core/fretboard/index.ts';
 import type { FretPosition, InstrumentDefinition } from '../../core/instrument/index.ts';
 import { chromaticInterval, type Interval } from '../../core/interval/index.ts';
-import { formatDegree, formatNote } from '../../core/notation/index.ts';
+import { formatDegree, formatNote, type NotationStyle } from '../../core/notation/index.ts';
 import {
   noteToString,
   parseNote,
@@ -38,10 +38,12 @@ type Region = (typeof REGIONS)[number];
 interface FretboardExplorerProps {
   readonly instruments: readonly InstrumentDefinition[];
   readonly initialInstrumentId: string;
+  readonly notation: NotationStyle;
 }
 
 /** The fretboard with its controls: instrument, root, scale and what to write on the notes. */
-export function FretboardExplorer({ instruments, initialInstrumentId }: FretboardExplorerProps) {
+export function FretboardExplorer(props: FretboardExplorerProps) {
+  const { instruments, initialInstrumentId, notation } = props;
   const [instrumentId, setInstrumentId] = useState(initialInstrumentId);
   const [labelMode, setLabelMode] = useState<LabelMode>('name');
   const [rootName, setRootName] = useState('C');
@@ -58,6 +60,17 @@ export function FretboardExplorer({ instruments, initialInstrumentId }: Fretboar
   const scale = scaleChoice === ALL_NOTES ? undefined : createScale(root, scaleChoice);
   const box = scale && firstPentatonicBox(instrument, scale);
   const shownBox = region === 'box' ? box : undefined;
+
+  const labelOf: LabelFunction = (note, interval) => {
+    switch (labelMode) {
+      case 'name':
+        return formatNote(note, notation);
+      case 'degree':
+        return formatDegree(interval);
+      case 'none':
+        return '';
+    }
+  };
 
   return (
     <section>
@@ -86,7 +99,7 @@ export function FretboardExplorer({ instruments, initialInstrumentId }: Fretboar
           >
             {ROOT_NOTES.map((note) => (
               <option key={noteToString(note)} value={noteToString(note)}>
-                {formatNote(note)}
+                {formatNote(note, notation)}
               </option>
             ))}
           </select>
@@ -127,32 +140,35 @@ export function FretboardExplorer({ instruments, initialInstrumentId }: Fretboar
             onChange={setRegion}
           />
           <p className={styles.hint} aria-live="polite">
-            {shownBox && describeBox(shownBox, scale)}
+            {shownBox && describeBox(shownBox, scale, notation)}
           </p>
         </div>
       )}
 
       <Fretboard
         instrument={instrument}
-        markFor={markFunction(root, scale, labelMode, shownBox)}
+        markFor={markFunction(root, scale, shownBox, labelOf)}
         centerFret={shownBox && (shownBox.firstFret + shownBox.lastFret) / 2}
       />
     </section>
   );
 }
 
+/** What to write on a note. Empty shows the position without giving the answer. */
+type LabelFunction = (note: Note, interval: Interval) => string;
+
 function markFunction(
   root: Note,
   scale: Scale | undefined,
-  labelMode: LabelMode,
   box: ScaleBox | undefined,
+  labelOf: LabelFunction,
 ): (sound: Note, position: FretPosition) => NoteMark | undefined {
   if (scale === undefined) {
     return (sound) => {
-      // Without a scale there is nothing left to show: the neck stays empty.
-      if (labelMode === 'none') return undefined;
       const interval = chromaticInterval(root, sound);
-      const label = labelOf(respellForRoot(sound, root), interval, labelMode);
+      const label = labelOf(respellForRoot(sound, root), interval);
+      // Without a scale and without labels there is nothing to show: the neck stays empty.
+      if (label === '') return undefined;
       return { label, role: isUnison(interval) ? 'root' : 'plain' };
     };
   }
@@ -161,7 +177,7 @@ function markFunction(
     const found = findInScale(scale, sound);
     return (
       found && {
-        label: labelOf(found.note, found.interval, labelMode),
+        label: labelOf(found.note, found.interval),
         role: isUnison(found.interval) ? 'root' : 'scale',
       }
     );
@@ -172,23 +188,12 @@ function isInBox(box: ScaleBox, { string, fret }: FretPosition): boolean {
   return box.positions.some((position) => position.string === string && position.fret === fret);
 }
 
-function describeBox(box: ScaleBox, scale: Scale): string {
+function describeBox(box: ScaleBox, scale: Scale, notation: NotationStyle): string {
   const frets = t('box.frets', { first: box.firstFret, last: box.lastFret });
   const relative = relativeScale(scale);
   if (relative === undefined) return frets;
   const key = relative.type === 'major-pentatonic' ? 'box.sameAsMajor' : 'box.sameAsMinor';
-  return `${frets} ${t(key, { root: formatNote(relative.root) })}`;
-}
-
-function labelOf(note: Note, interval: Interval, mode: LabelMode): string {
-  switch (mode) {
-    case 'name':
-      return formatNote(note);
-    case 'degree':
-      return formatDegree(interval);
-    case 'none':
-      return '';
-  }
+  return `${frets} ${t(key, { root: formatNote(relative.root, notation) })}`;
 }
 
 function isUnison(interval: Interval): boolean {

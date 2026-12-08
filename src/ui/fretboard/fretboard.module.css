@@ -47,6 +47,17 @@
   line-height: 1;
 }
 
+/* Relative to the size each role has in each look. */
+.long {
+  font-size: 0.8em;
+  letter-spacing: -0.02em;
+}
+
+.longest {
+  font-size: 0.65em;
+  letter-spacing: -0.04em;
+}
+
 /* Compasso: every fret is a module. No strings, wires or inlays, only the grid. */
 [data-theme='measure'] .fretboard {
   border-spacing: var(--module-gap);
@@ -193,6 +204,22 @@
   height: 2.125rem;
   border-radius: 52% 48% 45% 55% / 55% 47% 53% 45%;
   font-weight: 600;
+}
+
+[data-theme='wood'] .note:has(.medium, .long, .longest) {
+  width: 2.5rem;
+}
+
+[data-theme='wood'] .medium {
+  font-size: 0.9em;
+}
+
+[data-theme='wood'] .long {
+  font-size: 0.72em;
+}
+
+[data-theme='wood'] .longest {
+  font-size: 0.62em;
 }
 
 [data-theme='wood'] td:nth-child(3n) .note {

@@ -111,6 +111,8 @@ React. Componentes de apresentação recebem dados prontos; **não contêm regra
 
 O `Fretboard` recebe o instrumento e uma função que, dada a nota e a posição, diz como marcá-la (`NoteMark`: o texto e o papel, que pode ser tônica, nota da escala ou nota comum) ou que não há nada a mostrar; quem o usa decide. É uma **tabela HTML** (cordas × trastes), não um desenho em SVG ou canvas: leitores de tela conseguem percorrê-la, ela rola no celular e cada posição pode virar um botão nos exercícios. O `main.tsx` carrega os instrumentos e os passa para a interface.
 
+**Notação:** o `App` guarda o `NotationStyle` escolhido e o passa a quem mostra notas. `formatNote` e `formatChord` exigem o estilo, sem padrão, para nenhuma tela esquecer a escolha do usuário.
+
 **Visuais:** o app tem dois, `measure` (Compasso) e `wood` (Madeira). O `App` guarda a escolha e marca a página com `data-theme`; a troca é feita **só por CSS**, sobre o mesmo HTML. Os componentes não perguntam qual é o visual, com uma exceção: o desenho decorativo do topo (`ThemeArt`). As fontes vêm no próprio app, sem serviço externo, para funcionar offline (RNF-05) e não expor o usuário (RNF-11).
 
 ## 4. Modelo de dados

@@ -37,10 +37,27 @@ describe('App', () => {
     expect(page).toHaveAttribute('data-theme', 'measure');
   });
 
+  it('starts in letters and the switch changes to solfège and back, keeping the choices', () => {
+    render(<App instruments={loadInstruments()} />);
+    const root = screen.getByLabelText<HTMLSelectElement>('Tônica');
+    const notationSwitch = screen.getByRole('switch', { name: /solfejo/ });
+    const rootText = () => root.selectedOptions[0]?.textContent;
+    fireEvent.change(root, { target: { value: 'G#' } });
+    expect(notationSwitch).not.toBeChecked();
+    expect(rootText()).toBe('G♯');
+
+    fireEvent.click(notationSwitch);
+    expect(notationSwitch).toBeChecked();
+    expect(rootText()).toBe('Sol♯');
+
+    fireEvent.click(notationSwitch);
+    expect(rootText()).toBe('G♯');
+  });
+
   it('keeps the choices on the fretboard when the look changes', () => {
     render(<App instruments={loadInstruments()} />);
     fireEvent.click(screen.getByRole('radio', { name: 'Grau' }));
-    fireEvent.click(screen.getByRole('switch'));
+    fireEvent.click(screen.getByRole('switch', { name: 'Visual Madeira' }));
     expect(screen.getByRole('radio', { name: 'Grau' })).toBeChecked();
   });
 });
