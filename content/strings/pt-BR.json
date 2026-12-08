@@ -23,5 +23,11 @@
   "scale.major-pentatonic": "Pentatônica maior",
   "scale.minor-pentatonic": "Pentatônica menor",
   "scale.blues": "Blues",
-  "fretboard.inScale": "na escala"
+  "fretboard.inScale": "na escala",
+  "region.legend": "Região",
+  "region.neck": "Braço todo",
+  "region.box": "Caixa 1",
+  "box.frets": "Trastes {first} a {last}.",
+  "box.sameAsMajor": "Mesma forma da pentatônica maior de {root}.",
+  "box.sameAsMinor": "Mesma forma da pentatônica menor de {root}."
 }

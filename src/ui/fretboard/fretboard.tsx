@@ -1,5 +1,9 @@
-import type { CSSProperties } from 'react';
-import { pitchAt, type InstrumentDefinition } from '../../core/instrument/index.ts';
+import { useEffect, useRef, type CSSProperties } from 'react';
+import {
+  pitchAt,
+  type FretPosition,
+  type InstrumentDefinition,
+} from '../../core/instrument/index.ts';
 import { SEMITONES_PER_OCTAVE, type Note } from '../../core/pitch/index.ts';
 import { t } from '../strings.ts';
 import styles from './fretboard.module.css';
@@ -15,20 +19,27 @@ export interface NoteMark {
 interface FretboardProps {
   readonly instrument: InstrumentDefinition;
   /** Called for each position. Where it gives undefined, nothing is drawn. */
-  readonly markFor: (note: Note) => NoteMark | undefined;
+  readonly markFor: (note: Note, position: FretPosition) => NoteMark | undefined;
+  /** Fret to bring to the middle when the neck does not fit on the screen. */
+  readonly centerFret?: number | undefined;
 }
 
 /**
  * The neck as a table, strings by frets, so that screen readers can walk through it.
  * String 1 is on top, as in tablature. It scrolls sideways when it does not fit.
  */
-export function Fretboard({ instrument, markFor }: FretboardProps) {
+export function Fretboard({ instrument, markFor, centerFret }: FretboardProps) {
+  const scroller = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (centerFret !== undefined && scroller.current) scrollToFret(scroller.current, centerFret);
+  }, [centerFret, instrument]);
+
   const frets = Array.from({ length: instrument.frets + 1 }, (_, fret) => fret);
   const caption = `${t('fretboard.caption')} ${instrument.name}`;
 
   return (
     // Focusable so that the keyboard can scroll it.
-    <div className={styles.scroller} role="region" aria-label={caption} tabIndex={0}>
+    <div ref={scroller} className={styles.scroller} role="region" aria-label={caption} tabIndex={0}>
       <table className={styles.fretboard}>
         <caption className="visually-hidden">{caption}</caption>
         <thead>
@@ -62,7 +73,8 @@ export function Fretboard({ instrument, markFor }: FretboardProps) {
                 <span className="visually-hidden">{t('fretboard.string')}</span> {string.index}
               </th>
               {frets.map((fret) => {
-                const mark = markFor(pitchAt(instrument, { string: string.index, fret }).note);
+                const position = { string: string.index, fret };
+                const mark = markFor(pitchAt(instrument, position).note, position);
                 return (
                   <td key={fret} className={cellClass(instrument, fret)}>
                     {hasInlayBelow(instrument, string.index, fret) && (
@@ -78,6 +90,16 @@ export function Fretboard({ instrument, markFor }: FretboardProps) {
       </table>
     </div>
   );
+}
+
+/** Accepts a point between two frets, such as 6.5. */
+function scrollToFret(scroller: HTMLElement, fret: number): void {
+  const headers = scroller.querySelectorAll<HTMLElement>('thead th');
+  const before = headers[Math.floor(fret)];
+  const after = headers[Math.ceil(fret)];
+  if (!before || !after) return;
+  const center = (before.offsetLeft + after.offsetLeft + after.offsetWidth) / 2;
+  scroller.scrollLeft = center - scroller.clientWidth / 2;
 }
 
 function cellClass(instrument: InstrumentDefinition, fret: number): string | undefined {

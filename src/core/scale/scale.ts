@@ -1,4 +1,4 @@
-import { parseIntervals, transposeNote, type Interval } from '../interval/index.ts';
+import { parseInterval, parseIntervals, transposeNote, type Interval } from '../interval/index.ts';
 import { areEnharmonic, type Note } from '../pitch/index.ts';
 
 /** Ids used in code and in content files. */
@@ -62,4 +62,20 @@ export function findInScale(scale: Scale, sound: Note): ScaleNote | undefined {
   const note = scale.notes[index];
   const interval = SCALE_FORMULAS[scale.type][index];
   return note && interval && { note, interval };
+}
+
+const RELATIVES: Partial<Record<ScaleType, { type: ScaleType; interval: Interval }>> = {
+  major: { type: 'natural-minor', interval: parseInterval('M6') },
+  'natural-minor': { type: 'major', interval: parseInterval('m3') },
+  'major-pentatonic': { type: 'minor-pentatonic', interval: parseInterval('M6') },
+  'minor-pentatonic': { type: 'major-pentatonic', interval: parseInterval('m3') },
+};
+
+/**
+ * The scale with the same notes and another root: A minor for C major, and the other way
+ * round. Undefined for the types without a relative here.
+ */
+export function relativeScale(scale: Scale): Scale | undefined {
+  const relative = RELATIVES[scale.type];
+  return relative && createScale(transposeNote(scale.root, relative.interval), relative.type);
 }

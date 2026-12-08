@@ -33,7 +33,7 @@ Termo em português (na interface) → **nome no código (inglês)**.
 - **Tipo de escala** → `ScaleType`: `major`, `natural-minor`, `harmonic-minor`, `melodic-minor`, `major-pentatonic`, `minor-pentatonic`, `blues`. São os ids usados também em `content/`.
 - **Nota da escala** → `ScaleNote`: a nota com a grafia da escala e o intervalo até a tônica. Como um traste não tem grafia, `findInScale` a procura pelo som: A♯ encontra o B♭ de F maior.
 - **Tônicas usuais** → `ROOT_NOTES`: as 17 oferecidas na interface, com as 7 naturais e as duas grafias de cada tecla preta (C♯ e D♭).
-- **Escala relativa** → `relative`: maior e menor com as mesmas notas e tônicas diferentes (C maior e A menor).
+- **Escala relativa** → `relativeScale`: maior e menor com as mesmas notas e tônicas diferentes (C maior e A menor).
 - **Grau** → `degree`: posição da nota na escala (1º, 2º, ... 7º).
 - **Grau em relação à tônica** → `chromaticInterval` + `formatDegree`: quando não há escala escolhida, cada um dos 12 sons recebe um grau comparado com a escala maior da tônica: 1, ♭2, 2, ♭3, 3, 4, ♭5, 5, ♭6, 6, ♭7, 7. Com uma escala ou acorde, vale a grafia da fórmula (♯4 ou ♭5).
 - **Escala maior**: T-T-S-T-T-T-S (T = tom, S = semitom). Intervalos: 1, 2, 3, 4, 5, 6, 7.
@@ -70,7 +70,7 @@ Termo em português (na interface) → **nome no código (inglês)**.
 - **Traste** → `fret`: 0 = corda solta (`open`); cada traste sobe 1 semitom.
 - **Afinação** → `tuning`: notas das cordas soltas. Guitarra padrão (da 6ª à 1ª): E2 A2 D3 G3 B3 E4. Baixo 4 cordas: E1 A1 D2 G2. Violão: mesma afinação da guitarra.
 - **Posição** → `FretPosition`: par (corda, traste). Cada posição tem uma só altura (`pitchAt`), mas uma altura pode ter várias posições (`positionsOf`).
-- **Caixa/posição de escala** → `box/position`: padrão de digitação da escala numa região do braço (ex.: 5 caixas da pentatônica; sistema CAGED para acordes).
+- **Caixa/posição de escala** → `ScaleBox`: padrão de digitação da escala numa região do braço (ex.: 5 caixas da pentatônica; sistema CAGED para acordes). A **caixa 1** da pentatônica ocupa 4 trastes a partir da tônica menor na corda mais grossa; a pentatônica maior usa a mesma caixa da sua relativa menor.
 - **Tablatura (tab)**: notação que indica corda e traste em linhas, em vez de alturas.
 - **Partitura / pauta**: notação em cinco linhas com claves; a guitarra soa uma oitava abaixo da escrita (clave de sol transposta).
 
