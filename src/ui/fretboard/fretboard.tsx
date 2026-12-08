@@ -107,10 +107,17 @@ function cellClass(instrument: InstrumentDefinition, fret: number): string | und
   return instrument.markers.includes(fret) ? styles.markerCell : undefined;
 }
 
+/** Solfège names are wider than letters: "Mi♯", "Sol♯" and "Sol♯♯" need more and more room. */
+function sizeClass(label: string): string | undefined {
+  if (label.length < 3) return undefined;
+  if (label.length === 3) return styles.medium;
+  return label.length === 4 ? styles.long : styles.longest;
+}
+
 function NoteLabel({ label, role }: NoteMark) {
   return (
     <span className={`${styles.note} ${noteClass(label, role)}`}>
-      {label}
+      <span className={sizeClass(label)}>{label}</span>
       {role !== 'plain' && (
         <>
           {' '}

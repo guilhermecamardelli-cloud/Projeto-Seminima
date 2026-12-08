@@ -52,7 +52,7 @@ Base de tudo. Sem interface.
 - CA: tônica destacada; demais notas da escala em outra cor; muda ao trocar tônica/escala; as notas fora da escala somem; nomes com a grafia da escala (F maior tem B♭, não A♯); sem rótulos, o padrão da escala continua visível.
 
 **US-303 (M, 3)** — Quero **ver um acorde** no braço (digitação) escolhendo tipo e raiz.
-- CA: mostra ao menos uma digitação por acorde do currículo iniciante; indica cordas mudas e soltas; as digitações são **dados curados** em `content/voicings/` (decisão do PO), não geradas por algoritmo; um teste valida cada digitação contra `core/chord` (todas as notas pertencem ao acorde e a raiz está presente); digitações valem para guitarra e violão quando a afinação é a mesma.
+- CA: mostra ao menos uma digitação por acorde do currículo iniciante; indica cordas mudas e soltas; as digitações são **dados curados** em `content/voicings/` (decisão do PO), não geradas por algoritmo; um teste valida cada digitação contra `core/chord` (todas as notas pertencem ao acorde e a raiz está presente); digitações valem para guitarra e violão quando a afinação é a mesma; notas e cifras seguem a notação escolhida (US-306).
 
 **US-305 (M, 3)** — Como Guilherme, quero ver a **primeira caixa da pentatônica** (menor e maior) no braço, para a lição 3.5 do currículo.
 - CA: dada a tônica, mostra a caixa 1 da pentatônica menor (tônica na corda 6) e a mesma forma como pentatônica maior da relativa; tônica destacada; a caixa é calculada por `core/fretboard` (notas da escala numa janela de trastes a partir da tônica), sem desenho fixo por tom; testes em ao menos 3 tônicas, incluindo uma que exige trastes acima do 12º ou volta para perto da pestana.
@@ -60,7 +60,7 @@ Base de tudo. Sem interface.
 **US-304 (R2, 5)** — Quero ver **posições/caixas**: as **5 caixas** da pentatônica e o sistema **CAGED**. Amplia a US-305.
 
 **US-306 (M, 3)** — Como Guilherme, quero **alternar a notação entre letras e solfejo** (C ou Dó), para ver as notas como eu preferir.
-- CA: opção na interface, válida enquanto o app está aberto (salvar a escolha fica na US-901); vale para braço, lições, exercícios e nomes de acordes; padrão em letras; no solfejo só a raiz do acorde muda e o sufixo da cifra fica igual (Am7 → Lám7); acorde maior com sétima maior exibido como "7M" nos dois estilos (C7M, Dó7M); testes em `core/notation` (ADR-0008).
+- CA: opção na interface, válida enquanto o app está aberto (salvar a escolha fica na US-901); vale para tudo o que já mostra nome de nota (braço, lista de tônicas e caixa); acordes, lições e exercícios respeitam a escolha nas histórias que os criam (US-303, US-501, US-601); `core/notation` já converte notas e cifras; padrão em letras; no solfejo só a raiz do acorde muda e o sufixo da cifra fica igual (Am7 → Lám7); acorde maior com sétima maior exibido como "7M" nos dois estilos (C7M, Dó7M); testes em `core/notation` (ADR-0008).
 
 **US-307 (M, 2)** — Como Guilherme, quero **trocar o visual do app** entre **Compasso** (grid modular) e **Madeira** (orgânico) com uma chave, para estudar no clima que eu preferir.
 - CA: a chave troca o visual inteiro (cores, letra, formas e desenho do braço) sem perder as escolhas da tela; padrão Compasso; substitui o modo claro/escuro; contraste adequado e layout usável a partir de 360 px nos dois; vale enquanto o app está aberto (salvar a escolha fica na US-901).
@@ -81,7 +81,7 @@ Base de tudo. Sem interface.
 
 ## Épico E5 — Lições e currículo
 **US-501 (M, 5)** — Como Guilherme, quero um **currículo em níveis** (iniciante → avançado) com lições em ordem, para seguir um caminho.
-- CA: lições carregadas de arquivos de dados; cada lição tem texto curto, visualização e exercícios; indicação de lição concluída.
+- CA: lições carregadas de arquivos de dados; cada lição tem texto curto, visualização e exercícios; indicação de lição concluída; os nomes de notas e acordes no texto seguem a notação escolhida, pelos marcadores da ADR-0008 (US-306).
 
 **US-502 (M, 8)** — Quero o **conteúdo do nível iniciante, do zero**, conforme `docs/12-curriculo-inicial.md` (módulos 1 a 5), com exemplos para guitarra e violão.
 
@@ -92,7 +92,7 @@ Base de tudo. Sem interface.
 
 ## Épico E6 — Exercícios de prática
 **US-601 (M, 5)** — Como Guilherme, quero **exercícios de "achar a nota"** (ex.: "onde está o Lá na corda 3?"), com correção.
-- CA: gera pergunta; usuário toca no braço; feedback imediato; placar da sessão.
+- CA: gera pergunta; usuário toca no braço; feedback imediato; placar da sessão; pergunta e correção seguem a notação escolhida (US-306).
 
 **US-602 (M, 5)** — Quero exercícios de **identificar intervalo/escala/acorde** (múltipla escolha ou no braço).
 - CA: três tipos (`identify-interval`, `identify-scale`, `identify-chord`); a pergunta é mostrada no braço (posições destacadas) e pode ser ouvida; resposta por múltipla escolha com 4 opções, sem repetidas, sempre incluindo a correta; o conjunto de opções vem dos parâmetros da lição (`pool`); feedback imediato com a explicação (`explain`); nomes exibidos no estilo de notação escolhido; placar da sessão; testes do motor (opções sem duplicatas, a correta sempre presente, `check` correto).
