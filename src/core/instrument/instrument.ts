@@ -49,6 +49,16 @@ export function pitchAt(
     : midiToPitch(pitchToMidi(string.open) + position.fret, preference);
 }
 
+/** The lowest pitch of the instrument, from a fret on. */
+export function lowestPitch(instrument: InstrumentDefinition, fret = 0): Pitch {
+  const pitches = instrument.strings.map(({ index }) =>
+    pitchAt(instrument, { string: index, fret }),
+  );
+  return pitches.reduce((lowest, pitch) =>
+    pitchToMidi(pitch) < pitchToMidi(lowest) ? pitch : lowest,
+  );
+}
+
 /** Every position that sounds the pitch, whatever its spelling, from string 1 on. */
 export function positionsOf(
   instrument: InstrumentDefinition,

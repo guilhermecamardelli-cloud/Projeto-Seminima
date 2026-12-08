@@ -6,13 +6,17 @@ import {
   LETTERS,
   noteToString,
   parseNote,
+  parsePitch,
   pitchClassOf,
+  pitchToMidi,
+  pitchToString,
   ROOT_NOTES,
 } from '../pitch/index.ts';
 import {
   createScale,
   findInScale,
   relativeScale,
+  scaleUpAndDown,
   SCALE_FORMULAS,
   SCALE_TYPES,
   type ScaleType,
@@ -158,5 +162,38 @@ describe('relativeScale', () => {
   it('does not exist for the other scales', () => {
     expect(relativeScale(createScale(parseNote('A'), 'harmonic-minor'))).toBeUndefined();
     expect(relativeScale(createScale(parseNote('A'), 'blues'))).toBeUndefined();
+  });
+});
+
+describe('scaleUpAndDown', () => {
+  const play = (root: string, type: ScaleType, lowest: string) =>
+    scaleUpAndDown(createScale(parseNote(root), type), parsePitch(lowest))
+      .map(pitchToString)
+      .join(' ');
+
+  it.each([
+    ['C', 'major', 'E2', 'C3 D3 E3 F3 G3 A3 B3 C4 B3 A3 G3 F3 E3 D3 C3'],
+    ['A', 'minor-pentatonic', 'E2', 'A2 C3 D3 E3 G3 A3 G3 E3 D3 C3 A2'],
+    // Starts at the lowest pitch itself.
+    ['E', 'minor-pentatonic', 'E2', 'E2 G2 A2 B2 D3 E3 D3 B2 A2 G2 E2'],
+    // The octave follows the letter: B#2 sounds like C3.
+    ['G#', 'major', 'E2', 'G#2 A#2 B#2 C#3 D#3 E#3 F##3 G#3 F##3 E#3 D#3 C#3 B#2 A#2 G#2'],
+  ] as const)('plays %s %s from %s', (root, type, lowest, expected) => {
+    expect(play(root, type, lowest)).toBe(expected);
+  });
+
+  it('goes up one octave and comes back the same way, for every scale', () => {
+    for (const type of SCALE_TYPES) {
+      for (const root of ROOT_NOTES) {
+        const midis = scaleUpAndDown(createScale(root, type), parsePitch('E2')).map(pitchToMidi);
+        const top = (midis.length - 1) / 2;
+        const up = midis.slice(0, top + 1);
+        expect(up).toEqual([...up].sort((a, b) => a - b));
+        expect(up[top]! - up[0]!).toBe(12);
+        expect(up[0]).toBeGreaterThanOrEqual(40);
+        expect(up[0]).toBeLessThan(52);
+        expect([...midis].reverse()).toEqual(midis);
+      }
+    }
   });
 });

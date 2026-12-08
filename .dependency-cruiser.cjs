@@ -72,6 +72,14 @@ module.exports = {
       to: { path: '^src/platform/memory/' },
     },
     {
+      name: 'audio-implementation-only-in-entry',
+      comment:
+        'The app depends on the AudioEngine contract; only the entry point picks one (ADR-0006).',
+      severity: 'error',
+      from: { path: '^src/', pathNot: ['^src/audio/', '^src/main\\.tsx$', '\\.test\\.tsx?$'] },
+      to: { path: '^src/audio/[^/]+/' },
+    },
+    {
       name: 'shell-only-in-platform-desktop',
       comment: 'Desktop shell modules stay behind PlatformServices (ADR-0007).',
       severity: 'error',

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { AudioEngine } from '../audio/index.ts';
 import { APP_NAME, DEFAULT_INSTRUMENT_ID } from '../config/app.ts';
 import type { InstrumentDefinition } from '../core/instrument/index.ts';
 import { DEFAULT_NOTATION_STYLE, type NotationStyle } from '../core/notation/index.ts';
@@ -11,9 +12,10 @@ import { TwoWaySwitch } from './two-way-switch.tsx';
 
 interface AppProps {
   readonly instruments: readonly InstrumentDefinition[];
+  readonly audio: AudioEngine;
 }
 
-export function App({ instruments }: AppProps) {
+export function App({ instruments, audio }: AppProps) {
   const [theme, setTheme] = useState<Theme>(DEFAULT_THEME);
   const [notation, setNotation] = useState<NotationStyle>(DEFAULT_NOTATION_STYLE);
 
@@ -47,6 +49,7 @@ export function App({ instruments }: AppProps) {
           instruments={instruments}
           initialInstrumentId={DEFAULT_INSTRUMENT_ID}
           notation={notation}
+          audio={audio}
         />
       </main>
       <footer className={styles.footer}>{t('app.status')}</footer>

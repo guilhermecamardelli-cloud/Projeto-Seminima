@@ -1,10 +1,10 @@
-import { useEffect, useRef, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import {
   pitchAt,
   type FretPosition,
   type InstrumentDefinition,
 } from '../../core/instrument/index.ts';
-import { SEMITONES_PER_OCTAVE, type Note } from '../../core/pitch/index.ts';
+import { SEMITONES_PER_OCTAVE, type Note, type Pitch } from '../../core/pitch/index.ts';
 import { t } from '../strings.ts';
 import styles from './fretboard.module.css';
 
@@ -22,19 +22,32 @@ interface FretboardProps {
   readonly markFor: (note: Note, position: FretPosition) => NoteMark | undefined;
   /** Fret to bring to the middle when the neck does not fit on the screen. */
   readonly centerFret?: number | undefined;
+  /** Called with what sounds at the position the user presses. */
+  readonly onPlay: (pitch: Pitch) => void;
 }
 
 /**
  * The neck as a table, strings by frets, so that screen readers can walk through it.
  * String 1 is on top, as in tablature. It scrolls sideways when it does not fit.
+ * Each note is a button. Tab stops at one of them only; the arrow keys go to the others.
  */
-export function Fretboard({ instrument, markFor, centerFret }: FretboardProps) {
+export function Fretboard({ instrument, markFor, centerFret, onPlay }: FretboardProps) {
   const scroller = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (centerFret !== undefined && scroller.current) scrollToFret(scroller.current, centerFret);
   }, [centerFret, instrument]);
 
   const frets = Array.from({ length: instrument.frets + 1 }, (_, fret) => fret);
+  const cells = instrument.strings.flatMap(({ index }) =>
+    frets.map((fret) => {
+      const position = { string: index, fret };
+      const pitch = pitchAt(instrument, position);
+      return { position, pitch, mark: markFor(pitch.note, position) };
+    }),
+  );
+  const [lastFocused, setLastFocused] = useState<FretPosition>();
+  const marked = cells.filter(({ mark }) => mark !== undefined);
+  const tabStop = marked.find(({ position }) => isSamePosition(position, lastFocused)) ?? marked[0];
   const caption = `${t('fretboard.caption')} ${instrument.name}`;
 
   return (
@@ -66,30 +79,76 @@ export function Fretboard({ instrument, markFor, centerFret }: FretboardProps) {
             })}
           </tr>
         </thead>
-        <tbody>
+        <tbody onKeyDown={moveWithArrows}>
           {instrument.strings.map((string) => (
             <tr key={string.index} style={{ '--string': string.index } as CSSProperties}>
               <th scope="row">
                 <span className="visually-hidden">{t('fretboard.string')}</span> {string.index}
               </th>
-              {frets.map((fret) => {
-                const position = { string: string.index, fret };
-                const mark = markFor(pitchAt(instrument, position).note, position);
-                return (
-                  <td key={fret} className={cellClass(instrument, fret)}>
-                    {hasInlayBelow(instrument, string.index, fret) && (
-                      <span className={styles.inlay} aria-hidden="true" />
-                    )}
-                    {mark && <NoteLabel {...mark} />}
-                  </td>
-                );
-              })}
+              {cells
+                .filter(({ position }) => position.string === string.index)
+                .map((cell) => {
+                  const { position, pitch, mark } = cell;
+                  const { fret } = position;
+                  return (
+                    <td key={fret} className={cellClass(instrument, fret)}>
+                      {hasInlayBelow(instrument, string.index, fret) && (
+                        <span className={styles.inlay} aria-hidden="true" />
+                      )}
+                      {mark && (
+                        <button
+                          type="button"
+                          className={styles.play}
+                          tabIndex={cell === tabStop ? 0 : -1}
+                          data-string={position.string}
+                          data-fret={fret}
+                          onFocus={() => setLastFocused(position)}
+                          onClick={() => onPlay(pitch)}
+                        >
+                          <NoteLabel {...mark} />
+                        </button>
+                      )}
+                    </td>
+                  );
+                })}
             </tr>
           ))}
         </tbody>
       </table>
     </div>
   );
+}
+
+function isSamePosition(a: FretPosition, b: FretPosition | undefined): boolean {
+  return a.string === b?.string && a.fret === b.fret;
+}
+
+const ARROWS: Readonly<Record<string, { string: number; fret: number }>> = {
+  ArrowLeft: { string: 0, fret: -1 },
+  ArrowRight: { string: 0, fret: 1 },
+  ArrowUp: { string: -1, fret: 0 },
+  ArrowDown: { string: 1, fret: 0 },
+};
+
+/** Goes to the next note on the same string, or to the nearest one on the next string. */
+function moveWithArrows(event: KeyboardEvent<HTMLElement>): void {
+  const step = ARROWS[event.key];
+  if (step === undefined) return;
+  event.preventDefault(); // the neck would scroll too
+  const from = positionOf(event.target as HTMLElement);
+  const [next] = [...event.currentTarget.querySelectorAll('button')]
+    .map((button) => ({ button, ...positionOf(button) }))
+    .filter(({ string, fret }) =>
+      step.string === 0
+        ? string === from.string && (fret - from.fret) * step.fret > 0
+        : string === from.string + step.string,
+    )
+    .sort((a, b) => Math.abs(a.fret - from.fret) - Math.abs(b.fret - from.fret));
+  next?.button.focus();
+}
+
+function positionOf(button: HTMLElement): FretPosition {
+  return { string: Number(button.dataset['string']), fret: Number(button.dataset['fret']) };
 }
 
 /** Accepts a point between two frets, such as 6.5. */

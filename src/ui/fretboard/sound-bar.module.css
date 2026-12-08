@@ -1,0 +1,65 @@
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin-top: 1rem;
+}
+
+.play {
+  min-width: 10.5rem; /* the same for both texts */
+  height: 2.75rem;
+  padding: 0 1.25rem;
+  border: 0;
+  border-radius: var(--control-radius);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.play:disabled {
+  background: var(--surface);
+  color: var(--text-soft);
+  cursor: default;
+}
+
+.volume {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 500;
+}
+
+.volume input {
+  width: 9rem;
+  height: 2.75rem;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+@media (max-width: 47.5rem) {
+  .bar {
+    flex-wrap: nowrap;
+    gap: 1rem;
+  }
+
+  .play {
+    flex: none;
+    min-width: 9rem;
+    padding: 0 0.75rem;
+  }
+
+  .volume {
+    flex: 1;
+    min-width: 0;
+    gap: 0.5rem;
+  }
+
+  .volume input {
+    flex: 1;
+    min-width: 0;
+  }
+}

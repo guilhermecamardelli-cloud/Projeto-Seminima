@@ -6,6 +6,7 @@ import {
   isSameSound,
   midiToPitch,
   parsePitch,
+  pitchAtOrAbove,
   pitchToFrequency,
   pitchToMidi,
   pitchToString,
@@ -111,5 +112,22 @@ describe('respellForRoot', () => {
     ['E#', 'Db', 'F'],
   ])('%s with root %s is %s', (note, root, expected) => {
     expect(noteToString(respellForRoot(parseNote(note), parseNote(root)))).toBe(expected);
+  });
+});
+
+describe('pitchAtOrAbove', () => {
+  it.each([
+    ['E', 40, 'E2'],
+    ['E', 41, 'E3'],
+    ['D#', 40, 'D#3'],
+    ['C', 60, 'C4'],
+    ['B#', 60, 'B#3'],
+    ['Cb', 59, 'Cb4'],
+  ])('the lowest %s from MIDI %i is %s', (note, midi, expected) => {
+    expect(pitchToString(pitchAtOrAbove(parseNote(note), midi))).toBe(expected);
+  });
+
+  it('rejects a pitch above the MIDI range', () => {
+    expect(() => pitchAtOrAbove(parseNote('G#'), 127)).toThrow(InvalidPitchError);
   });
 });

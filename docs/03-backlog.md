@@ -52,7 +52,7 @@ Base de tudo. Sem interface.
 - CA: tônica destacada; demais notas da escala em outra cor; muda ao trocar tônica/escala; as notas fora da escala somem; nomes com a grafia da escala (F maior tem B♭, não A♯); sem rótulos, o padrão da escala continua visível.
 
 **US-303 (M, 3)** — Quero **ver um acorde** no braço (digitação) escolhendo tipo e raiz.
-- CA: mostra ao menos uma digitação por acorde do currículo iniciante; indica cordas mudas e soltas; as digitações são **dados curados** em `content/voicings/` (decisão do PO), não geradas por algoritmo; um teste valida cada digitação contra `core/chord` (todas as notas pertencem ao acorde e a raiz está presente); digitações valem para guitarra e violão quando a afinação é a mesma; notas e cifras seguem a notação escolhida (US-306).
+- CA: mostra ao menos uma digitação por acorde do currículo iniciante; indica cordas mudas e soltas; as digitações são **dados curados** em `content/voicings/` (decisão do PO), não geradas por algoritmo; um teste valida cada digitação contra `core/chord` (todas as notas pertencem ao acorde e a raiz está presente); digitações valem para guitarra e violão quando a afinação é a mesma; notas e cifras seguem a notação escolhida (US-306); botão toca o acorde com as notas da digitação mostrada.
 
 **US-305 (M, 3)** — Como Guilherme, quero ver a **primeira caixa da pentatônica** (menor e maior) no braço, para a lição 3.5 do currículo.
 - CA: dada a tônica, mostra a caixa 1 da pentatônica menor (tônica na corda 6) e a mesma forma como pentatônica maior da relativa; tônica destacada; a caixa é calculada por `core/fretboard` (notas da escala numa janela de trastes a partir da tônica), sem desenho fixo por tom; testes em ao menos 3 tônicas, incluindo uma que exige trastes acima do 12º ou volta para perto da pestana.
@@ -69,7 +69,7 @@ Base de tudo. Sem interface.
 
 ## Épico E4 — Áudio
 **US-401 (M, 5)** — Como Guilherme, quero **ouvir** notas, escalas e acordes, para associar som e teoria.
-- CA: clicar numa nota do braço toca a nota correta; botão toca a escala subindo e descendo; botão toca o acorde; volume ajustável; funciona com guitarra e violão.
+- CA: clicar numa nota do braço toca a nota correta; botão toca a escala subindo e descendo; o motor de som toca várias notas juntas (o botão que toca o acorde fica na US-303, onde se escolhe o acorde); volume ajustável; funciona com guitarra e violão.
 
 **US-402 (M, 3)** — Quero um **metrônomo** com BPM ajustável e compasso.
 - CA: 30–240 BPM; acento no tempo 1; sem atraso audível perceptível.

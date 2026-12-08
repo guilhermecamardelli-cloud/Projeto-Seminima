@@ -1,5 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { createWebAudioEngine } from './audio/web/web-audio-engine.ts';
 import { loadInstruments } from './lessons/instruments.ts';
 import { App } from './ui/app.tsx';
 import './ui/base.css';
@@ -11,6 +12,6 @@ if (!rootElement) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    <App instruments={loadInstruments()} />
+    <App instruments={loadInstruments()} audio={createWebAudioEngine()} />
   </StrictMode>,
 );

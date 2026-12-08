@@ -1,6 +1,11 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
+import type { AudioEngine } from '../../audio/index.ts';
 import { firstPentatonicBox, type ScaleBox } from '../../core/fretboard/index.ts';
-import type { FretPosition, InstrumentDefinition } from '../../core/instrument/index.ts';
+import {
+  lowestPitch,
+  type FretPosition,
+  type InstrumentDefinition,
+} from '../../core/instrument/index.ts';
 import { chromaticInterval, type Interval } from '../../core/interval/index.ts';
 import { formatDegree, formatNote, type NotationStyle } from '../../core/notation/index.ts';
 import {
@@ -14,6 +19,7 @@ import {
   createScale,
   findInScale,
   relativeScale,
+  scaleUpAndDown,
   SCALE_TYPES,
   type Scale,
   type ScaleType,
@@ -22,6 +28,7 @@ import { t } from '../strings.ts';
 import styles from './fretboard-explorer.module.css';
 import { Fretboard, type NoteMark } from './fretboard.tsx';
 import { Segments } from './segments.tsx';
+import { SoundBar } from './sound-bar.tsx';
 
 const LABEL_MODES = ['name', 'degree', 'none'] as const;
 type LabelMode = (typeof LABEL_MODES)[number];
@@ -39,11 +46,12 @@ interface FretboardExplorerProps {
   readonly instruments: readonly InstrumentDefinition[];
   readonly initialInstrumentId: string;
   readonly notation: NotationStyle;
+  readonly audio: AudioEngine;
 }
 
 /** The fretboard with its controls: instrument, root, scale and what to write on the notes. */
 export function FretboardExplorer(props: FretboardExplorerProps) {
-  const { instruments, initialInstrumentId, notation } = props;
+  const { instruments, initialInstrumentId, notation, audio } = props;
   const [instrumentId, setInstrumentId] = useState(initialInstrumentId);
   const [labelMode, setLabelMode] = useState<LabelMode>('name');
   const [rootName, setRootName] = useState('C');
@@ -60,6 +68,9 @@ export function FretboardExplorer(props: FretboardExplorerProps) {
   const scale = scaleChoice === ALL_NOTES ? undefined : createScale(root, scaleChoice);
   const box = scale && firstPentatonicBox(instrument, scale);
   const shownBox = region === 'box' ? box : undefined;
+
+  // What is playing no longer matches the neck when one of these changes.
+  useEffect(() => () => audio.stop(), [audio, instrumentId, rootName, scaleChoice, region]);
 
   const labelOf: LabelFunction = (note, interval) => {
     switch (labelMode) {
@@ -149,6 +160,12 @@ export function FretboardExplorer(props: FretboardExplorerProps) {
         instrument={instrument}
         markFor={markFunction(root, scale, shownBox, labelOf)}
         centerFret={shownBox && (shownBox.firstFret + shownBox.lastFret) / 2}
+        onPlay={(pitch) => audio.playTogether([pitch])}
+      />
+
+      <SoundBar
+        audio={audio}
+        scalePitches={scale && scaleUpAndDown(scale, lowestPitch(instrument, shownBox?.firstFret))}
       />
     </section>
   );

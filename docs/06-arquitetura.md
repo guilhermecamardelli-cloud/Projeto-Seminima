@@ -75,7 +75,7 @@ O motor não toca som nem lê o relógio: `metronome-drill` só descreve a rodad
 Carrega lições de `content/`, resolve a ordem e pré-requisitos, entrega ao `ui/`. É a única camada que lê os dados de `content/` (a `ui/` só lê os textos de `content/strings/`), então também carrega e valida os instrumentos (`loadInstruments`). Arquivo inválido gera `InvalidContentError`, com o nome do arquivo e o problema.
 
 ### 3.4 `audio/` — Som
-Interface `AudioEngine` com `playNote`, `playSequence`, `startMetronome`, `stop`. Implementação inicial com Web Audio API. O metrônomo agenda eventos no relógio do `AudioContext` (RNF-04), com tempos e subdivisões calculados por `core/rhythm`. Depende só de `core/`; não passa por `platform/` (ver a regra de dependência acima).
+Interface `AudioEngine` com `playTogether` (uma nota ou um acorde), `playSequence`, `setVolume` e `stop`; `startMetronome` chega na US-402. Só uma coisa soa por vez: tocar algo interrompe o que estava tocando. A implementação (`audio/web/`) usa a Web Audio API, e só o `main.tsx` a escolhe. O som de corda é gerado por síntese Karplus-Strong (`pluck`), sem gravações, e é o mesmo para guitarra e violão. Uma sequência tem fim, então é agendada inteira de uma vez no relógio do `AudioContext`. O metrônomo agenda eventos no relógio do `AudioContext` (RNF-04), com tempos e subdivisões calculados por `core/rhythm`. Depende só de `core/`; não passa por `platform/` (ver a regra de dependência acima).
 
 ### 3.5 `progress/` — Persistência
 Interface `ProgressRepository` (`load`, `save`). Grava pelo `KeyValueStore` de `platform/` (no navegador, `localStorage`/IndexedDB). Guarda também as configurações do usuário (`settings`: notação, instrumento, volume, visual), no mesmo documento versionado (§4.3). Trocar por backend no futuro não afeta o resto (padrão **Repository**).
@@ -109,7 +109,7 @@ Regras:
 ### 3.6 `ui/` — Interface
 React. Componentes de apresentação recebem dados prontos; **não contêm regra musical**. Componentes principais: `Fretboard`, `Keyboard` (R5), `ScoreView`/`TabView` (R2), `ExercisePlayer`, `LessonView`, `ProgressDashboard`.
 
-O `Fretboard` recebe o instrumento e uma função que, dada a nota e a posição, diz como marcá-la (`NoteMark`: o texto e o papel, que pode ser tônica, nota da escala ou nota comum) ou que não há nada a mostrar; quem o usa decide. É uma **tabela HTML** (cordas × trastes), não um desenho em SVG ou canvas: leitores de tela conseguem percorrê-la, ela rola no celular e cada posição pode virar um botão nos exercícios. O `main.tsx` carrega os instrumentos e os passa para a interface.
+O `Fretboard` recebe o instrumento e uma função que, dada a nota e a posição, diz como marcá-la (`NoteMark`: o texto e o papel, que pode ser tônica, nota da escala ou nota comum) ou que não há nada a mostrar; quem o usa decide. É uma **tabela HTML** (cordas × trastes), não um desenho em SVG ou canvas: leitores de tela conseguem percorrê-la, ela rola no celular e cada nota é um botão, que toca o som da posição. A tecla Tab para em uma nota só; as setas levam às outras. O `main.tsx` carrega os instrumentos e os passa para a interface.
 
 **Notação:** o `App` guarda o `NotationStyle` escolhido e o passa a quem mostra notas. `formatNote` e `formatChord` exigem o estilo, sem padrão, para nenhuma tela esquecer a escolha do usuário.
 

@@ -1,6 +1,8 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import type { AudioEngine } from '../../audio/index.ts';
 import type { NotationStyle } from '../../core/notation/index.ts';
+import { pitchToString, type Pitch } from '../../core/pitch/index.ts';
 import { loadInstruments } from '../../lessons/instruments.ts';
 import { FretboardExplorer } from './fretboard-explorer.tsx';
 
@@ -8,14 +10,43 @@ import { FretboardExplorer } from './fretboard-explorer.tsx';
 const ROOT_HINT = ' (Tônica)';
 const SCALE_HINT = ' (na escala)';
 
+/** Makes no sound. A sequence lasts until the test ends it or something stops it. */
+function fakeAudio() {
+  let end = () => {};
+  const audio = {
+    playTogether: vi.fn<AudioEngine['playTogether']>(() => end()),
+    playSequence: vi.fn<AudioEngine['playSequence']>(
+      () =>
+        new Promise((resolve) => {
+          end = resolve;
+        }),
+    ),
+    stop: vi.fn(() => end()),
+    setVolume: vi.fn<AudioEngine['setVolume']>(),
+  };
+  return { audio, endSequence: () => end() };
+}
+
+function names(pitches: readonly Pitch[] | undefined): string | undefined {
+  return pitches?.map(pitchToString).join(' ');
+}
+
+function noteButton(string: number, fret: number): HTMLElement {
+  const row = screen.getByRole('rowheader', { name: `Corda ${string}` }).closest('tr')!;
+  return within(within(row).getAllByRole('cell')[fret]!).getByRole('button');
+}
+
 function renderExplorer(notation: NotationStyle = 'letters') {
+  const { audio, endSequence } = fakeAudio();
   render(
     <FretboardExplorer
       instruments={loadInstruments()}
       initialInstrumentId="guitar-6-standard"
       notation={notation}
+      audio={audio}
     />,
   );
+  return { audio, endSequence };
 }
 
 /** What is written on one string, from the open string up. */
@@ -247,10 +278,113 @@ describe('FretboardExplorer', () => {
     expect(labelsOnString(6)[0]).toBe('3');
   });
 
+  it('plays the note the user presses, in its own octave', () => {
+    const { audio } = renderExplorer();
+    fireEvent.click(noteButton(6, 5));
+    fireEvent.click(noteButton(1, 5));
+    fireEvent.click(noteButton(2, 0));
+    expect(audio.playTogether.mock.calls.map(([pitches]) => names(pitches))).toEqual([
+      'A2',
+      'A4',
+      'B3',
+    ]);
+  });
+
+  it('plays the notes without labels too', () => {
+    const { audio } = renderExplorer();
+    choose('Escala', 'Maior');
+    fireEvent.click(screen.getByRole('radio', { name: 'Nenhum' }));
+    fireEvent.click(noteButton(5, 3));
+    expect(names(audio.playTogether.mock.lastCall?.[0])).toBe('C3');
+  });
+
+  it('plays the chosen scale up and down, and the button stops it', async () => {
+    const { audio } = renderExplorer();
+    expect(screen.getByRole('button', { name: 'Ouvir a escala' })).toBeDisabled();
+    choose('Tônica', 'A');
+    choose('Escala', 'Pentatônica menor');
+    fireEvent.click(screen.getByRole('button', { name: 'Ouvir a escala' }));
+    expect(names(audio.playSequence.mock.lastCall?.[0])).toBe('A2 C3 D3 E3 G3 A3 G3 E3 D3 C3 A2');
+    fireEvent.click(screen.getByRole('button', { name: 'Parar' }));
+    expect(await screen.findByRole('button', { name: 'Ouvir a escala' })).toBeEnabled();
+  });
+
+  it('is ready to play again when the scale ends', async () => {
+    const { endSequence } = renderExplorer();
+    choose('Escala', 'Maior');
+    fireEvent.click(screen.getByRole('button', { name: 'Ouvir a escala' }));
+    act(endSequence);
+    expect(await screen.findByRole('button', { name: 'Ouvir a escala' })).toBeEnabled();
+  });
+
+  it('plays the scale inside the box in view', () => {
+    const { audio } = renderExplorer();
+    choose('Tônica', 'G♭');
+    choose('Escala', 'Pentatônica maior');
+    const play = () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Ouvir a escala' }));
+      return names(audio.playSequence.mock.lastCall?.[0]);
+    };
+    expect(play()).toMatch(/^Gb2 /);
+    fireEvent.click(screen.getByRole('button', { name: 'Parar' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Caixa 1' }));
+    // Frets 11 to 14: the Gb at fret 2 is out of the box.
+    return screen.findByRole('button', { name: 'Ouvir a escala' }).then(() => {
+      expect(play()).toMatch(/^Gb3 /);
+    });
+  });
+
+  it('stops the scale when the neck changes', async () => {
+    renderExplorer();
+    choose('Escala', 'Maior');
+    fireEvent.click(screen.getByRole('button', { name: 'Ouvir a escala' }));
+    choose('Tônica', 'D');
+    expect(await screen.findByRole('button', { name: 'Ouvir a escala' })).toBeEnabled();
+  });
+
+  it('changes the volume', () => {
+    const { audio } = renderExplorer();
+    const volume = screen.getByRole('slider', { name: 'Volume' });
+    expect(volume).toHaveValue('80');
+    fireEvent.change(volume, { target: { value: '25' } });
+    expect(audio.setVolume).toHaveBeenCalledWith(0.25);
+  });
+
+  it('walks between the notes with the arrow keys, with a single stop for Tab', () => {
+    renderExplorer();
+    choose('Tônica', 'A');
+    choose('Escala', 'Pentatônica menor');
+    const press = (key: string) => fireEvent.keyDown(document.activeElement!, { key });
+    const tabStops = () =>
+      within(screen.getByRole('table'))
+        .getAllByRole('button')
+        .filter((button) => button.tabIndex === 0);
+    expect(tabStops()).toEqual([noteButton(1, 0)]);
+
+    act(() => noteButton(6, 5).focus());
+    expect(tabStops()).toEqual([noteButton(6, 5)]);
+    press('ArrowRight');
+    expect(noteButton(6, 8)).toHaveFocus();
+    press('ArrowUp');
+    expect(noteButton(5, 7)).toHaveFocus();
+    press('ArrowLeft');
+    expect(noteButton(5, 5)).toHaveFocus();
+    press('ArrowDown');
+    press('ArrowDown');
+    expect(noteButton(6, 5)).toHaveFocus();
+  });
+
   it('fails clearly when the initial instrument does not exist', () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     expect(() =>
-      render(<FretboardExplorer instruments={[]} initialInstrumentId="lute" notation="letters" />),
+      render(
+        <FretboardExplorer
+          instruments={[]}
+          initialInstrumentId="lute"
+          notation="letters"
+          audio={fakeAudio().audio}
+        />,
+      ),
     ).toThrow('Unknown instrument: "lute"');
     vi.restoreAllMocks();
   });
