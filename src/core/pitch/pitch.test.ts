@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { InvalidPitchError } from './errors.ts';
-import { noteToString } from './note.ts';
+import { noteToString, parseNote } from './note.ts';
 import {
   chromaticNotes,
   isSameSound,
@@ -9,6 +9,8 @@ import {
   pitchToFrequency,
   pitchToMidi,
   pitchToString,
+  respellForRoot,
+  ROOT_NOTES,
 } from './pitch.ts';
 
 const SHARP_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -90,5 +92,24 @@ describe('chromaticNotes', () => {
   it('lists the 12 notes from C, in sharps or in flats', () => {
     expect(chromaticNotes().map(noteToString)).toEqual(SHARP_NAMES);
     expect(chromaticNotes('flats').map(noteToString)).toEqual(FLAT_NAMES);
+  });
+});
+
+describe('ROOT_NOTES', () => {
+  it('has the naturals and both spellings of the black keys', () => {
+    expect(ROOT_NOTES.map(noteToString).join(' ')).toBe(
+      'C C# Db D D# Eb E F F# Gb G G# Ab A A# Bb B',
+    );
+  });
+});
+
+describe('respellForRoot', () => {
+  it.each([
+    ['A#', 'Bb', 'Bb'],
+    ['Bb', 'C', 'A#'],
+    ['Db', 'F#', 'C#'],
+    ['E#', 'Db', 'F'],
+  ])('%s with root %s is %s', (note, root, expected) => {
+    expect(noteToString(respellForRoot(parseNote(note), parseNote(root)))).toBe(expected);
   });
 });

@@ -13,5 +13,15 @@
   "fretboard.marker": "com marcação",
   "theme.label": "Visual Madeira",
   "theme.measure": "Compasso",
-  "theme.wood": "Madeira"
+  "theme.wood": "Madeira",
+  "scale.label": "Escala",
+  "scale.all": "Todas as notas",
+  "scale.major": "Maior",
+  "scale.natural-minor": "Menor natural",
+  "scale.harmonic-minor": "Menor harmônica",
+  "scale.melodic-minor": "Menor melódica",
+  "scale.major-pentatonic": "Pentatônica maior",
+  "scale.minor-pentatonic": "Pentatônica menor",
+  "scale.blues": "Blues",
+  "fretboard.inScale": "na escala"
 }

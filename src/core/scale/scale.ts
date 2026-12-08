@@ -1,5 +1,5 @@
 import { parseIntervals, transposeNote, type Interval } from '../interval/index.ts';
-import type { Note } from '../pitch/index.ts';
+import { areEnharmonic, type Note } from '../pitch/index.ts';
 
 /** Ids used in code and in content files. */
 export const SCALE_TYPES = [
@@ -44,4 +44,22 @@ export const SCALE_FORMULAS: Readonly<Record<ScaleType, ScaleFormula>> = {
 export function createScale(root: Note, type: ScaleType): Scale {
   const notes = SCALE_FORMULAS[type].map((interval) => transposeNote(root, interval));
   return { root, type, notes };
+}
+
+export interface ScaleNote {
+  /** Spelled as in the scale. */
+  readonly note: Note;
+  /** From the root. */
+  readonly interval: Interval;
+}
+
+/**
+ * The note of the scale with this sound, or undefined when the scale does not have it.
+ * A fret has no spelling, so A# finds the Bb of F major.
+ */
+export function findInScale(scale: Scale, sound: Note): ScaleNote | undefined {
+  const index = scale.notes.findIndex((note) => areEnharmonic(note, sound));
+  const note = scale.notes[index];
+  const interval = SCALE_FORMULAS[scale.type][index];
+  return note && interval && { note, interval };
 }

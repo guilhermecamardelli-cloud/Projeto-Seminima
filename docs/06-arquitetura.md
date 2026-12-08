@@ -109,7 +109,7 @@ Regras:
 ### 3.6 `ui/` — Interface
 React. Componentes de apresentação recebem dados prontos; **não contêm regra musical**. Componentes principais: `Fretboard`, `Keyboard` (R5), `ScoreView`/`TabView` (R2), `ExercisePlayer`, `LessonView`, `ProgressDashboard`.
 
-O `Fretboard` recebe o instrumento e uma função que diz o que escrever em cada nota; quem o usa decide (nome, grau ou nada). É uma **tabela HTML** (cordas × trastes), não um desenho em SVG ou canvas: leitores de tela conseguem percorrê-la, ela rola no celular e cada posição pode virar um botão nos exercícios. O `main.tsx` carrega os instrumentos e os passa para a interface.
+O `Fretboard` recebe o instrumento e uma função que diz como marcar cada nota (`NoteMark`: o texto e o papel, que pode ser tônica, nota da escala ou nota comum) ou que não há nada a mostrar; quem o usa decide. É uma **tabela HTML** (cordas × trastes), não um desenho em SVG ou canvas: leitores de tela conseguem percorrê-la, ela rola no celular e cada posição pode virar um botão nos exercícios. O `main.tsx` carrega os instrumentos e os passa para a interface.
 
 **Visuais:** o app tem dois, `measure` (Compasso) e `wood` (Madeira). O `App` guarda a escolha e marca a página com `data-theme`; a troca é feita **só por CSS**, sobre o mesmo HTML. Os componentes não perguntam qual é o visual, com uma exceção: o desenho decorativo do topo (`ThemeArt`). As fontes vêm no próprio app, sem serviço externo, para funcionar offline (RNF-05) e não expor o usuário (RNF-11).
 

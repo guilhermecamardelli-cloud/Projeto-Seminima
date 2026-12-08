@@ -74,6 +74,12 @@
   background: var(--strong);
 }
 
+/* With a scale, color means "in the scale": open strings turn neutral and keep only the nut. */
+[data-theme='measure'] .fretboard:has(.scale) tbody .open {
+  border-right: 4px solid var(--strong);
+  background: var(--module);
+}
+
 [data-theme='measure'] .fretboard thead .markerFret {
   color: var(--accent);
   font-size: 1rem;
@@ -98,6 +104,16 @@
 [data-theme='measure'] .open .natural,
 [data-theme='measure'] .open .altered {
   color: #ffffff;
+}
+
+/* A note of the scale fills its module, and the pattern shows as a drawing on the grid. */
+[data-theme='measure'] .scale {
+  width: 100%;
+  height: 100%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 1.0625rem;
+  font-weight: 700;
 }
 
 [data-theme='measure'] .root {
@@ -187,7 +203,8 @@
   border-radius: 57% 43% 50% 50% / 46% 52% 48% 54%;
 }
 
-[data-theme='wood'] .natural {
+[data-theme='wood'] .natural,
+[data-theme='wood'] .scale {
   background: #f3ead2;
   color: #2c1a10;
 }

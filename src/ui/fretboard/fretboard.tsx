@@ -1,22 +1,28 @@
 import type { CSSProperties } from 'react';
 import { pitchAt, type InstrumentDefinition } from '../../core/instrument/index.ts';
-import { areEnharmonic, SEMITONES_PER_OCTAVE, type Note } from '../../core/pitch/index.ts';
+import { SEMITONES_PER_OCTAVE, type Note } from '../../core/pitch/index.ts';
 import { t } from '../strings.ts';
 import styles from './fretboard.module.css';
 
+/** How a note appears on the neck. */
+export interface NoteMark {
+  /** Empty to show the position without giving the answer. */
+  readonly label: string;
+  /** "plain" is a note shown with no scale chosen. */
+  readonly role: 'root' | 'scale' | 'plain';
+}
+
 interface FretboardProps {
   readonly instrument: InstrumentDefinition;
-  /** What to write on each note. Without it the neck is shown empty. */
-  readonly labelFor?: ((note: Note) => string) | undefined;
-  /** Stands out wherever it sounds, whatever the spelling. */
-  readonly root: Note;
+  /** Called for each position. Where it gives undefined, nothing is drawn. */
+  readonly markFor: (note: Note) => NoteMark | undefined;
 }
 
 /**
  * The neck as a table, strings by frets, so that screen readers can walk through it.
  * String 1 is on top, as in tablature. It scrolls sideways when it does not fit.
  */
-export function Fretboard({ instrument, labelFor, root }: FretboardProps) {
+export function Fretboard({ instrument, markFor }: FretboardProps) {
   const frets = Array.from({ length: instrument.frets + 1 }, (_, fret) => fret);
   const caption = `${t('fretboard.caption')} ${instrument.name}`;
 
@@ -56,15 +62,13 @@ export function Fretboard({ instrument, labelFor, root }: FretboardProps) {
                 <span className="visually-hidden">{t('fretboard.string')}</span> {string.index}
               </th>
               {frets.map((fret) => {
-                const { note } = pitchAt(instrument, { string: string.index, fret });
+                const mark = markFor(pitchAt(instrument, { string: string.index, fret }).note);
                 return (
                   <td key={fret} className={cellClass(instrument, fret)}>
                     {hasInlayBelow(instrument, string.index, fret) && (
                       <span className={styles.inlay} aria-hidden="true" />
                     )}
-                    {labelFor && (
-                      <NoteLabel text={labelFor(note)} isRoot={areEnharmonic(note, root)} />
-                    )}
+                    {mark && <NoteLabel {...mark} />}
                   </td>
                 );
               })}
@@ -81,25 +85,26 @@ function cellClass(instrument: InstrumentDefinition, fret: number): string | und
   return instrument.markers.includes(fret) ? styles.markerCell : undefined;
 }
 
-interface NoteLabelProps {
-  readonly text: string;
-  readonly isRoot: boolean;
-}
-
-/** Labels with ♯ or ♭ look different from the others, to tell them apart at a glance. */
-function NoteLabel({ text, isRoot }: NoteLabelProps) {
-  const kind = /[♯♭]/.test(text) ? styles.altered : styles.natural;
+function NoteLabel({ label, role }: NoteMark) {
   return (
-    <span className={`${styles.note} ${isRoot ? styles.root : kind}`}>
-      {text}
-      {isRoot && (
+    <span className={`${styles.note} ${noteClass(label, role)}`}>
+      {label}
+      {role !== 'plain' && (
         <>
           {' '}
-          <span className="visually-hidden">({t('root.label')})</span>
+          <span className="visually-hidden">
+            ({role === 'root' ? t('root.label') : t('fretboard.inScale')})
+          </span>
         </>
       )}
     </span>
   );
+}
+
+/** With no scale, labels with ♯ or ♭ look different, to tell them apart at a glance. */
+function noteClass(label: string, role: NoteMark['role']): string | undefined {
+  if (role !== 'plain') return styles[role];
+  return /[♯♭]/.test(label) ? styles.altered : styles.natural;
 }
 
 /** One dot in the middle of the neck, or two at the octave, drawn between two strings. */

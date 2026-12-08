@@ -41,6 +41,6 @@
 /* On a phone the neck matters more than the drawing. */
 @media (max-width: 47.5rem) {
   .bar svg {
-    height: 4.5rem;
+    height: 3.5rem;
   }
 }

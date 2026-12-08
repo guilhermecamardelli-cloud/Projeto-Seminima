@@ -68,7 +68,7 @@
   outline-offset: 3px;
 }
 
-/* Compasso: the instrument sits under the title, the labels under three beats, the root under one. */
+/* Compasso: instrument and root sit under the title; scale and labels take two beats each. */
 [data-theme='measure'] .controls {
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
@@ -82,11 +82,12 @@
 }
 
 [data-theme='measure'] .instrument {
-  grid-column: span 4;
+  grid-column: span 3;
 }
 
+[data-theme='measure'] .scale,
 [data-theme='measure'] .labels {
-  grid-column: span 3;
+  grid-column: span 2;
 }
 
 /* A legend is drawn over the top edge of its fieldset unless it floats. */
@@ -132,9 +133,36 @@
   background: var(--surface);
 }
 
-@media (max-width: 47.5rem) {
+@media (max-width: 70rem) {
   [data-theme='measure'] .controls {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 47.5rem) {
+  [data-theme='measure'] .instrument,
+  [data-theme='measure'] .labels {
+    grid-column: 1 / -1;
+  }
+
+  [data-theme='measure'] .scale {
+    grid-column: span 3;
+  }
+
+  [data-theme='measure'] .controls {
+    margin-bottom: 0.5rem;
+  }
+
+  [data-theme='measure'] .field {
+    padding-block: 0.5rem 0.75rem;
+  }
+
+  [data-theme='wood'] .controls {
+    gap: 0.75rem;
+  }
+
+  [data-theme='wood'] .field select {
+    padding: 0 0.875rem;
   }
 
   [data-theme='measure'] .field {

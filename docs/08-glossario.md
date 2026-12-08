@@ -31,6 +31,8 @@ Termo em português (na interface) → **nome no código (inglês)**.
 - **Escala** → `Scale`: sequência de notas definida por uma **fórmula** de intervalos a partir da tônica.
 - **Fórmula da escala** → `ScaleFormula`: os intervalos da tônica até cada nota, começando no uníssono (maior: `P1 M2 M3 P4 P5 M6 M7`).
 - **Tipo de escala** → `ScaleType`: `major`, `natural-minor`, `harmonic-minor`, `melodic-minor`, `major-pentatonic`, `minor-pentatonic`, `blues`. São os ids usados também em `content/`.
+- **Nota da escala** → `ScaleNote`: a nota com a grafia da escala e o intervalo até a tônica. Como um traste não tem grafia, `findInScale` a procura pelo som: A♯ encontra o B♭ de F maior.
+- **Tônicas usuais** → `ROOT_NOTES`: as 17 oferecidas na interface, com as 7 naturais e as duas grafias de cada tecla preta (C♯ e D♭).
 - **Escala relativa** → `relative`: maior e menor com as mesmas notas e tônicas diferentes (C maior e A menor).
 - **Grau** → `degree`: posição da nota na escala (1º, 2º, ... 7º).
 - **Grau em relação à tônica** → `chromaticInterval` + `formatDegree`: quando não há escala escolhida, cada um dos 12 sons recebe um grau comparado com a escala maior da tônica: 1, ♭2, 2, ♭3, 3, 4, ♭5, 5, ♭6, 6, ♭7, 7. Com uma escala ou acorde, vale a grafia da fórmula (♯4 ou ♭5).
