@@ -76,6 +76,9 @@ O nome **Semínima** é provisório. Em identificadores técnicos (repositório,
 ## Revisão
 Mesmo trabalhando sozinho, abrir PR e revisar o próprio diff antes de mesclar (hábito de engenharia). Quando o Claude Code implementar, revisar com atenção: regras musicais, arquitetura (dependências entre camadas) e testes.
 
+## Antes de começar uma história
+Conferir se o site publicado responde, se o repositório está público e se a `main` está protegida. Um repositório privado desliga o Pages e a proteção sem avisar (retrospectiva do Sprint 2).
+
 ## Documentação viva
 - Mudou comportamento → atualizar backlog/arquitetura no mesmo PR.
 - Nova decisão → novo ADR.

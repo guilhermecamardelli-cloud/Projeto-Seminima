@@ -39,7 +39,7 @@ A **US-1101** (camada `platform/`) fica no S2 para existir bem antes de `progres
 Usar **GitHub Projects** ligado ao repositório: uma issue por história (título com o ID, como `US-103`), critérios de aceite na descrição e colunas `Backlog → Pronto → Em andamento → Em revisão → Feito`. Rótulos por release (`R1`, `R2`...) e por épico.
 
 ## Cerimônias (versão individual)
-- **Planejamento (30 min):** escolher histórias do sprint e definir a meta.
+- **Planejamento (30 min):** escolher histórias do sprint e definir a meta. Para cada história, conferir se todos os critérios podem ser atendidos com o que já existe ou entra no mesmo sprint, e listar o que ela precisa fora do código (contas, permissões, configurações).
 - **Revisão (15 min):** demonstrar o que ficou pronto (a si mesmo ou em vídeo/print).
 - **Retrospectiva (15 min):** o que funcionou, o que não, uma ação de melhoria. Registrar em `docs/retros/` (uma nota por sprint).
 - **Refinamento (contínuo):** manter o backlog ordenado e as próximas histórias com critérios claros.
