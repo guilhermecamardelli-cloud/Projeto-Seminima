@@ -51,7 +51,7 @@ O foco está no **núcleo** (RNF-01): muita cobertura, testes rápidos e sem DOM
 - [ ] Decisão arquitetural nova registrada em ADR.
 - [ ] Documentação afetada atualizada (backlog, arquitetura).
 - [ ] Revisado (PR) e mesclado; CI verde; deploy funcionando.
-- [ ] Testado manualmente no desktop e em um celular (quando envolver UI/áudio).
+- [ ] Testado manualmente no desktop e em um celular de verdade (quando envolver UI/áudio). O teste no celular é feito no site publicado, depois do merge; até ele passar, o cartão fica em "Em revisão".
 
 ## Paridade web e desktop (RNF-15)
 - A mesma suíte unitária, de componentes e de integração roda contra `createInMemoryPlatform()`.
