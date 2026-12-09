@@ -9,6 +9,8 @@ const audio: AudioEngine = {
   playTogether: vi.fn(),
   playSequence: vi.fn(() => Promise.resolve()),
   stop: vi.fn(),
+  startMetronome: vi.fn(),
+  stopMetronome: vi.fn(),
   setVolume: vi.fn(),
 };
 

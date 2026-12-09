@@ -1,5 +1,9 @@
 import { InvalidTempoError } from './errors.ts';
 
+/** The tempos the metronome offers (US-402). */
+export const MIN_BPM = 30;
+export const MAX_BPM = 240;
+
 /** Ids used in code and in content files. */
 export const NOTE_VALUES = ['quarter', 'eighth', 'sixteenth'] as const;
 

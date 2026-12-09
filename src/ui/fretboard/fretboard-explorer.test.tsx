@@ -22,6 +22,8 @@ function fakeAudio() {
         }),
     ),
     stop: vi.fn(() => end()),
+    startMetronome: vi.fn<AudioEngine['startMetronome']>(),
+    stopMetronome: vi.fn(),
     setVolume: vi.fn<AudioEngine['setVolume']>(),
   };
   return { audio, endSequence: () => end() };

@@ -88,7 +88,8 @@ Termo em português (na interface) → **nome no código (inglês)**.
 ## Domínio do app
 - **Lição** → `Lesson`; **Nível** → `Level` (beginner/intermediate/advanced); **Exercício** → `Exercise`; **Tipo de exercício** → `ExerciseType`; **Progresso** → `Progress`.
 - **Sequência de dias** → `streak`: dias seguidos com ao menos uma lição ou exercício concluído. **Pontuação** → `score`: total de pontos por respostas corretas.
-- **Motor de som** → `AudioEngine`: toca notas, acordes e sequências. A interface só conhece este contrato (ADR-0006).
+- **Motor de som** → `AudioEngine`: toca notas, acordes, sequências e o metrônomo. A interface só conhece este contrato (ADR-0006).
+- **Andamento** → `bpm`: a velocidade do metrônomo, de 30 a 240 BPM (`MIN_BPM`, `MAX_BPM`).
 - **Configurações** → `UserSettings` (campo `settings` do progresso): estilo de notação, instrumento ativo, volume, visual.
 - **Visual** → `Theme`: a aparência do app, `measure` (Compasso) ou `wood` (Madeira).
 - **Serviços de plataforma** → `PlatformServices`: tudo o que o app pede ao ambiente onde roda (navegador ou desktop), na camada `platform/` (ADR-0007).

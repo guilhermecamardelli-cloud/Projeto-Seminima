@@ -1,6 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { parsePitch } from '../../core/pitch/index.ts';
-import { DEFAULT_VOLUME } from '../audio-engine.ts';
+import { DEFAULT_VOLUME, type MetronomeSettings } from '../audio-engine.ts';
 import { createWebAudioEngine } from './web-audio-engine.ts';
 
 function fakeGain() {
@@ -145,5 +145,134 @@ describe('createWebAudioEngine', () => {
     engine.playTogether(pitches('A2'));
     engine.setVolume(0.5);
     expect(gains[0]?.gain.setTargetAtTime).toHaveBeenCalledWith(0.25, 10, 0.01);
+  });
+});
+
+describe('the metronome', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const at = (bpm: number, more: Partial<MetronomeSettings> = {}): MetronomeSettings => ({
+    bpm,
+    timeSignature: '4/4',
+    subdivision: 1,
+    ...more,
+  });
+
+  /** A clock that moves with the timers, as the audio clock does while it plays. */
+  function running() {
+    vi.useFakeTimers();
+    const fake = fakeContext();
+    fake.context.state = 'running';
+    const engine = createWebAudioEngine(fake.create);
+    const advance = (seconds: number) => {
+      for (let step = 0; step < Math.round(seconds / 0.025); step++) {
+        fake.context.currentTime += 0.025;
+        vi.advanceTimersByTime(25);
+      }
+    };
+    /** When each click starts, and how loud, from the start. */
+    const clicks = () =>
+      fake.sources.map((source, index) => ({
+        time: Math.round((source.start.mock.calls[0]![0] - 10) * 1000) / 1000,
+        gain: fake.gains[index + 1]!.gain.value,
+      }));
+    return { ...fake, engine, advance, clicks };
+  }
+
+  it('clicks on the clock of the audio, at the tempo, with the accent on beat 1', () => {
+    const { engine, advance, clicks } = running();
+    engine.startMetronome(at(120));
+    advance(2.1);
+    const times = clicks().map(({ time }) => time);
+    expect(times).toEqual([0.03, 0.53, 1.03, 1.53, 2.03]);
+    const gains = clicks().map(({ gain }) => gain);
+    expect(gains).toEqual([0.5, 0.3, 0.3, 0.3, 0.5]);
+  });
+
+  it('starts at once, without an audible delay', () => {
+    const { engine, clicks } = running();
+    engine.startMetronome(at(60));
+    expect(clicks()[0]?.time).toBeLessThanOrEqual(0.05);
+  });
+
+  it('keeps time when the timers are late', () => {
+    const { engine, context, clicks } = running();
+    engine.startMetronome(at(240));
+    // The clock moves, the timer wakes up 60 ms late each time.
+    for (let step = 0; step < 10; step++) {
+      context.currentTime += 0.085;
+      vi.advanceTimersByTime(85);
+    }
+    const times = clicks().map(({ time }) => time);
+    times.slice(1).forEach((time, index) => expect(time - times[index]!).toBeCloseTo(0.25, 6));
+  });
+
+  it('clicks between the beats with a subdivision, softer', () => {
+    const { engine, advance, clicks } = running();
+    engine.startMetronome(at(60, { timeSignature: '2/4', subdivision: 4 }));
+    advance(1.9);
+    expect(clicks().map(({ time }) => time)).toEqual([
+      0.03, 0.28, 0.53, 0.78, 1.03, 1.28, 1.53, 1.78,
+    ]);
+    expect(clicks().map(({ gain }) => gain)).toEqual([
+      0.5, 0.15, 0.15, 0.15, 0.3, 0.15, 0.15, 0.15,
+    ]);
+  });
+
+  it('changes the tempo from the next click and keeps the count', () => {
+    const { engine, advance, clicks } = running();
+    engine.startMetronome(at(60, { timeSignature: '3/4' }));
+    advance(0.95);
+    engine.startMetronome(at(120, { timeSignature: '3/4' }));
+    advance(1);
+    expect(clicks().map(({ time }) => time)).toEqual([0.03, 1.03, 1.53, 2.03]);
+    expect(clicks().map(({ gain }) => gain)).toEqual([0.5, 0.3, 0.3, 0.5]);
+  });
+
+  it('starts a new measure when the time signature changes', () => {
+    const { engine, advance, clicks } = running();
+    engine.startMetronome(at(60));
+    advance(0.95);
+    engine.startMetronome(at(60, { timeSignature: '2/4' }));
+    advance(2);
+    expect(clicks().map(({ time }) => time)).toEqual([0.03, 1.03, 2.03, 3.03]);
+    expect(clicks().map(({ gain }) => gain)).toEqual([0.5, 0.3, 0.5, 0.3]);
+  });
+
+  it('stops at once, with the clicks already booked', () => {
+    const { engine, advance, sources, clicks } = running();
+    engine.startMetronome(at(120));
+    advance(0.45);
+    engine.stopMetronome();
+    expect(sources.at(-1)?.stop).toHaveBeenCalled();
+    advance(2);
+    expect(clicks()).toHaveLength(2);
+    engine.stopMetronome();
+  });
+
+  it('goes on while notes play and stop', () => {
+    const { engine, advance, clicks } = running();
+    engine.startMetronome(at(120));
+    engine.playTogether(pitches('A2'));
+    engine.stop();
+    advance(1);
+    // One source was the note.
+    expect(clicks().length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('carries on from now after a pause, without a burst of clicks', () => {
+    const { engine, context, clicks } = running();
+    engine.startMetronome(at(120));
+    context.currentTime += 5; // the timers slept, the audio did not
+    vi.advanceTimersByTime(25);
+    const times = clicks().map(({ time }) => time);
+    expect(times).toEqual([0.03, 5.03]);
+  });
+
+  it('rejects a tempo that is not one', () => {
+    const { engine } = running();
+    expect(() => engine.startMetronome(at(0))).toThrow();
   });
 });

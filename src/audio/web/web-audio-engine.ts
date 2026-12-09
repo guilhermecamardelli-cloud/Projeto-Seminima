@@ -1,5 +1,7 @@
 import { pitchToFrequency, pitchToMidi, type Pitch } from '../../core/pitch/index.ts';
-import { DEFAULT_VOLUME, type AudioEngine } from '../audio-engine.ts';
+import { clickSeconds, measureClicks, type Click } from '../../core/rhythm/index.ts';
+import { DEFAULT_VOLUME, type AudioEngine, type MetronomeSettings } from '../audio-engine.ts';
+import { click } from './click.ts';
 import { pluck } from './pluck.ts';
 
 const NOTE_SECONDS = 3;
@@ -9,6 +11,22 @@ const RELEASE_SECONDS = 0.03;
 const LAST_NOTE_EXTRA_SECONDS = 0.8;
 /** Six notes together, each at this level over the square root of 6, do not distort. */
 const NOTE_GAIN = 0.4;
+
+/**
+ * The metronome is scheduled on the clock of the audio, not on timers (ADR-0006, RNF-04):
+ * a timer wakes up often and books the clicks that fall in the next stretch of time.
+ * A late timer only books later; the clicks keep their time.
+ */
+const SCHEDULE_EVERY_MS = 25;
+const LOOKAHEAD_SECONDS = 0.1;
+/** The first click waits this long, so that it is not late. Too short to be heard as a delay. */
+const FIRST_CLICK_SECONDS = 0.03;
+/** Higher and louder on the accent, lower and softer between the beats. */
+const CLICK_SOUNDS: Readonly<Record<Click['kind'], { frequency: number; gain: number }>> = {
+  accent: { frequency: 1760, gain: 0.5 },
+  beat: { frequency: 1320, gain: 0.3 },
+  subdivision: { frequency: 990, gain: 0.15 },
+};
 
 interface Output {
   readonly context: AudioContext;
@@ -20,6 +38,20 @@ interface Voice {
   readonly gain: GainNode;
 }
 
+interface Metronome {
+  settings: MetronomeSettings;
+  clicks: readonly Click[];
+  /** The next click to book, in clicks. */
+  index: number;
+  /** When it sounds, on the clock of the audio. */
+  time: number;
+  /** When the last booked click sounds, undefined before the first. */
+  previous: number | undefined;
+  readonly timer: ReturnType<typeof setInterval>;
+  /** Booked and not yet over, to stop them at once. */
+  readonly booked: Set<AudioBufferSourceNode>;
+}
+
 /** Sound through the Web Audio API. The context is only created on the first sound. */
 export function createWebAudioEngine(
   createContext: () => AudioContext = () => new AudioContext(),
@@ -29,6 +61,8 @@ export function createWebAudioEngine(
   let voices: Voice[] = [];
   let finishSequence: (() => void) | undefined;
   const buffers = new Map<number, AudioBuffer>();
+  const clickBuffers = new Map<Click['kind'], AudioBuffer>();
+  let metronome: Metronome | undefined;
 
   function open(): Output {
     if (output === undefined) {
@@ -72,6 +106,45 @@ export function createWebAudioEngine(
     return voice;
   }
 
+  function clickBufferOf(context: AudioContext, kind: Click['kind']): AudioBuffer {
+    let buffer = clickBuffers.get(kind);
+    if (buffer === undefined) {
+      const samples = click(CLICK_SOUNDS[kind].frequency, context.sampleRate);
+      buffer = context.createBuffer(1, samples.length, context.sampleRate);
+      buffer.copyToChannel(samples, 0);
+      clickBuffers.set(kind, buffer);
+    }
+    return buffer;
+  }
+
+  function bookClicks(current: Output, beat: Metronome): void {
+    const { context, master } = current;
+    // Back from a pause (a hidden tab, a call): carry on from now, without a burst of clicks.
+    if (beat.time < context.currentTime) beat.time = context.currentTime + FIRST_CLICK_SECONDS;
+    const until = context.currentTime + LOOKAHEAD_SECONDS;
+    while (beat.time < until) {
+      const { kind } = beat.clicks[beat.index]!;
+      const source = context.createBufferSource();
+      const gain = context.createGain();
+      source.buffer = clickBufferOf(context, kind);
+      gain.gain.value = CLICK_SOUNDS[kind].gain;
+      source.connect(gain).connect(master);
+      source.onended = () => beat.booked.delete(source);
+      source.start(beat.time);
+      beat.booked.add(source);
+      beat.previous = beat.time;
+      beat.time += clickSeconds(beat.settings.subdivision, beat.settings.bpm);
+      beat.index = (beat.index + 1) % beat.clicks.length;
+    }
+  }
+
+  function stopMetronome(): void {
+    if (metronome === undefined) return;
+    clearInterval(metronome.timer);
+    for (const source of metronome.booked) source.stop();
+    metronome = undefined;
+  }
+
   function stop(): void {
     if (output) {
       const now = output.context.currentTime;
@@ -113,6 +186,39 @@ export function createWebAudioEngine(
     },
 
     stop,
+
+    startMetronome(settings) {
+      clickSeconds(settings.subdivision, settings.bpm); // rejects a tempo that is not one
+      const clicks = measureClicks(settings.timeSignature, settings.subdivision);
+      const current = open();
+      if (metronome) {
+        const newMeasure =
+          clicks.length !== metronome.clicks.length ||
+          settings.timeSignature !== metronome.settings.timeSignature;
+        metronome.settings = settings;
+        if (newMeasure) {
+          metronome.clicks = clicks;
+          metronome.index = 0;
+        }
+        if (metronome.previous !== undefined) {
+          metronome.time = metronome.previous + clickSeconds(settings.subdivision, settings.bpm);
+        }
+        return;
+      }
+      const beat: Metronome = {
+        settings,
+        clicks,
+        index: 0,
+        time: current.context.currentTime + FIRST_CLICK_SECONDS,
+        previous: undefined,
+        timer: setInterval(() => bookClicks(current, beat), SCHEDULE_EVERY_MS),
+        booked: new Set(),
+      };
+      metronome = beat;
+      bookClicks(current, beat);
+    },
+
+    stopMetronome,
 
     setVolume(value) {
       volume = value;

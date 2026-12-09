@@ -35,5 +35,17 @@
   "region.box": "Caixa 1",
   "box.frets": "Trastes {first} a {last}.",
   "box.sameAsMajor": "Mesma forma da pentatônica maior de {root}.",
-  "box.sameAsMinor": "Mesma forma da pentatônica menor de {root}."
+  "box.sameAsMinor": "Mesma forma da pentatônica menor de {root}.",
+  "metronome.title": "Metrônomo",
+  "metronome.start": "Iniciar",
+  "metronome.stop": "Parar",
+  "metronome.bpm": "Andamento",
+  "metronome.bpmUnit": "BPM",
+  "metronome.slower": "Mais lento",
+  "metronome.faster": "Mais rápido",
+  "metronome.timeSignature": "Compasso",
+  "metronome.subdivision": "Cliques por tempo",
+  "metronome.subdivision.1": "1",
+  "metronome.subdivision.2": "2",
+  "metronome.subdivision.4": "4"
 }
