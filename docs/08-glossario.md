@@ -58,6 +58,8 @@ Termo em português (na interface) → **nome no código (inglês)**.
 - **Tonalidade** → `Key`: tônica + modo (maior ou menor) que organiza as notas e acordes de uma música (ex.: Sol maior).
 - **Grau do acorde / numeral romano** → `RomanNumeral`: posição do acorde na tonalidade (I, ii, iii, IV, V, vi, vii°); maiúsculo = maior, minúsculo = menor, ° = diminuto.
 - **Campo harmônico** → `harmonic field`: acordes formados sobre cada grau de uma escala.
+- **Acorde do grau** → `DegreeChord`: o acorde formado sobre um grau da tonalidade, com o grau (1 a 7) e o numeral romano. No R1, só as tríades da tonalidade maior (`majorKeyTriads`). O numeral usa ° para diminuto, mas o símbolo do acorde continua "dim" (Bdim é o vii° de Dó maior).
+- **I–IV–V** → `oneFourFive`: os acordes dos graus I, IV e V, base da primeira progressão (G maior → G, C, D).
 - **Função harmônica**: tônica (I), subdominante (IV), dominante (V).
 - **Progressão** → `progression`: sequência de acordes (ex.: I–V–vi–IV).
 
