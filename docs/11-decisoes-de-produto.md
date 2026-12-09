@@ -41,6 +41,9 @@ Registro das respostas do PO (Guilherme) à lista de dúvidas, em 04/12/2026. Ca
 | # | Tema | Decisão | Onde se reflete |
 |---|---|---|---|
 | 27 | Visual | **Compasso** (grid modular) como padrão e **Madeira** (orgânico) como alternativa, trocados por uma **chave**, no lugar do modo claro/escuro. Escolhidos entre quatro direções; ficaram de fora Concreto (brutalismo) e Bossa (papel recortado). | US-307, arquitetura §3.6, convenções |
+| 28 | Entrada dos exercícios | Antes das lições (S6), os exercícios ficam numa aba **Praticar**, ao lado de **Explorar** (o braço). Cada exercício da aba vem de um arquivo em `content/practice/`, no mesmo formato `{ type, params }` das lições; no S6 as lições passam a usar os mesmos tipos. Decidido no planejamento do Sprint 5, em 09/12/2026. | US-601, US-602, arquitetura §3.6 e §4.5 |
+| 29 | Acordes do iniciante | Digitações para os abertos maiores **C, A, G, E, D** e **F** (com pestana), os menores **Am, Em, Dm** e as sétimas **A7, B7, C7, D7, E7, G7**. Cobre as lições 4.1 a 4.6 e o I–IV–V em C, G, D, A e E. | US-303, currículo (módulo 4) |
+| 30 | Acorde no braço | O Explorar ganha a escolha **Mostrar: Escala ou Acorde**. No modo Acorde, raiz e tipo são livres; sem digitação curada, a tela avisa em vez de mostrar uma forma gerada. | US-303, arquitetura §3.6 |
 
 ## Consequência no roadmap
 Com o violão no MVP e a leitura antecipada, os releases foram reordenados:
