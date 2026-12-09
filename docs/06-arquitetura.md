@@ -111,6 +111,8 @@ React. Componentes de apresentação recebem dados prontos; **não contêm regra
 
 O `Fretboard` recebe o instrumento e uma função que, dada a nota e a posição, diz como marcá-la (`NoteMark`: o texto e o papel, que pode ser tônica, nota da escala ou nota comum) ou que não há nada a mostrar; quem o usa decide. É uma **tabela HTML** (cordas × trastes), não um desenho em SVG ou canvas: leitores de tela conseguem percorrê-la, ela rola no celular e cada nota é um botão, que toca o som da posição. A tecla Tab para em uma nota só; as setas levam às outras. O `main.tsx` carrega os instrumentos e os passa para a interface.
 
+**Abas:** o app tem duas, **Explorar** (o braço, com a escolha entre escala e acorde) e **Praticar** (exercícios de `content/practice/`, US-601). As lições do S6 entram como uma terceira área, reaproveitando o `ExercisePlayer`.
+
 **Notação:** o `App` guarda o `NotationStyle` escolhido e o passa a quem mostra notas. `formatNote` e `formatChord` exigem o estilo, sem padrão, para nenhuma tela esquecer a escolha do usuário.
 
 **Visuais:** o app tem dois, `measure` (Compasso) e `wood` (Madeira). O `App` guarda a escolha e marca a página com `data-theme`; a troca é feita **só por CSS**, sobre o mesmo HTML. Os componentes não perguntam qual é o visual, com uma exceção: o desenho decorativo do topo (`ThemeArt`). As fontes vêm no próprio app, sem serviço externo, para funcionar offline (RNF-05) e não expor o usuário (RNF-11).
@@ -185,6 +187,17 @@ Digitações ficam em `content/voicings/`, escritas à mão (decisão do PO), e 
 }
 ```
 `frets` e `fingers` seguem a numeração das cordas (posição 0 do array = corda 1, a mais fina); `null` em `frets` é corda muda, `0` é corda solta. O teste verifica que todas as notas soam dentro do acorde e que a raiz está presente.
+
+### 4.5 Exercício de prática (dado)
+Enquanto as lições não existem, a aba Praticar lê `content/practice/`, um arquivo por exercício, com o mesmo `{ type, params }` das lições (§4.2). O `lessons/` carrega e valida esses arquivos, como faz com os instrumentos.
+```json
+{
+  "id": "find-note-string-3",
+  "title": "Notas naturais na corda 3",
+  "type": "find-note",
+  "params": { "strings": [3], "notes": "natural" }
+}
+```
 
 ## 5. Fluxo exemplo: "Tocar a escala maior de Sol"
 1. `ui/` pede a `core/scale` a escala `G major` → `Scale`, com a lista de `Note` (sem oitava).

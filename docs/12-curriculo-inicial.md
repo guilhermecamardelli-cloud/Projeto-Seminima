@@ -22,10 +22,10 @@ Esboço dos módulos do MVP. Cada lição é um arquivo de conteúdo (ver ADR-00
 
 ## Módulo 4 — Acordes
 - 4.1 Tríades: maior e menor.
-- 4.2 Acordes abertos (violão e guitarra). *(digitações curadas em `content/voicings/`, US-303)*
+- 4.2 Acordes abertos (violão e guitarra): C, A, G, E, D, Am, Em, Dm e F com pestana. *(digitações curadas em `content/voicings/`, US-303)*
 - 4.3 Como se constrói uma tríade (terças sobrepostas).
 - 4.4 Ler cifras e nomes de acordes. *(convenção de cifras do glossário: Lám7, C7M)*
-- 4.5 O acorde de sétima dominante (introdução).
+- 4.5 O acorde de sétima dominante (introdução): A7, B7, C7, D7, E7, G7.
 - 4.6 Primeira progressão: I–IV–V. *(usa US-107; campo harmônico completo no R2)*
 
 ## Módulo 5 — Ritmo *(usa US-106)*

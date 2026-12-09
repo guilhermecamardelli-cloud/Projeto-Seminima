@@ -14,6 +14,7 @@ seminima/                    # pasta local: "Projeto Semínima"
 │   ├── lessons/
 │   ├── instruments/         # definições de instrumentos (JSON)
 │   ├── voicings/            # digitações de acordes, curadas à mão (JSON)
+│   ├── practice/            # exercícios da aba Praticar, até as lições existirem (JSON)
 │   └── strings/pt-BR.json   # textos da interface
 ├── src/
 │   ├── config/app.ts        # nome de exibição e identificadores centralizados
