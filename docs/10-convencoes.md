@@ -56,7 +56,7 @@ O nome **Semínima** é provisório. Em identificadores técnicos (repositório,
 - Descrição do PR: história relacionada, o que mudou, como testar.
 
 ## CI/CD
-- A cada PR: instalar, checar tipos, lint, formatação, teste de arquitetura, testes com cobertura e build. A cada merge na `main`: as mesmas checagens e depois deploy no GitHub Pages (ADR-0010). Workflow: `.github/workflows/ci.yml`.
+- A cada PR: instalar, checar tipos, lint, formatação, teste de arquitetura, testes com cobertura e build. A cada merge na `main`: as mesmas checagens, depois o build do site (`Build for GitHub Pages`) e, em outro job, a publicação (`Deploy to GitHub Pages`, ADR-0010). Se só a publicação falhar, basta repetir os jobs que falharam: o pacote do site já existe e não é enviado de novo. Workflow: `.github/workflows/ci.yml`.
 
 ## Comandos
 | Comando | O que faz |
