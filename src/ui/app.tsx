@@ -5,6 +5,7 @@ import type { InstrumentDefinition } from '../core/instrument/index.ts';
 import { DEFAULT_NOTATION_STYLE, type NotationStyle } from '../core/notation/index.ts';
 import styles from './app.module.css';
 import { FretboardExplorer } from './fretboard/fretboard-explorer.tsx';
+import { MetronomePanel } from './metronome/metronome-panel.tsx';
 import { t } from './strings.ts';
 import { ThemeArt } from './theme/theme-art.tsx';
 import { DEFAULT_THEME, type Theme } from './theme/theme.ts';
@@ -51,6 +52,7 @@ export function App({ instruments, audio }: AppProps) {
           notation={notation}
           audio={audio}
         />
+        <MetronomePanel audio={audio} />
       </main>
       <footer className={styles.footer}>{t('app.status')}</footer>
     </div>

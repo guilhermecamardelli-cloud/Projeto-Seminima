@@ -1,17 +1,32 @@
 import type { Pitch } from '../core/pitch/index.ts';
+import type { Subdivision, TimeSignature } from '../core/rhythm/index.ts';
+
+export interface MetronomeSettings {
+  readonly bpm: number;
+  readonly timeSignature: TimeSignature;
+  readonly subdivision: Subdivision;
+}
 
 /**
- * Everything the app needs to make sound (ADR-0006). One thing sounds at a time: each call
- * that plays stops what was playing. Browsers only allow sound after a click or a key press,
- * so the first call has to come from one.
+ * Everything the app needs to make sound (ADR-0006). Notes and the metronome are two separate
+ * lines. One note, chord or sequence sounds at a time: each call that plays stops the one that
+ * was playing, but not the metronome, which keeps time while the notes come and go.
+ * Browsers only allow sound after a click or a key press, so the first call has to come from one.
  */
 export interface AudioEngine {
   /** Plays the pitches together: one is a note, several are a chord. */
   playTogether(pitches: readonly Pitch[]): void;
   /** Plays one pitch after the other. Resolves at the end, or when something stops it. */
   playSequence(pitches: readonly Pitch[], secondsPerNote: number): Promise<void>;
+  /** Stops the notes. The metronome goes on. */
   stop(): void;
-  /** From 0 (silent) to 1. */
+  /**
+   * Starts the metronome, or changes the one that is playing from its next click: a new tempo
+   * keeps the count, a new time signature or subdivision starts a new measure.
+   */
+  startMetronome(settings: MetronomeSettings): void;
+  stopMetronome(): void;
+  /** From 0 (silent) to 1, for the notes and the metronome. */
   setVolume(volume: number): void;
 }
 
