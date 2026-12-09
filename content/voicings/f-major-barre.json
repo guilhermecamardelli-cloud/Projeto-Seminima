@@ -1,0 +1,10 @@
+{
+  "id": "f-major-barre",
+  "chord": {
+    "root": "F",
+    "type": "major"
+  },
+  "instruments": ["guitar-6-standard", "acoustic-steel-standard", "classical-nylon-standard"],
+  "frets": [1, 1, 2, 3, 3, 1],
+  "fingers": [1, 1, 2, 4, 3, 1]
+}

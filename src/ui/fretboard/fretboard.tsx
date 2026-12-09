@@ -12,8 +12,8 @@ import styles from './fretboard.module.css';
 export interface NoteMark {
   /** Empty to show the position without giving the answer. */
   readonly label: string;
-  /** "plain" is a note shown with no scale chosen. */
-  readonly role: 'root' | 'scale' | 'plain';
+  /** "plain" is a note shown with no scale or chord chosen. */
+  readonly role: 'root' | 'scale' | 'chord' | 'plain';
 }
 
 interface FretboardProps {
@@ -24,6 +24,8 @@ interface FretboardProps {
   readonly centerFret?: number | undefined;
   /** Called with what sounds at the position the user presses. */
   readonly onPlay: (pitch: Pitch) => void;
+  /** Strings not played in a chord: marked with an × at the nut. */
+  readonly mutedStrings?: readonly number[] | undefined;
 }
 
 /**
@@ -31,7 +33,8 @@ interface FretboardProps {
  * String 1 is on top, as in tablature. It scrolls sideways when it does not fit.
  * Each note is a button. Tab stops at one of them only; the arrow keys go to the others.
  */
-export function Fretboard({ instrument, markFor, centerFret, onPlay }: FretboardProps) {
+export function Fretboard(props: FretboardProps) {
+  const { instrument, markFor, centerFret, onPlay, mutedStrings = [] } = props;
   const scroller = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (centerFret !== undefined && scroller.current) scrollToFret(scroller.current, centerFret);
@@ -94,6 +97,12 @@ export function Fretboard({ instrument, markFor, centerFret, onPlay }: Fretboard
                     <td key={fret} className={cellClass(instrument, fret)}>
                       {hasInlayBelow(instrument, string.index, fret) && (
                         <span className={styles.inlay} aria-hidden="true" />
+                      )}
+                      {fret === 0 && mutedStrings.includes(string.index) && (
+                        <span className={styles.muted}>
+                          <span aria-hidden="true">×</span>
+                          <span className="visually-hidden">{t('fretboard.muted')}</span>
+                        </span>
                       )}
                       {mark && (
                         <button
@@ -180,17 +189,23 @@ function NoteLabel({ label, role }: NoteMark) {
       {role !== 'plain' && (
         <>
           {' '}
-          <span className="visually-hidden">
-            ({role === 'root' ? t('root.label') : t('fretboard.inScale')})
-          </span>
+          <span className="visually-hidden">({HINTS[role]()})</span>
         </>
       )}
     </span>
   );
 }
 
+const HINTS: Readonly<Record<Exclude<NoteMark['role'], 'plain'>, () => string>> = {
+  root: () => t('root.label'),
+  scale: () => t('fretboard.inScale'),
+  chord: () => t('fretboard.inChord'),
+};
+
 /** With no scale, labels with ♯ or ♭ look different, to tell them apart at a glance. */
 function noteClass(label: string, role: NoteMark['role']): string | undefined {
+  // A note of the chord looks like a note of the scale: both draw a shape on the neck.
+  if (role === 'chord') return styles.scale;
   if (role !== 'plain') return styles[role];
   return /[♯♭]/.test(label) ? styles.altered : styles.natural;
 }

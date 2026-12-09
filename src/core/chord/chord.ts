@@ -1,5 +1,5 @@
 import { parseIntervals, transposeNote, type Interval } from '../interval/index.ts';
-import type { Note } from '../pitch/index.ts';
+import { areEnharmonic, type Note } from '../pitch/index.ts';
 
 /** Ids used in code and in content files: triads first, then seventh chords. */
 export const CHORD_TYPES = [
@@ -43,4 +43,22 @@ export const CHORD_FORMULAS: Readonly<Record<ChordType, ChordFormula>> = {
 export function createChord(root: Note, type: ChordType): Chord {
   const notes = CHORD_FORMULAS[type].map((interval) => transposeNote(root, interval));
   return { root, type, notes };
+}
+
+export interface ChordNote {
+  /** Spelled as in the chord. */
+  readonly note: Note;
+  /** From the root. */
+  readonly interval: Interval;
+}
+
+/**
+ * The note of the chord with this sound, or undefined when the chord does not have it.
+ * A fret has no spelling, so G# finds the Ab of F minor.
+ */
+export function findInChord(chord: Chord, sound: Note): ChordNote | undefined {
+  const index = chord.notes.findIndex((note) => areEnharmonic(note, sound));
+  const note = chord.notes[index];
+  const interval = CHORD_FORMULAS[chord.type][index];
+  return note && interval && { note, interval };
 }

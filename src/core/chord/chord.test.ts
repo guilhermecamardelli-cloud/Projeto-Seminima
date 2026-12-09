@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { InvalidNoteError, noteToString, parseNote, pitchClassOf } from '../pitch/index.ts';
-import { CHORD_FORMULAS, CHORD_TYPES, createChord, type ChordType } from './chord.ts';
+import { intervalToString } from '../interval/index.ts';
+import { CHORD_FORMULAS, CHORD_TYPES, createChord, findInChord, type ChordType } from './chord.ts';
 
 function notesOf(root: string, type: ChordType): string {
   return createChord(parseNote(root), type).notes.map(noteToString).join(' ');
@@ -41,5 +42,21 @@ describe('createChord', () => {
 
   it('rejects roots whose chord needs more than a double accidental', () => {
     expect(() => notesOf('B#', 'augmented')).toThrow(InvalidNoteError);
+  });
+});
+
+describe('findInChord', () => {
+  const fMinor = createChord(parseNote('F'), 'minor');
+
+  it('finds a sound with the spelling of the chord, and its interval', () => {
+    const found = findInChord(fMinor, parseNote('G#'));
+    expect(found && [noteToString(found.note), intervalToString(found.interval)]).toEqual([
+      'Ab',
+      'm3',
+    ]);
+  });
+
+  it('gives undefined for a sound outside the chord', () => {
+    expect(findInChord(fMinor, parseNote('A'))).toBeUndefined();
   });
 });

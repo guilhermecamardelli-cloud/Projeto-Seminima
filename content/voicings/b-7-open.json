@@ -1,0 +1,10 @@
+{
+  "id": "b-7-open",
+  "chord": {
+    "root": "B",
+    "type": "7"
+  },
+  "instruments": ["guitar-6-standard", "acoustic-steel-standard", "classical-nylon-standard"],
+  "frets": [2, 0, 2, 1, 2, null],
+  "fingers": [4, null, 3, 1, 2, null]
+}

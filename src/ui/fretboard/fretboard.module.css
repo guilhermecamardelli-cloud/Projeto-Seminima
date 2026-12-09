@@ -72,6 +72,16 @@
   line-height: 1;
 }
 
+/* A string that is not played in the chord. */
+.muted {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
 /* Relative to the size each role has in each look. */
 .long {
   font-size: 0.8em;
@@ -114,6 +124,10 @@
 [data-theme='measure'] .fretboard:has(.scale) tbody .open {
   border-right: 4px solid var(--strong);
   background: var(--module);
+}
+
+[data-theme='measure'] .muted {
+  color: var(--text-soft);
 }
 
 [data-theme='measure'] .fretboard thead .markerFret {
@@ -182,6 +196,18 @@
     #754123 11px 14px
   );
   box-shadow: 0 2px #7a4526; /* covers the thin gap some zoom levels leave between rows */
+}
+
+/* A small dark disc over the string, so that the × does not get lost on the wood. */
+[data-theme='wood'] .muted {
+  position: relative;
+  width: 1.625rem;
+  height: 1.625rem;
+  margin: auto;
+  border-radius: 50%;
+  background: var(--strong);
+  color: #f3ead2;
+  font-size: 1.125rem;
 }
 
 [data-theme='wood'] .fretboard tbody .open {

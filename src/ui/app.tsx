@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { AudioEngine } from '../audio/index.ts';
 import { APP_NAME, DEFAULT_INSTRUMENT_ID } from '../config/app.ts';
+import type { ChordVoicing } from '../core/fretboard/index.ts';
 import type { InstrumentDefinition } from '../core/instrument/index.ts';
 import { DEFAULT_NOTATION_STYLE, type NotationStyle } from '../core/notation/index.ts';
 import styles from './app.module.css';
@@ -13,10 +14,11 @@ import { TwoWaySwitch } from './two-way-switch.tsx';
 
 interface AppProps {
   readonly instruments: readonly InstrumentDefinition[];
+  readonly voicings: readonly ChordVoicing[];
   readonly audio: AudioEngine;
 }
 
-export function App({ instruments, audio }: AppProps) {
+export function App({ instruments, voicings, audio }: AppProps) {
   const [theme, setTheme] = useState<Theme>(DEFAULT_THEME);
   const [notation, setNotation] = useState<NotationStyle>(DEFAULT_NOTATION_STYLE);
 
@@ -48,6 +50,7 @@ export function App({ instruments, audio }: AppProps) {
       <main>
         <FretboardExplorer
           instruments={instruments}
+          voicings={voicings}
           initialInstrumentId={DEFAULT_INSTRUMENT_ID}
           notation={notation}
           audio={audio}
