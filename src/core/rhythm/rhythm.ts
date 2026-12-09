@@ -1,0 +1,69 @@
+import { InvalidTempoError } from './errors.ts';
+
+/** Ids used in code and in content files. */
+export const NOTE_VALUES = ['quarter', 'eighth', 'sixteenth'] as const;
+
+export type NoteValue = (typeof NOTE_VALUES)[number];
+
+/** How much of a beat each value lasts. The quarter note is the beat in every x/4 signature. */
+export const NOTE_VALUE_BEATS: Readonly<Record<NoteValue, number>> = {
+  quarter: 1,
+  eighth: 1 / 2,
+  sixteenth: 1 / 4,
+};
+
+/** Written as in the score, also in content files. */
+export const TIME_SIGNATURES = ['2/4', '3/4', '4/4'] as const;
+
+export type TimeSignature = (typeof TIME_SIGNATURES)[number];
+
+export const BEATS_PER_MEASURE: Readonly<Record<TimeSignature, number>> = {
+  '2/4': 2,
+  '3/4': 3,
+  '4/4': 4,
+};
+
+/** Beats are counted from 1, as musicians do. */
+export const ACCENTED_BEAT = 1;
+
+/** Metronome clicks per beat: quarter, eighth or sixteenth notes. */
+export const SUBDIVISIONS = [1, 2, 4] as const;
+
+export type Subdivision = (typeof SUBDIVISIONS)[number];
+
+export interface Click {
+  /** The beat the click belongs to, from 1. */
+  readonly beat: number;
+  /** "accent" opens the measure, "beat" opens the other beats, "subdivision" falls between. */
+  readonly kind: 'accent' | 'beat' | 'subdivision';
+}
+
+/** The clicks of one measure, in order and evenly spaced (see clickSeconds). */
+export function measureClicks(
+  signature: TimeSignature,
+  subdivision: Subdivision,
+): readonly Click[] {
+  const count = BEATS_PER_MEASURE[signature] * subdivision;
+  return Array.from({ length: count }, (_, index) => {
+    const beat = Math.floor(index / subdivision) + 1;
+    if (index % subdivision !== 0) return { beat, kind: 'subdivision' };
+    return { beat, kind: beat === ACCENTED_BEAT ? 'accent' : 'beat' };
+  });
+}
+
+/** How long a note lasts, in seconds. */
+export function noteSeconds(value: NoteValue, bpm: number): number {
+  return beatSeconds(bpm) * NOTE_VALUE_BEATS[value];
+}
+
+/** The time from one metronome click to the next, in seconds. */
+export function clickSeconds(subdivision: Subdivision, bpm: number): number {
+  return beatSeconds(bpm) / subdivision;
+}
+
+function beatSeconds(bpm: number): number {
+  if (!Number.isFinite(bpm) || bpm <= 0) {
+    throw new InvalidTempoError(`Invalid tempo: ${bpm} BPM`);
+  }
+  return 60 / bpm;
+}

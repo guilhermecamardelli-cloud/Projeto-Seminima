@@ -51,7 +51,7 @@ flowchart TB
 | `interval` | Distância em semitons e qualidade; soma/subtração de intervalos |
 | `scale` | Fórmulas de escalas e geração a partir de uma tônica |
 | `chord` | Fórmulas de acordes, inversões, nomes |
-| `rhythm` | Figuras (`NoteValue`), compasso (`TimeSignature`), duração em segundos a partir do BPM, subdivisão do tempo (R1, US-106) |
+| `rhythm` | Figuras (`NoteValue`), compasso (`TimeSignature`), duração em segundos a partir do BPM, subdivisão do tempo e os cliques de um compasso (R1, US-106). Diz quais são os cliques e o intervalo entre eles; quem os agenda é o `audio` |
 | `harmony` | R1: tríades por grau e I–IV–V de uma tonalidade maior (US-107). R2: modos, campo harmônico completo e funções (US-105) |
 | `instrument` | `InstrumentDefinition` (dados) e funções de mapeamento posição ↔ nota |
 | `fretboard` | Dado um instrumento + escala/acorde, devolve as posições que contêm cada nota; calcula caixas de escala numa janela de trastes (R1: primeira caixa da pentatônica, US-305; R2: 5 caixas, US-304) |
