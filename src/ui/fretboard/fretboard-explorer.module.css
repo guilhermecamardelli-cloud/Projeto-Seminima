@@ -86,7 +86,13 @@
   line-height: 1.35;
 }
 
-/* Compasso: instrument and root sit under the title; scale and labels take two beats each. */
+/* A scale or a chord: what the neck shows and, for a chord, its name or that it has no voicing. */
+.chordHint {
+  margin: 0 0 1rem;
+  font-weight: 500;
+}
+
+/* Compasso: what to show, the instrument, the root and the scale fill a row; the labels open the next. */
 [data-theme='measure'] .controls {
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
@@ -103,9 +109,13 @@
   grid-column: span 3;
 }
 
-[data-theme='measure'] .scale,
-[data-theme='measure'] .labels {
+[data-theme='measure'] .show,
+[data-theme='measure'] .scale {
   grid-column: span 2;
+}
+
+[data-theme='measure'] .labels {
+  grid-column: span 4;
 }
 
 /* A legend is drawn over the top edge of its fieldset unless it floats. */
@@ -136,6 +146,11 @@
 
 [data-theme='measure'] .hint {
   padding: 0 1rem 1rem;
+}
+
+[data-theme='measure'] .chordHint {
+  margin-top: -0.5rem;
+  padding-inline: 1rem;
 }
 
 /* Madeira: loose, rounded controls. */
@@ -171,6 +186,11 @@
 @media (max-width: 70rem) {
   [data-theme='measure'] .controls {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  [data-theme='measure'] .show,
+  [data-theme='measure'] .labels {
+    grid-column: 1 / -1;
   }
 }
 
@@ -210,8 +230,14 @@
     padding: 0.25rem 0.75rem 0;
   }
 
-  [data-theme='wood'] .hint {
+  [data-theme='wood'] .hint,
+  [data-theme='wood'] .chordHint {
     padding: 0 0.875rem;
+  }
+
+  [data-theme='measure'] .chordHint {
+    margin-top: 0;
+    padding-inline: 0.75rem;
   }
 
   [data-theme='measure'] .field {

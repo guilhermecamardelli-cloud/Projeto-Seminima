@@ -4,11 +4,13 @@ import type { AudioEngine } from '../../audio/index.ts';
 import type { NotationStyle } from '../../core/notation/index.ts';
 import { pitchToString, type Pitch } from '../../core/pitch/index.ts';
 import { loadInstruments } from '../../lessons/instruments.ts';
+import { loadVoicings } from '../../lessons/voicings.ts';
 import { FretboardExplorer } from './fretboard-explorer.tsx';
 
 /** Added for screen readers. */
 const ROOT_HINT = ' (Tônica)';
 const SCALE_HINT = ' (na escala)';
+const CHORD_HINT = ' (no acorde)';
 
 /** Makes no sound. A sequence lasts until the test ends it or something stops it. */
 function fakeAudio() {
@@ -43,6 +45,7 @@ function renderExplorer(notation: NotationStyle = 'letters') {
   render(
     <FretboardExplorer
       instruments={loadInstruments()}
+      voicings={loadVoicings(loadInstruments())}
       initialInstrumentId="guitar-6-standard"
       notation={notation}
       audio={audio}
@@ -56,7 +59,9 @@ function labelsOnString(string: number): string[] {
   const row = screen.getByRole('rowheader', { name: `Corda ${string}` }).closest('tr')!;
   return within(row)
     .getAllByRole('cell')
-    .map((cell) => cell.textContent.replace(ROOT_HINT, '').replace(SCALE_HINT, ''));
+    .map((cell) =>
+      cell.textContent.replace(ROOT_HINT, '').replace(SCALE_HINT, '').replace(CHORD_HINT, ''),
+    );
 }
 
 /** Frets of one string announced with the hint. */
@@ -68,7 +73,7 @@ function fretsWith(hint: string, string: number): number[] {
 }
 
 function choose(label: string, option: string) {
-  const select = screen.getByLabelText<HTMLSelectElement>(label);
+  const select = screen.getByRole<HTMLSelectElement>('combobox', { name: label });
   const { value } = within(select).getByRole<HTMLOptionElement>('option', { name: option });
   fireEvent.change(select, { target: { value } });
 }
@@ -376,12 +381,67 @@ describe('FretboardExplorer', () => {
     expect(noteButton(6, 5)).toHaveFocus();
   });
 
+  describe('a chord (US-303)', () => {
+    function showChord(root: string, type: string) {
+      fireEvent.click(screen.getByRole('radio', { name: 'Acorde' }));
+      choose('Raiz', root);
+      choose('Acorde', type);
+    }
+
+    it('shows the voicing, with open and muted strings', () => {
+      renderExplorer();
+      showChord('C', 'Maior');
+      expect(labelsOnString(5).slice(0, 5)).toEqual(['', '', '', 'C', '']);
+      expect(labelsOnString(1).slice(0, 2)).toEqual(['E', '']);
+      expect(labelsOnString(6)[0]).toBe('×corda muda');
+      expect(
+        screen.getByText('Digitação de C. Cordas marcadas com × não são tocadas.'),
+      ).toBeInTheDocument();
+    });
+
+    it('writes the degrees and the fingers', () => {
+      renderExplorer();
+      showChord('G', 'Com sétima (7)');
+      fireEvent.click(screen.getByRole('radio', { name: 'Grau' }));
+      expect(labelsOnString(1)[1]).toBe('♭7');
+      fireEvent.click(screen.getByRole('radio', { name: 'Dedo' }));
+      expect(labelsOnString(6)[3]).toBe('3');
+      expect(labelsOnString(1)[1]).toBe('1');
+    });
+
+    it('plays the notes of the voicing together, from the thickest string', () => {
+      const { audio } = renderExplorer();
+      showChord('E', 'Menor');
+      fireEvent.click(screen.getByRole('button', { name: 'Ouvir o acorde' }));
+      expect(names(audio.playTogether.mock.lastCall?.[0])).toBe('E2 B2 E3 G3 B3 E4');
+    });
+
+    it('says so when there is no voicing for the chord', () => {
+      renderExplorer('solfege');
+      showChord('Dó♯', 'Menor com sétima (m7)');
+      expect(
+        screen.getByText('Ainda não há digitação de Dó♯m7 para este instrumento.'),
+      ).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Ouvir o acorde' })).toBeDisabled();
+    });
+
+    it('offers the finger only for a chord, and goes back to names for a scale', () => {
+      renderExplorer();
+      expect(screen.queryByRole('radio', { name: 'Dedo' })).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole('radio', { name: 'Acorde' }));
+      fireEvent.click(screen.getByRole('radio', { name: 'Dedo' }));
+      fireEvent.click(screen.getByRole('radio', { name: 'Escala' }));
+      expect(screen.getByRole('radio', { name: 'Nome' })).toBeChecked();
+    });
+  });
+
   it('fails clearly when the initial instrument does not exist', () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     expect(() =>
       render(
         <FretboardExplorer
           instruments={[]}
+          voicings={[]}
           initialInstrumentId="lute"
           notation="letters"
           audio={fakeAudio().audio}

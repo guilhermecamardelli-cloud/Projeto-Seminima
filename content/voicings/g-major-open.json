@@ -1,0 +1,10 @@
+{
+  "id": "g-major-open",
+  "chord": {
+    "root": "G",
+    "type": "major"
+  },
+  "instruments": ["guitar-6-standard", "acoustic-steel-standard", "classical-nylon-standard"],
+  "frets": [3, 0, 0, 0, 2, 3],
+  "fingers": [3, null, null, null, 1, 2]
+}

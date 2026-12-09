@@ -7,14 +7,21 @@ import styles from './sound-bar.module.css';
 const SECONDS_PER_NOTE = 0.4;
 const PERCENT = 100;
 
+/** A scale is heard note by note, and can be stopped; a chord is heard all at once. */
+export type Sound =
+  | { readonly kind: 'scale'; readonly pitches: readonly Pitch[] }
+  | { readonly kind: 'chord'; readonly pitches: readonly Pitch[] };
+
 interface SoundBarProps {
   readonly audio: AudioEngine;
-  /** In the order they are played. Undefined with no scale chosen. */
-  readonly scalePitches: readonly Pitch[] | undefined;
+  /** What the button plays, or undefined when there is nothing to hear. */
+  readonly sound: Sound | undefined;
+  /** Says what the button plays when there is nothing to hear. */
+  readonly kind: Sound['kind'];
 }
 
-/** Under the neck: hear the scale, and the volume of everything. */
-export function SoundBar({ audio, scalePitches }: SoundBarProps) {
+/** Under the neck: hear the scale or the chord, and the volume of everything. */
+export function SoundBar({ audio, sound, kind }: SoundBarProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [volume, setVolume] = useState(DEFAULT_VOLUME);
   const id = useId();
@@ -28,23 +35,22 @@ export function SoundBar({ audio, scalePitches }: SoundBarProps) {
     }
   }
 
+  function play() {
+    if (isPlaying) audio.stop();
+    else if (sound?.kind === 'scale') void playScale(sound.pitches);
+    else if (sound?.kind === 'chord') audio.playTogether(sound.pitches);
+  }
+
   function changeVolume(value: number) {
     setVolume(value);
     audio.setVolume(value);
   }
 
+  const text = isPlaying ? 'sound.stop' : kind === 'chord' ? 'sound.playChord' : 'sound.playScale';
   return (
     <div className={styles.bar}>
-      <button
-        type="button"
-        className={styles.play}
-        disabled={scalePitches === undefined}
-        onClick={() => {
-          if (isPlaying) audio.stop();
-          else if (scalePitches) void playScale(scalePitches);
-        }}
-      >
-        {t(isPlaying ? 'sound.stop' : 'sound.playScale')}
+      <button type="button" className={styles.play} disabled={sound === undefined} onClick={play}>
+        {t(text)}
       </button>
       <div className={styles.volume}>
         <label htmlFor={`${id}-volume`}>{t('sound.volume')}</label>

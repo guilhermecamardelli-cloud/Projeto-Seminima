@@ -54,7 +54,7 @@ flowchart TB
 | `rhythm` | Figuras (`NoteValue`), compasso (`TimeSignature`), duração em segundos a partir do BPM, subdivisão do tempo e os cliques de um compasso (R1, US-106). Diz quais são os cliques e o intervalo entre eles; quem os agenda é o `audio` |
 | `harmony` | R1: tríades por grau e I–IV–V de uma tonalidade maior (US-107), empilhadas em terças com as notas da escala, para manter a grafia dela. R2: modos, campo harmônico completo e funções (US-105) |
 | `instrument` | `InstrumentDefinition` (dados) e funções de mapeamento posição ↔ nota |
-| `fretboard` | Dado um instrumento + escala/acorde, devolve as posições que contêm cada nota; calcula caixas de escala numa janela de trastes (R1: primeira caixa da pentatônica, US-305; R2: 5 caixas, US-304) |
+| `fretboard` | Dado um instrumento + escala/acorde, devolve as posições que contêm cada nota; lê e confere digitações (`ChordVoicing`, `voicingNotes`, US-303); calcula caixas de escala numa janela de trastes (R1: primeira caixa da pentatônica, US-305; R2: 5 caixas, US-304) |
 
 ### 3.2 `exercises/` — Motor de exercícios
 Padrão **Strategy**: cada tipo de exercício implementa uma interface comum.
@@ -179,14 +179,14 @@ O campo `schemaVersion` permite migrar dados no futuro. `streak` e `score` são 
 Digitações ficam em `content/voicings/`, escritas à mão (decisão do PO), e são validadas contra `core/chord` por teste.
 ```json
 {
-  "id": "C-major-open",
+  "id": "c-major-open",
   "chord": { "root": "C", "type": "major" },
   "instruments": ["guitar-6-standard", "acoustic-steel-standard", "classical-nylon-standard"],
   "frets": [0, 1, 0, 2, 3, null],
   "fingers": [null, 1, null, 2, 3, null]
 }
 ```
-`frets` e `fingers` seguem a numeração das cordas (posição 0 do array = corda 1, a mais fina); `null` em `frets` é corda muda, `0` é corda solta. O teste verifica que todas as notas soam dentro do acorde e que a raiz está presente.
+`frets` e `fingers` seguem a numeração das cordas (posição 0 do array = corda 1, a mais fina); `null` em `frets` é corda muda, `0` é corda solta. O `id` segue o nome do arquivo, em kebab-case. O `lessons/` (`loadVoicings`) confere cada arquivo ao carregar, para cada instrumento citado, com `voicingProblem` de `core/fretboard`: todas as notas soam dentro do acorde, a raiz está presente e há um traste e um dedo por corda. Um arquivo com problema gera `InvalidContentError`, então o teste que carrega todos os arquivos é a conferência da US-303.
 
 ### 4.5 Exercício de prática (dado)
 Enquanto as lições não existem, a aba Praticar lê `content/practice/`, um arquivo por exercício, com o mesmo `{ type, params }` das lições (§4.2). O `lessons/` carrega e valida esses arquivos, como faz com os instrumentos.
