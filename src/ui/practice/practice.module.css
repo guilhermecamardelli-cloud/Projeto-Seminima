@@ -55,6 +55,67 @@
   line-height: 1.15;
 }
 
+.question {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.question .prompt {
+  margin: 0;
+}
+
+.listen {
+  height: 2.75rem;
+  padding: 0 1.25rem;
+  border: 2px solid var(--strong);
+  border-radius: var(--control-radius);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.option {
+  min-height: 3.25rem;
+  padding: 0.5rem 1rem;
+  border: 2px solid transparent;
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.option:disabled {
+  cursor: default;
+}
+
+/* After the answer: the right one is filled, the wrong choice gets a dashed border. */
+.option[data-result='right'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.option[data-result='wrong'] {
+  border: 2px dashed var(--text);
+}
+
+.option:disabled:not([data-result]) {
+  color: var(--text-soft);
+}
+
 .feedback {
   min-height: 3.25rem; /* the space is kept, so that the buttons do not jump */
   margin-top: 1rem;
@@ -112,6 +173,14 @@
 [data-theme='measure'] .heading,
 [data-theme='measure'] .prompt {
   letter-spacing: -0.03em;
+}
+
+[data-theme='measure'] .options {
+  gap: var(--module-gap);
+}
+
+[data-theme='measure'] .option {
+  border-bottom: 3px solid var(--strong);
 }
 
 [data-theme='measure'] .heading {

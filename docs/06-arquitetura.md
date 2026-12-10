@@ -68,7 +68,7 @@ interface ExerciseType<Params, Question, Answer, Result, Solution> {
 }
 ```
 `ExerciseContext` traz o instrumento e uma fonte de acaso (`random`), que os testes fixam. O motor devolve **dados, não texto**: a `ui/` escreve a pergunta e a explicação com os textos de `content/strings/` e na notação escolhida. O placar da sessão (`SessionScore`) começa do zero a cada exercício e não é salvo; salvar vem com o progresso (US-901, US-905).
-Tipos do MVP: `find-note` (US-601), `identify-interval/scale/chord` (US-602), `metronome-drill` (US-603). No `find-note`, a pergunta é uma nota numa corda ("Toque Lá na corda 3"), a resposta é uma posição tocada no braço, e a explicação são todas as casas da nota naquela corda, até o último traste da pergunta (12 por padrão).
+Tipos do MVP: `find-note` (US-601), `identify-interval/scale/chord` (US-602), `metronome-drill` (US-603). No `find-note`, a pergunta é uma nota numa corda ("Toque Lá na corda 3"), a resposta é uma posição tocada no braço, e a explicação são todas as casas da nota naquela corda, até o último traste da pergunta (12 por padrão). Nos três `identify-*` (US-602), a pergunta mostra notas no braço com a tônica destacada e traz o som (melódico para intervalo e escala, harmônico para acorde) e 4 opções, sem repetidas, tiradas do `pool` do exercício e sempre com a correta. O intervalo mostra a tônica e a segunda nota ao alcance da mão (mesma corda ou mais fina, até 4 casas); escala e acorde mostram suas notas numa posição de mão (uma casa abaixo da tônica até três acima), com a tônica numa das duas cordas mais grossas. A explicação são as notas e os graus a partir da tônica.
 
 O motor não toca som nem lê o relógio: `metronome-drill` só descreve a rodada (escala, figura, BPM) e calcula o próximo BPM a partir da resposta do usuário. A `ui/` usa esses dados para chamar o `AudioEngine`. Assim `exercises/` continua dependendo só de `core/`.
 
@@ -200,7 +200,7 @@ Enquanto as lições não existem, a aba Praticar lê `content/practice/`, um ar
   "params": { "strings": [3], "notes": "natural" }
 }
 ```
-Campos: `order` (posição na lista), `title` e o par `type`/`params`, validado por tipo. Parâmetros do `find-note`: `strings` (opcional; todas as cordas se faltar), `notes` (`natural` ou `all`, que inclui sustenidos e bemóis nas duas grafias) e `maxFret` (opcional; 12 se faltar).
+Campos: `order` (posição na lista), `title` e o par `type`/`params`, validado por tipo. Parâmetros do `find-note`: `strings` (opcional; todas as cordas se faltar), `notes` (`natural` ou `all`, que inclui sustenidos e bemóis nas duas grafias) e `maxFret` (opcional; 12 se faltar). Parâmetros dos `identify-*`: `pool` (ao menos 4 nomes diferentes: intervalos de `m2` a `P8`, tipos de escala ou tipos de acorde, conforme o tipo), `roots` (`natural`, o padrão, ou `all`) e `maxFret` (opcional; até onde vai a tônica).
 
 ## 5. Fluxo exemplo: "Tocar a escala maior de Sol"
 1. `ui/` pede a `core/scale` a escala `G major` → `Scale`, com a lista de `Note` (sem oitava).

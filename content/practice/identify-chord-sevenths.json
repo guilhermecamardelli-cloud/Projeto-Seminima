@@ -1,0 +1,7 @@
+{
+  "id": "identify-chord-sevenths",
+  "order": 8,
+  "title": "Acordes com sétima",
+  "type": "identify-chord",
+  "params": { "pool": ["7", "maj7", "m7", "m7b5"] }
+}

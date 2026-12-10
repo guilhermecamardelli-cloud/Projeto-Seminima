@@ -1,0 +1,7 @@
+{
+  "id": "identify-scale-basic",
+  "order": 6,
+  "title": "Escalas: maior, menor, pentatônicas e blues",
+  "type": "identify-scale",
+  "params": { "pool": ["major", "natural-minor", "major-pentatonic", "minor-pentatonic", "blues"] }
+}

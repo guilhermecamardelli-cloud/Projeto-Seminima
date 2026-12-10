@@ -47,6 +47,11 @@ describe('PracticeView', () => {
       'Notas naturais nas cordas 6 e 5',
       'Notas naturais em todas as cordas',
       'Todas as notas, com sustenidos e bemóis',
+      'Intervalos: terças, quarta e quinta',
+      'Todos os intervalos até a oitava',
+      'Escalas: maior, menor, pentatônicas e blues',
+      'Tríades: maior, menor, diminuta e aumentada',
+      'Acordes com sétima',
     ]);
   });
 
