@@ -60,14 +60,15 @@ flowchart TB
 Padrão **Strategy**: cada tipo de exercício implementa uma interface comum.
 
 ```ts
-interface ExerciseType<Q, A> {
+interface ExerciseType<Params, Question, Answer, Result, Solution> {
   id: string;
-  generate(ctx: ExerciseContext): Q;          // gera a pergunta
-  check(question: Q, answer: A): Result;       // valida a resposta
-  explain(question: Q): string;                // explicação do certo
+  generate(params: Params, ctx: ExerciseContext, previous?: Question): Question; // nunca repete a anterior
+  check(question: Question, answer: Answer, ctx: ExerciseContext): Result;     // valida a resposta
+  explain(question: Question, ctx: ExerciseContext): Solution;                 // a resposta certa
 }
 ```
-Tipos do MVP: `find-note`, `identify-interval/scale/chord`, `metronome-drill`.
+`ExerciseContext` traz o instrumento e uma fonte de acaso (`random`), que os testes fixam. O motor devolve **dados, não texto**: a `ui/` escreve a pergunta e a explicação com os textos de `content/strings/` e na notação escolhida. O placar da sessão (`SessionScore`) começa do zero a cada exercício e não é salvo; salvar vem com o progresso (US-901, US-905).
+Tipos do MVP: `find-note` (US-601), `identify-interval/scale/chord` (US-602), `metronome-drill` (US-603). No `find-note`, a pergunta é uma nota numa corda ("Toque Lá na corda 3"), a resposta é uma posição tocada no braço, e a explicação são todas as casas da nota naquela corda, até o último traste da pergunta (12 por padrão).
 
 O motor não toca som nem lê o relógio: `metronome-drill` só descreve a rodada (escala, figura, BPM) e calcula o próximo BPM a partir da resposta do usuário. A `ui/` usa esses dados para chamar o `AudioEngine`. Assim `exercises/` continua dependendo só de `core/`.
 
@@ -193,11 +194,13 @@ Enquanto as lições não existem, a aba Praticar lê `content/practice/`, um ar
 ```json
 {
   "id": "find-note-string-3",
+  "order": 1,
   "title": "Notas naturais na corda 3",
   "type": "find-note",
   "params": { "strings": [3], "notes": "natural" }
 }
 ```
+Campos: `order` (posição na lista), `title` e o par `type`/`params`, validado por tipo. Parâmetros do `find-note`: `strings` (opcional; todas as cordas se faltar), `notes` (`natural` ou `all`, que inclui sustenidos e bemóis nas duas grafias) e `maxFret` (opcional; 12 se faltar).
 
 ## 5. Fluxo exemplo: "Tocar a escala maior de Sol"
 1. `ui/` pede a `core/scale` a escala `G major` → `Scale`, com a lista de `Note` (sem oitava).

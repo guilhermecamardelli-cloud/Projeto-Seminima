@@ -1,0 +1,114 @@
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import type { AudioEngine } from '../../audio/index.ts';
+import type { NotationStyle } from '../../core/notation/index.ts';
+import { pitchToString } from '../../core/pitch/index.ts';
+import { loadInstruments } from '../../lessons/instruments.ts';
+import { loadPracticeExercises } from '../../lessons/practice.ts';
+import { PracticeView } from './practice-view.tsx';
+
+/** Chance 0 asks for C on string 6, the first of the 14 questions (strings 6 and 5). */
+function renderPractice(notation: NotationStyle = 'letters', chance = 0) {
+  const audio = {
+    playTogether: vi.fn<AudioEngine['playTogether']>(),
+    playSequence: vi.fn(() => Promise.resolve()),
+    stop: vi.fn(),
+    startMetronome: vi.fn(),
+    stopMetronome: vi.fn(),
+    setVolume: vi.fn(),
+  };
+  const guitar = loadInstruments().find(({ id }) => id === 'guitar-6-standard')!;
+  render(
+    <PracticeView
+      exercises={loadPracticeExercises()}
+      instrument={guitar}
+      notation={notation}
+      audio={audio}
+      random={() => chance}
+    />,
+  );
+  return { audio };
+}
+
+/** The spots of one string, from the open string up. */
+function spots(string: number): HTMLElement[] {
+  const row = screen.getByRole('rowheader', { name: `Corda ${string}` }).closest('tr')!;
+  return within(row).queryAllByRole('button');
+}
+
+function start(title: string) {
+  fireEvent.click(screen.getByRole('button', { name: title }));
+}
+
+describe('PracticeView', () => {
+  it('lists the exercises of content/practice', () => {
+    renderPractice();
+    expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'Notas naturais nas cordas 6 e 5',
+      'Notas naturais em todas as cordas',
+      'Todas as notas, com sustenidos e bemóis',
+    ]);
+  });
+
+  it('asks for a note and offers only the frets of that string', () => {
+    renderPractice();
+    start('Notas naturais nas cordas 6 e 5');
+    expect(screen.getByText('Toque C na corda 6.')).toBeInTheDocument();
+    expect(spots(6)).toHaveLength(13);
+    expect(spots(5)).toHaveLength(0);
+    expect(screen.getByRole('button', { name: 'Próxima' })).toBeDisabled();
+  });
+
+  it('says right away when the answer is right, plays it and counts it', () => {
+    const { audio } = renderPractice();
+    start('Notas naturais nas cordas 6 e 5');
+    fireEvent.click(spots(6)[8]!);
+    expect(pitchToString(audio.playTogether.mock.lastCall![0][0]!)).toBe('C3');
+    expect(screen.getByText('Certo! C na corda 6 fica na casa 8.')).toBeInTheDocument();
+    expect(screen.getByText('Acertos: 1 de 1')).toBeInTheDocument();
+  });
+
+  it('shows where the note was after a mistake, and goes on to another question', () => {
+    renderPractice();
+    start('Notas naturais nas cordas 6 e 5');
+    fireEvent.click(spots(6)[8]!);
+    fireEvent.click(screen.getByRole('button', { name: 'Próxima' }));
+    expect(screen.getByText('Toque D na corda 6.')).toBeInTheDocument();
+
+    fireEvent.click(spots(6)[0]!);
+    expect(screen.getByText('Não: aí é E. D na corda 6 fica na casa 10.')).toBeInTheDocument();
+    expect(spots(6)[10]).toHaveTextContent('D');
+    expect(screen.getByText('Acertos: 1 de 2')).toBeInTheDocument();
+
+    // A second touch only plays the note: the answer is already given.
+    fireEvent.click(spots(6)[10]!);
+    expect(screen.getByText('Acertos: 1 de 2')).toBeInTheDocument();
+  });
+
+  it('names both places when the note is on the open string and at fret 12', () => {
+    renderPractice('letters', 2.5 / 14);
+    start('Notas naturais nas cordas 6 e 5');
+    expect(screen.getByText('Toque E na corda 6.')).toBeInTheDocument();
+    fireEvent.click(spots(6)[12]!);
+    expect(
+      screen.getByText('Certo! E na corda 6 fica na corda solta e na casa 12.'),
+    ).toBeInTheDocument();
+  });
+
+  it('writes the question and the answer in solfège', () => {
+    renderPractice('solfege');
+    start('Notas naturais nas cordas 6 e 5');
+    expect(screen.getByText('Toque Dó na corda 6.')).toBeInTheDocument();
+    fireEvent.click(spots(6)[0]!);
+    expect(screen.getByText('Não: aí é Mi. Dó na corda 6 fica na casa 8.')).toBeInTheDocument();
+  });
+
+  it('goes back to the list, and a new start counts from zero', () => {
+    renderPractice();
+    start('Notas naturais nas cordas 6 e 5');
+    fireEvent.click(spots(6)[8]!);
+    fireEvent.click(screen.getByRole('button', { name: 'Voltar aos exercícios' }));
+    start('Notas naturais nas cordas 6 e 5');
+    expect(screen.getByText('Acertos: 0 de 0')).toBeInTheDocument();
+  });
+});

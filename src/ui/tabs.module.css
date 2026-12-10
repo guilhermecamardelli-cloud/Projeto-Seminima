@@ -1,0 +1,64 @@
+.list {
+  display: flex;
+  margin-bottom: 1.25rem;
+}
+
+.tab {
+  flex: 1;
+  max-width: 14rem;
+  height: 3rem;
+  padding: 0 1.25rem;
+  border: 0;
+  background: none;
+  color: var(--text-soft);
+  font: inherit;
+  font-size: 1.125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tab[aria-selected='true'] {
+  color: var(--text);
+}
+
+/* Compasso: two modules; the chosen one is filled. */
+[data-theme='measure'] .list {
+  gap: var(--module-gap);
+}
+
+[data-theme='measure'] .tab {
+  background: var(--module);
+}
+
+[data-theme='measure'] .tab[aria-selected='true'] {
+  background: var(--strong);
+  color: var(--on-accent);
+}
+
+/* Madeira: a pill under the chosen tab, like a label on the wood. */
+[data-theme='wood'] .list {
+  gap: 0.5rem;
+  width: fit-content;
+  padding: 0.25rem;
+  border-radius: var(--control-radius);
+  background: var(--surface);
+}
+
+[data-theme='wood'] .tab {
+  border-radius: var(--control-radius);
+}
+
+[data-theme='wood'] .tab[aria-selected='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+@media (max-width: 47.5rem) {
+  .tab {
+    max-width: none;
+  }
+
+  [data-theme='wood'] .list {
+    width: auto;
+  }
+}

@@ -1,26 +1,38 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { AudioEngine } from '../audio/index.ts';
 import { APP_NAME, DEFAULT_INSTRUMENT_ID } from '../config/app.ts';
 import type { ChordVoicing } from '../core/fretboard/index.ts';
 import type { InstrumentDefinition } from '../core/instrument/index.ts';
 import { DEFAULT_NOTATION_STYLE, type NotationStyle } from '../core/notation/index.ts';
+import type { PracticeExercise } from '../lessons/practice.ts';
 import styles from './app.module.css';
 import { FretboardExplorer } from './fretboard/fretboard-explorer.tsx';
 import { MetronomePanel } from './metronome/metronome-panel.tsx';
+import { PracticeView } from './practice/practice-view.tsx';
 import { t } from './strings.ts';
 import { ThemeArt } from './theme/theme-art.tsx';
 import { DEFAULT_THEME, type Theme } from './theme/theme.ts';
+import { Tabs } from './tabs.tsx';
 import { TwoWaySwitch } from './two-way-switch.tsx';
+
+type Area = 'explore' | 'practice';
 
 interface AppProps {
   readonly instruments: readonly InstrumentDefinition[];
   readonly voicings: readonly ChordVoicing[];
+  readonly practice: readonly PracticeExercise[];
   readonly audio: AudioEngine;
 }
 
-export function App({ instruments, voicings, audio }: AppProps) {
+export function App({ instruments, voicings, practice, audio }: AppProps) {
   const [theme, setTheme] = useState<Theme>(DEFAULT_THEME);
   const [notation, setNotation] = useState<NotationStyle>(DEFAULT_NOTATION_STYLE);
+  const [area, setArea] = useState<Area>('explore');
+  const [instrumentId, setInstrumentId] = useState(DEFAULT_INSTRUMENT_ID);
+  const instrument = instruments.find(({ id }) => id === instrumentId);
+
+  // The notes of one area do not go on playing in the other.
+  useEffect(() => audio.stop(), [audio, area]);
 
   return (
     <div className={styles.page} data-theme={theme}>
@@ -48,12 +60,38 @@ export function App({ instruments, voicings, audio }: AppProps) {
         <ThemeArt theme={theme} />
       </header>
       <main>
-        <FretboardExplorer
-          instruments={instruments}
-          voicings={voicings}
-          initialInstrumentId={DEFAULT_INSTRUMENT_ID}
-          notation={notation}
-          audio={audio}
+        <Tabs
+          label={t('tabs.label')}
+          value={area}
+          onChange={setArea}
+          tabs={[
+            {
+              id: 'explore',
+              text: t('tabs.explore'),
+              panel: (
+                <FretboardExplorer
+                  instruments={instruments}
+                  voicings={voicings}
+                  initialInstrumentId={DEFAULT_INSTRUMENT_ID}
+                  onInstrumentChange={setInstrumentId}
+                  notation={notation}
+                  audio={audio}
+                />
+              ),
+            },
+            {
+              id: 'practice',
+              text: t('tabs.practice'),
+              panel: instrument && (
+                <PracticeView
+                  exercises={practice}
+                  instrument={instrument}
+                  notation={notation}
+                  audio={audio}
+                />
+              ),
+            },
+          ]}
         />
         <MetronomePanel audio={audio} />
       </main>

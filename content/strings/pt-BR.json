@@ -67,5 +67,21 @@
   "labels.finger": "Dedo",
   "fretboard.inChord": "no acorde",
   "fretboard.muted": "corda muda",
-  "sound.playChord": "Ouvir o acorde"
+  "sound.playChord": "Ouvir o acorde",
+  "tabs.label": "Áreas do app",
+  "tabs.explore": "Explorar",
+  "tabs.practice": "Praticar",
+  "practice.title": "Exercícios",
+  "practice.intro": "Escolha um exercício. O placar começa do zero a cada vez.",
+  "practice.instrument": "No instrumento: {instrument}.",
+  "practice.back": "Voltar aos exercícios",
+  "practice.next": "Próxima",
+  "practice.score": "Acertos: {correct} de {answered}",
+  "findNote.prompt": "Toque {note} na corda {string}.",
+  "findNote.right": "Certo!",
+  "findNote.wrong": "Não: aí é {played}.",
+  "findNote.where": "{note} na corda {string} fica {places}.",
+  "findNote.open": "na corda solta",
+  "findNote.fret": "na casa {fret}",
+  "findNote.and": " e "
 }
