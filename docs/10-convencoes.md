@@ -82,6 +82,7 @@ Conferir se o site publicado responde, se o repositório está público e se a `
 
 ## Documentação viva
 - Mudou comportamento → atualizar backlog/arquitetura no mesmo PR.
+- A implementação vai se afastar do que um documento diz (arquitetura, roadmap, critério de aceite) → perguntar ao PO antes de seguir, não só avisar no PR (retrospectiva do Sprint 5).
 - Nova decisão → novo ADR.
 - Fim de sprint → nota em `docs/retros/AAAA-MM-DD-sprint-N.md` (o que foi bem, o que melhorar, uma ação).
 
