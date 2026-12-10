@@ -72,6 +72,14 @@
   line-height: 1;
 }
 
+/* A place to touch that does not show its name: a hollow ring. */
+.empty {
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 2px solid currentcolor;
+  border-radius: 50%;
+}
+
 /* A string that is not played in the chord. */
 .muted {
   display: grid;
@@ -124,6 +132,15 @@
 [data-theme='measure'] .fretboard:has(.scale) tbody .open {
   border-right: 4px solid var(--strong);
   background: var(--module);
+}
+
+[data-theme='measure'] .empty {
+  border-radius: 0;
+  color: var(--text-soft);
+}
+
+[data-theme='measure'] .open .empty {
+  color: #ffffff;
 }
 
 [data-theme='measure'] .muted {
@@ -196,6 +213,11 @@
     #754123 11px 14px
   );
   box-shadow: 0 2px #7a4526; /* covers the thin gap some zoom levels leave between rows */
+}
+
+[data-theme='wood'] .empty {
+  background: rgb(243 234 210 / 0.25);
+  color: #f3ead2;
 }
 
 /* A small dark disc over the string, so that the × does not get lost on the wood. */

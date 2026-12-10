@@ -65,6 +65,8 @@ interface FretboardExplorerProps {
   readonly instruments: readonly InstrumentDefinition[];
   readonly voicings: readonly ChordVoicing[];
   readonly initialInstrumentId: string;
+  /** Told when the user picks another instrument, so that Practice uses the same. */
+  readonly onInstrumentChange?: ((id: string) => void) | undefined;
   readonly notation: NotationStyle;
   readonly audio: AudioEngine;
 }
@@ -74,7 +76,7 @@ interface FretboardExplorerProps {
  * on the notes.
  */
 export function FretboardExplorer(props: FretboardExplorerProps) {
-  const { instruments, voicings, initialInstrumentId, notation, audio } = props;
+  const { instruments, voicings, initialInstrumentId, onInstrumentChange, notation, audio } = props;
   const [instrumentId, setInstrumentId] = useState(initialInstrumentId);
   const [show, setShow] = useState<Show>('scale');
   const [chosenLabelMode, setLabelMode] = useState<LabelMode>('name');
@@ -135,7 +137,10 @@ export function FretboardExplorer(props: FretboardExplorerProps) {
           <select
             id={`${id}-instrument`}
             value={instrumentId}
-            onChange={(event) => setInstrumentId(event.target.value)}
+            onChange={(event) => {
+              setInstrumentId(event.target.value);
+              onInstrumentChange?.(event.target.value);
+            }}
           >
             {instruments.map((option) => (
               <option key={option.id} value={option.id}>

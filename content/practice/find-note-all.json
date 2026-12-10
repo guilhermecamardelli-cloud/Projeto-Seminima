@@ -1,0 +1,7 @@
+{
+  "id": "find-note-all",
+  "order": 3,
+  "title": "Todas as notas, com sustenidos e bemóis",
+  "type": "find-note",
+  "params": { "notes": "all" }
+}

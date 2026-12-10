@@ -1,0 +1,7 @@
+{
+  "id": "find-note-natural",
+  "order": 2,
+  "title": "Notas naturais em todas as cordas",
+  "type": "find-note",
+  "params": { "notes": "natural" }
+}

@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createWebAudioEngine } from './audio/web/web-audio-engine.ts';
 import { loadInstruments } from './lessons/instruments.ts';
+import { loadPracticeExercises } from './lessons/practice.ts';
 import { loadVoicings } from './lessons/voicings.ts';
 import { App } from './ui/app.tsx';
 import './ui/base.css';
@@ -18,6 +19,7 @@ createRoot(rootElement).render(
     <App
       instruments={instruments}
       voicings={loadVoicings(instruments)}
+      practice={loadPracticeExercises()}
       audio={createWebAudioEngine()}
     />
   </StrictMode>,

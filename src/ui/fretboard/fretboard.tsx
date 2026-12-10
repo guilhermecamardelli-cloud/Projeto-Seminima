@@ -22,8 +22,8 @@ interface FretboardProps {
   readonly markFor: (note: Note, position: FretPosition) => NoteMark | undefined;
   /** Fret to bring to the middle when the neck does not fit on the screen. */
   readonly centerFret?: number | undefined;
-  /** Called with what sounds at the position the user presses. */
-  readonly onPlay: (pitch: Pitch) => void;
+  /** Called with what sounds at the position the user presses, and where. */
+  readonly onPlay: (pitch: Pitch, position: FretPosition) => void;
   /** Strings not played in a chord: marked with an × at the nut. */
   readonly mutedStrings?: readonly number[] | undefined;
 }
@@ -112,7 +112,7 @@ export function Fretboard(props: FretboardProps) {
                           data-string={position.string}
                           data-fret={fret}
                           onFocus={() => setLastFocused(position)}
-                          onClick={() => onPlay(pitch)}
+                          onClick={() => onPlay(pitch, position)}
                         >
                           <NoteLabel {...mark} />
                         </button>
@@ -207,6 +207,8 @@ function noteClass(label: string, role: NoteMark['role']): string | undefined {
   // A note of the chord looks like a note of the scale: both draw a shape on the neck.
   if (role === 'chord') return styles.scale;
   if (role !== 'plain') return styles[role];
+  // A place to touch with no name yet, as in an exercise.
+  if (label === '') return styles.empty;
   return /[♯♭]/.test(label) ? styles.altered : styles.natural;
 }
 

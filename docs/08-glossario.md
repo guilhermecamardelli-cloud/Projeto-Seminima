@@ -88,7 +88,7 @@ Termo em português (na interface) → **nome no código (inglês)**.
 - **Palhetada alternada** (`alternate picking`), **legato** (hammer-on/pull-off), **slide**, **bend** (empurrar a corda), **vibrato**, **palm mute**, **tapping**, **hybrid picking**.
 
 ## Domínio do app
-- **Lição** → `Lesson`; **Nível** → `Level` (beginner/intermediate/advanced); **Exercício** → `Exercise`; **Tipo de exercício** → `ExerciseType`; **Progresso** → `Progress`.
+- **Lição** → `Lesson`; **Nível** → `Level` (beginner/intermediate/advanced); **Exercício** → `Exercise`; **Tipo de exercício** → `ExerciseType`; **Pergunta** → `Question`; **Resposta** → `Answer`; **Resultado** → `Result` (certo ou errado, e o que foi tocado); **Solução** → `Solution` (a resposta certa, para mostrar); **Placar da sessão** → `SessionScore` (acertos e respostas, do zero a cada exercício); **Exercício de prática** → `PracticeExercise` (um arquivo de `content/practice/`); **Achar a nota** → `find-note`; **Progresso** → `Progress`.
 - **Sequência de dias** → `streak`: dias seguidos com ao menos uma lição ou exercício concluído. **Pontuação** → `score`: total de pontos por respostas corretas.
 - **Motor de som** → `AudioEngine`: toca notas, acordes, sequências e o metrônomo. A interface só conhece este contrato (ADR-0006).
 - **Andamento** → `bpm`: a velocidade do metrônomo, de 30 a 240 BPM (`MIN_BPM`, `MAX_BPM`).

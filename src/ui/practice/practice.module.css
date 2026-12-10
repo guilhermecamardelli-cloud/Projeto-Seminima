@@ -1,0 +1,119 @@
+.heading {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.15;
+}
+
+.intro,
+.instrument {
+  margin: 0.375rem 0 1rem;
+  color: var(--text-soft);
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.choice {
+  width: 100%;
+  min-height: 4.5rem;
+  padding: 1rem 1.25rem;
+  border: 0;
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+
+.score {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.prompt {
+  margin: 0 0 1rem;
+  font-size: clamp(1.5rem, 4vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.feedback {
+  min-height: 3.25rem; /* the space is kept, so that the buttons do not jump */
+  margin-top: 1rem;
+}
+
+.feedback p {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.next,
+.back {
+  height: 2.75rem;
+  padding: 0 1.25rem;
+  border: 0;
+  border-radius: var(--control-radius);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.next {
+  min-width: 9rem;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.next:disabled {
+  background: var(--surface);
+  color: var(--text-soft);
+  cursor: default;
+}
+
+.back {
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* Compasso: the exercises are modules of the grid; the chosen tab already marks the area. */
+[data-theme='measure'] .list {
+  gap: var(--module-gap);
+}
+
+[data-theme='measure'] .choice {
+  border-bottom: 3px solid var(--strong);
+}
+
+[data-theme='measure'] .heading,
+[data-theme='measure'] .prompt {
+  letter-spacing: -0.03em;
+}
+
+[data-theme='measure'] .heading {
+  font-weight: 800;
+}

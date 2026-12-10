@@ -1,0 +1,7 @@
+{
+  "id": "find-note-strings-6-5",
+  "order": 1,
+  "title": "Notas naturais nas cordas 6 e 5",
+  "type": "find-note",
+  "params": { "strings": [6, 5], "notes": "natural" }
+}
