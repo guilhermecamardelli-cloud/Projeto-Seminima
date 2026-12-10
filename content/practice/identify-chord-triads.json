@@ -1,0 +1,7 @@
+{
+  "id": "identify-chord-triads",
+  "order": 7,
+  "title": "Tríades: maior, menor, diminuta e aumentada",
+  "type": "identify-chord",
+  "params": { "pool": ["major", "minor", "diminished", "augmented"] }
+}

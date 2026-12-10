@@ -1,0 +1,7 @@
+{
+  "id": "identify-interval-thirds-fifths",
+  "order": 4,
+  "title": "Intervalos: terças, quarta e quinta",
+  "type": "identify-interval",
+  "params": { "pool": ["m3", "M3", "P4", "P5"] }
+}

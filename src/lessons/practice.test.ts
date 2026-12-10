@@ -19,11 +19,44 @@ describe('loadPracticeExercises', () => {
       'find-note-strings-6-5',
       'find-note-natural',
       'find-note-all',
+      'identify-interval-thirds-fifths',
+      'identify-interval-octave',
+      'identify-scale-basic',
+      'identify-chord-triads',
+      'identify-chord-sevenths',
     ]);
   });
 });
 
+const identify = (type: string, pool: unknown) => ({
+  ...exercise,
+  type,
+  params: { pool },
+});
+
 describe('parsePracticeExercise', () => {
+  it.each([
+    ['identify-interval', ['m3', 'M3', 'P4', 'P5']],
+    ['identify-scale', ['major', 'natural-minor', 'blues', 'minor-pentatonic']],
+    ['identify-chord', ['major', 'minor', '7', 'm7b5']],
+  ])('accepts %s with a pool', (type, names) => {
+    expect(parsePracticeExercise(PATH, identify(type, names)).params).toEqual({ pool: names });
+  });
+
+  it.each([
+    ['fewer than 4 names', 'identify-chord', ['major', 'minor', '7'], /at least 4/],
+    ['a repeated name', 'identify-chord', ['major', 'minor', '7', 'major'], /repeat/],
+    ['an unknown chord', 'identify-chord', ['major', 'minor', '7', 'sus4'], /pool/],
+    ['an unknown scale', 'identify-scale', ['major', 'minor', 'blues', 'dorian'], /pool/],
+    ['an interval past the octave', 'identify-interval', ['m3', 'M3', 'P5', 'M9'], /m2 to P8/],
+    ['an interval that is not one', 'identify-interval', ['m3', 'M3', 'P5', 'X3'], /m2 to P8/],
+    ['the unison', 'identify-interval', ['m3', 'M3', 'P5', 'P1'], /m2 to P8/],
+  ])('rejects a pool with %s', (_case, type, names, message) => {
+    const parse = () => parsePracticeExercise(PATH, identify(type, names));
+    expect(parse).toThrow(InvalidContentError);
+    expect(parse).toThrow(message);
+  });
+
   it('accepts an exercise with its params', () => {
     expect(parsePracticeExercise(PATH, exercise).params).toEqual({
       strings: [6, 5],

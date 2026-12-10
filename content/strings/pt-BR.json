@@ -83,5 +83,15 @@
   "findNote.where": "{note} na corda {string} fica {places}.",
   "findNote.open": "na corda solta",
   "findNote.fret": "na casa {fret}",
-  "findNote.and": " e "
+  "findNote.and": " e ",
+  "identify-interval.prompt": "Que intervalo é este?",
+  "identify-scale.prompt": "Que escala é esta?",
+  "identify-chord.prompt": "Que acorde é este?",
+  "identify.hint": "A tônica está destacada. Toque nas notas para ouvi-las.",
+  "identify.listen": "Ouvir",
+  "identify.options": "Respostas",
+  "identify.right": "Certo! É {answer}.",
+  "identify.wrong": "Não: é {answer}.",
+  "identify.notes": "A partir de {root}: {notes} (graus {degrees}).",
+  "identify.separator": ", "
 }

@@ -1,4 +1,8 @@
 import { z } from 'zod';
+import { CHORD_TYPES } from '../core/chord/index.ts';
+import { intervalSemitones, parseInterval } from '../core/interval/index.ts';
+import { SEMITONES_PER_OCTAVE } from '../core/pitch/index.ts';
+import { SCALE_TYPES } from '../core/scale/index.ts';
 import { InvalidContentError } from './errors.ts';
 
 const findNoteSchema = z.strictObject({
@@ -10,6 +14,38 @@ const findNoteSchema = z.strictObject({
   }),
 });
 
+/** Like "M3": from the minor 2nd up to the octave. */
+const intervalName = z.string().refine((name) => {
+  try {
+    const semitones = intervalSemitones(parseInterval(name));
+    return semitones > 0 && semitones <= SEMITONES_PER_OCTAVE;
+  } catch {
+    return false;
+  }
+}, 'must be an interval from m2 to P8, like "M3"');
+
+/** At least four different names: the answer and three wrong options (US-602). */
+function pool<Name extends z.ZodType<string>>(name: Name) {
+  return z
+    .array(name)
+    .refine((names) => new Set(names).size === names.length, 'must not repeat a name')
+    .refine((names) => names.length >= 4, 'needs at least 4 names');
+}
+
+function identifySchema<Type extends string, Name extends z.ZodType<string>>(
+  type: Type,
+  name: Name,
+) {
+  return z.strictObject({
+    type: z.literal(type),
+    params: z.strictObject({
+      pool: pool(name),
+      roots: z.enum(['natural', 'all']).optional(),
+      maxFret: z.int().positive().optional(),
+    }),
+  });
+}
+
 /** The same { type, params } that lessons will use (06-arquitetura §4.2 and §4.5). */
 const practiceSchema = z.intersection(
   z.object({
@@ -17,7 +53,12 @@ const practiceSchema = z.intersection(
     order: z.int().positive(),
     title: z.string().min(1),
   }),
-  z.discriminatedUnion('type', [findNoteSchema]),
+  z.discriminatedUnion('type', [
+    findNoteSchema,
+    identifySchema('identify-interval', intervalName),
+    identifySchema('identify-scale', z.enum(SCALE_TYPES)),
+    identifySchema('identify-chord', z.enum(CHORD_TYPES)),
+  ]),
 );
 
 /** An exercise of the Practice tab (decision 28), until lessons exist. */
