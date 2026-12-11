@@ -83,7 +83,11 @@ Base de tudo. Sem interface.
 **US-501 (M, 5)** — Como Guilherme, quero um **currículo em níveis** (iniciante → avançado) com lições em ordem, para seguir um caminho.
 - CA: lições carregadas de arquivos de dados; cada lição tem texto curto, visualização e exercícios; indicação de lição concluída; os nomes de notas e acordes no texto seguem a notação escolhida, pelos marcadores da ADR-0008 (US-306).
 
-**US-502 (M, 8)** — Quero o **conteúdo do nível iniciante, do zero**, conforme `docs/12-curriculo-inicial.md` (módulos 1 a 5), com exemplos para guitarra e violão.
+**US-502 (M, 5)** — Quero o **conteúdo do nível iniciante, do zero**, conforme `docs/12-curriculo-inicial.md`: **módulos 1 a 3** (som e notas, intervalos, escalas; 12 lições), com exemplos para guitarra e violão.
+- CA: uma lição por arquivo em `content/lessons/`, no formato da US-501, validada ao carregar; cada lição tem objetivo, texto curto, visualização no braço e ao menos um exercício dos tipos do MVP (`find-note`, `identify-interval`, `identify-scale`); som onde ajuda a entender (por exemplo, ouvir a escala); a mesma lição serve para guitarra e violão, no instrumento escolhido; nomes de notas no texto pelos marcadores da ADR-0008, para seguir a notação escolhida; texto original, sem trecho de material protegido (ADR-0009); um teste carrega todas as lições e confere que visualizações e exercícios valem nos dois instrumentos; o PO revisa o texto no PR e estuda cada lição no celular, e a história só vai para "Feito" sem erro de teoria (decisão 34).
+
+**US-505 (M, 3)** — Quero o **conteúdo do nível iniciante**, **módulos 4 e 5** (acordes e ritmo; 9 lições), com exemplos para guitarra e violão.
+- CA: os mesmos da US-502; os exercícios usam também `identify-chord` e o treino com metrônomo (US-603); as lições de acordes abertos mostram as digitações de `content/voicings/` (US-303).
 
 **US-503 (R2, 5)** — Conteúdo intermediário: pentatônicas, modos, campo harmônico, arpejos.
 **US-504 (R4, 5)** — Conteúdo avançado: substituições, escalas simétricas, improvisação.

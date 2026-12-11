@@ -45,6 +45,16 @@ Registro das respostas do PO (Guilherme) à lista de dúvidas, em 04/12/2026. Ca
 | 29 | Acordes do iniciante | Digitações para os abertos maiores **C, A, G, E, D** e **F** (com pestana), os menores **Am, Em, Dm** e as sétimas **A7, B7, C7, D7, E7, G7**. Cobre as lições 4.1 a 4.6 e o I–IV–V em C, G, D, A e E. | US-303, currículo (módulo 4) |
 | 30 | Acorde no braço | O Explorar ganha a escolha **Mostrar: Escala ou Acorde**. No modo Acorde, raiz e tipo são livres; sem digitação curada, a tela avisa em vez de mostrar uma forma gerada. | US-303, arquitetura §3.6 |
 
+### Planejamento do Sprint 6 (10/12/2026)
+
+| # | Tema | Decisão | Onde se reflete |
+|---|---|---|---|
+| 31 | Capacidade dos sprints | **Mantida em 12 a 16 pontos**, mesmo com os Sprints 4 e 5 entregues em cerca de um dia cada: o conteúdo das lições pesa mais na revisão que no código. | Roadmap |
+| 32 | Revisão dos PRs | O ritmo de mesclagem continua; cada PR de história traz uma seção **"Para ler com calma"** com os 2 ou 3 trechos de código que mais valem a leitura. | Convenções |
+| 33 | Som no modo silencioso do iPhone | **Fica como está**: o som segue a chave do aparelho. O roteiro de teste no celular avisa para tirar do silencioso. | — |
+| 34 | Autoria das lições | O time escreve as lições; o PO revisa o texto no PR e estuda cada lição no celular antes de "Feito". Pronto = sem erro de teoria. | US-502, US-505, plano de testes |
+| 35 | Tamanho do conteúdo iniciante | A US-502 foi **dividida**: módulos 1 a 3 no S6 (US-502, 5 pontos) e módulos 4 e 5 no S7 (US-505, 3 pontos), depois do treino com metrônomo (US-603), que o módulo 5 usa. O total do R1 não muda. | Backlog, roadmap, currículo |
+
 ## Consequência no roadmap
 Com o violão no MVP e a leitura antecipada, os releases foram reordenados:
 - **R1** MVP web: guitarra elétrica + violão, nível iniciante.

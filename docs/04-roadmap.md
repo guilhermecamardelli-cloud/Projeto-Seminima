@@ -13,7 +13,7 @@
 Cada release deve terminar com algo **usável** pelo autor.
 
 ## Sprints sugeridos para o R1
-Duração: **1 a 2 semanas** (ajustar à disponibilidade). Capacidade assumida: **12 a 16 pontos por sprint** (decisão do PO); recalibrar após o Sprint 1. Total do R1: 98 pontos.
+Duração: **1 a 2 semanas** (ajustar à disponibilidade). Capacidade: **12 a 16 pontos por sprint** (decisão 26), mantida no planejamento do S6 (decisão 31). Total do R1: 98 pontos.
 
 | Sprint | Meta | Histórias | Pontos |
 |---|---|---|---|
@@ -23,10 +23,10 @@ Duração: **1 a 2 semanas** (ajustar à disponibilidade). Capacidade assumida: 
 | **S3** | Primeira tela útil: braço com escala, primeira caixa da pentatônica, notação e os dois visuais | US-301, 302, 305, 306, 307 | 16 |
 | **S4** | Som, metrônomo, ritmo e graus da tonalidade | US-401, 402, 106, 107 | 14 |
 | **S5** | Acordes no braço + primeiros exercícios | US-303, 601, 602 | 13 |
-| **S6** | Currículo e lições iniciais + progresso | US-501, 502, 901 | 16 |
-| **S7** | Treino com metrônomo, sequência e pontuação, PWA offline; folga para estabilizar | US-603, 905, 1001 | 8 |
+| **S6** | Currículo, lições dos módulos 1 a 3 + progresso | US-501, 502, 901 | 13 |
+| **S7** | Treino com metrônomo, lições dos módulos 4 e 5, sequência e pontuação, PWA offline; folga para estabilizar | US-603, 505, 905, 1001 | 11 |
 
-A **US-1101** (camada `platform/`) fica no S2 para existir bem antes de `progress/` (S6), que já nasce usando `KeyValueStore`. A US-106 (ritmo) fica no S4, junto do metrônomo, que a usa. A US-107 (graus) e a US-305 (primeira caixa) vêm antes do S6 porque as lições 3.3, 3.5 e 4.6 do currículo dependem delas. No S5, a ordem foi US-303 → US-601 → US-602: a US-601 cria o motor de exercícios e a aba Praticar que a US-602 reaproveita. O `identify-chord` acabou mostrando as notas do acorde numa posição de mão, e não as digitações da US-303 (retrospectiva do Sprint 5). O S7 é mais leve de propósito: sobra espaço para corrigir o que aparecer ao estudar o currículo de ponta a ponta.
+A **US-1101** (camada `platform/`) fica no S2 para existir bem antes de `progress/` (S6), que já nasce usando `KeyValueStore`. A US-106 (ritmo) fica no S4, junto do metrônomo, que a usa. A US-107 (graus) e a US-305 (primeira caixa) vêm antes do S6 porque as lições 3.3, 3.5 e 4.6 do currículo dependem delas. No S5, a ordem foi US-303 → US-601 → US-602: a US-601 cria o motor de exercícios e a aba Praticar que a US-602 reaproveita. O `identify-chord` acabou mostrando as notas do acorde numa posição de mão, e não as digitações da US-303 (retrospectiva do Sprint 5). No S6, a ordem é US-501 → US-502 → US-901: as lições precisam do formato e da tela da US-501, e o progresso salva a lição concluída que ela cria. A US-502 foi dividida (decisão 35): os módulos 4 e 5 viraram a US-505, no S7, depois da US-603, que o módulo 5 usa. O S7 continua mais leve: sobra espaço para corrigir o que aparecer ao estudar o currículo de ponta a ponta.
 
 **Marco do MVP:** fim do S7 — o autor consegue estudar o nível iniciante de ponta a ponta, na web.
 
