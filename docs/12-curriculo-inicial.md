@@ -43,4 +43,4 @@ Esboço dos módulos do MVP. Cada lição é um arquivo de conteúdo (ver ADR-00
 - **Avançado (R4):** substituições de acordes, escalas simétricas, improvisação.
 
 ## Como entra no backlog
-Os módulos 1 a 5 formam a US-502. Os exercícios usam os tipos do MVP (achar a nota, identificar, treino com metrônomo). As lições dependem, além do núcleo básico, de US-106 (ritmo), US-107 (graus e I–IV–V), US-303 (digitações) e US-305 (primeira caixa), todas no R1 e planejadas antes do S6. O módulo 6 depende do R2.
+Os módulos 1 a 3 formam a US-502 (S6) e os módulos 4 e 5, a US-505 (S7), depois do treino com metrônomo (decisão 35). Os exercícios usam os tipos do MVP (achar a nota, identificar, treino com metrônomo). As lições dependem, além do núcleo básico, de US-106 (ritmo), US-107 (graus e I–IV–V), US-303 (digitações) e US-305 (primeira caixa), todas no R1 e planejadas antes do S6. O módulo 6 depende do R2.

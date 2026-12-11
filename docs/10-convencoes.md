@@ -75,7 +75,7 @@ O nome **Semínima** é provisório. Em identificadores técnicos (repositório,
 - **ESLint**: `localStorage`, `sessionStorage` e `indexedDB` só em `src/platform/web/`, também por `window`, `globalThis` ou `self`; `window.electron` e `window.__TAURI__` proibidos fora de `platform/`; `console` proibido (usar o `logger`, quando existir).
 
 ## Revisão
-Mesmo trabalhando sozinho, abrir PR e revisar o próprio diff antes de mesclar (hábito de engenharia). Quando o Claude Code implementar, revisar com atenção: regras musicais, arquitetura (dependências entre camadas) e testes.
+Mesmo trabalhando sozinho, abrir PR e revisar o próprio diff antes de mesclar (hábito de engenharia). Quando o Claude Code implementar, revisar com atenção: regras musicais, arquitetura (dependências entre camadas) e testes. Cada PR de história traz uma seção **"Para ler com calma"** com os 2 ou 3 trechos de código que mais valem a leitura (decisão 32).
 
 ## Antes de começar uma história
 Conferir se o site publicado responde, se o repositório está público e se a `main` está protegida. Um repositório privado desliga o Pages e a proteção sem avisar (retrospectiva do Sprint 2).
