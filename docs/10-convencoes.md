@@ -11,7 +11,7 @@ seminima/                    # pasta local: "Projeto Semínima"
 ├── LICENSE                  # MIT, só para o código (ADR-0009)
 ├── .github/workflows/       # CI e deploy no GitHub Pages (ADR-0010)
 ├── content/                 # lições e exercícios (dados); licença em aberto (ADR-0009)
-│   ├── lessons/
+│   ├── lessons/             # uma lição por JSON, o texto em markdown/, os módulos em modules.json
 │   ├── instruments/         # definições de instrumentos (JSON)
 │   ├── voicings/            # digitações de acordes, curadas à mão (JSON)
 │   ├── practice/            # exercícios da aba Praticar, até as lições existirem (JSON)

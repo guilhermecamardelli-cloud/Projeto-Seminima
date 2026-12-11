@@ -1,0 +1,17 @@
+{
+  "id": "beginner-musical-alphabet",
+  "level": "beginner",
+  "module": 1,
+  "order": 1,
+  "title": "O alfabeto musical",
+  "goal": "Nomear as sete notas naturais, em letras e em solfejo, e achá-las na corda 6.",
+  "body": "markdown/beginner-musical-alphabet.md",
+  "visualization": { "type": "notes", "notes": "natural", "strings": [6], "maxFret": 12 },
+  "exercises": [
+    {
+      "title": "Notas naturais na corda 6",
+      "type": "find-note",
+      "params": { "strings": [6], "notes": "natural" }
+    }
+  ]
+}

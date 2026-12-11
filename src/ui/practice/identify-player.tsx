@@ -18,14 +18,14 @@ import {
   type IdentifyExercise,
   type IdentifyQuestion,
 } from '../../exercises/index.ts';
-import type { PracticeExercise } from '../../lessons/practice.ts';
+import type { ExerciseSpec } from '../../lessons/exercise-spec.ts';
 import { Fretboard, type NoteMark } from '../fretboard/fretboard.tsx';
 import { t, type StringKey } from '../strings.ts';
 import styles from './practice.module.css';
 
-/** The exercises of this player: everything in Practice but find-note. */
-export type IdentifyPractice = Extract<PracticeExercise, { type: `identify-${string}` }>;
-type IdentifyType = IdentifyPractice['type'];
+/** The exercises of this player: every type but find-note. */
+export type IdentifySpec = Extract<ExerciseSpec, { type: `identify-${string}` }>;
+type IdentifyType = IdentifySpec['type'];
 
 const EXERCISES: Readonly<Record<IdentifyType, IdentifyExercise<string>>> = {
   'identify-interval': identifyInterval,
@@ -44,17 +44,20 @@ const NAME_OF: Readonly<Record<IdentifyType, (name: string) => string>> = {
 const SECONDS_PER_NOTE = 0.45;
 
 interface IdentifyPlayerProps {
-  readonly exercise: IdentifyPractice;
+  readonly title: string;
+  readonly exercise: IdentifySpec;
   readonly instrument: InstrumentDefinition;
   readonly notation: NotationStyle;
   readonly audio: AudioEngine;
   readonly random: () => number;
   readonly onBack: () => void;
+  /** The text of the button that leaves the exercise. */
+  readonly backText: string;
 }
 
 /** "What chord is this?": the notes on the neck, to hear and to name among four (US-602). */
 export function IdentifyPlayer(props: IdentifyPlayerProps) {
-  const { exercise, instrument, notation, audio, random, onBack } = props;
+  const { title, exercise, instrument, notation, audio, random, onBack, backText } = props;
   const engine = EXERCISES[exercise.type];
   const nameOf = NAME_OF[exercise.type];
   const context = { instrument, random };
@@ -87,7 +90,7 @@ export function IdentifyPlayer(props: IdentifyPlayerProps) {
     <section aria-labelledby="exercise-title">
       <div className={styles.top}>
         <h2 id="exercise-title" className={styles.heading}>
-          {exercise.title}
+          {title}
         </h2>
         <p className={styles.score} aria-live="polite">
           {t('practice.score', { ...score })}
@@ -146,7 +149,7 @@ export function IdentifyPlayer(props: IdentifyPlayerProps) {
           {t('practice.next')}
         </button>
         <button type="button" className={styles.back} onClick={onBack}>
-          {t('practice.back')}
+          {backText}
         </button>
       </div>
     </section>
