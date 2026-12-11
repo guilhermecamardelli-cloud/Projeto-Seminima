@@ -1,0 +1,26 @@
+{
+  "id": "beginner-semitones",
+  "level": "beginner",
+  "module": 1,
+  "order": 4,
+  "title": "Semitom, tom, sustenido e bemol",
+  "goal": "Medir distâncias em semitons e tons e dar nome às notas entre as naturais.",
+  "prerequisites": ["beginner-low-string-notes"],
+  "body": "markdown/beginner-semitones.md",
+  "visualization": {
+    "type": "notes",
+    "notes": "all",
+    "strings": [5],
+    "maxFret": 12
+  },
+  "exercises": [
+    {
+      "title": "Todas as notas nas cordas 6 e 5",
+      "type": "find-note",
+      "params": {
+        "strings": [6, 5],
+        "notes": "all"
+      }
+    }
+  ]
+}

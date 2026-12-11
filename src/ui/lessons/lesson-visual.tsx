@@ -1,12 +1,25 @@
 import type { AudioEngine } from '../../audio/index.ts';
 import { createChord } from '../../core/chord/index.ts';
-import { mutedStrings, voicingNotes, type ChordVoicing } from '../../core/fretboard/index.ts';
+import {
+  firstPentatonicBox,
+  intervalShapeNote,
+  mutedStrings,
+  voicingNotes,
+  type ChordVoicing,
+} from '../../core/fretboard/index.ts';
 import {
   lowestPitch,
+  pitchAt,
   type FretPosition,
   type InstrumentDefinition,
 } from '../../core/instrument/index.ts';
-import { formatChord, formatNote, type NotationStyle } from '../../core/notation/index.ts';
+import { parseInterval, type Interval } from '../../core/interval/index.ts';
+import {
+  formatChord,
+  formatDegree,
+  formatNote,
+  type NotationStyle,
+} from '../../core/notation/index.ts';
 import { noteToString, type Note, type Pitch } from '../../core/pitch/index.ts';
 import { createScale, findInScale, scaleUpAndDown } from '../../core/scale/index.ts';
 import type { Visualization } from '../../lessons/lessons.ts';
@@ -34,6 +47,7 @@ interface Shown {
 }
 
 const SECONDS_PER_NOTE = 0.4;
+const UNISON = parseInterval('P1');
 
 /** The neck of a lesson: a scale, a chord or some notes, named in the user's notation. */
 export function LessonVisual(props: LessonVisualProps) {
@@ -74,17 +88,48 @@ export function LessonVisual(props: LessonVisualProps) {
     switch (visualization.type) {
       case 'scale': {
         const scale = createScale(visualization.root, visualization.scale);
+        const box = visualization.box ? firstPentatonicBox(instrument, scale) : undefined;
+        const [from, to] = box
+          ? [box.firstFret, box.lastFret]
+          : (visualization.frets ?? [0, instrument.frets]);
+        if ((visualization.box && box === undefined) || to > instrument.frets) return noFit();
+        const label = labelFunction(visualization.labels);
         return {
-          markFor: (sound) => {
+          markFor: (sound, position) => {
+            if (position.fret < from || position.fret > to) return undefined;
             const found = findInScale(scale, sound);
             return (
               found && {
-                label: formatNote(found.note, notation),
+                label: label(found.note, found.interval),
                 role: found.interval.number === 1 ? 'root' : 'scale',
               }
             );
           },
-          sound: { kind: 'scale', pitches: scaleUpAndDown(scale, lowestPitch(instrument)) },
+          sound: { kind: 'scale', pitches: scaleUpAndDown(scale, lowestPitch(instrument, from)) },
+          ...(from > 0 || to < instrument.frets ? { center: (from + to) / 2 } : {}),
+        };
+      }
+      case 'intervals': {
+        const { root, intervals } = visualization;
+        const known = instrument.strings.some(({ index }) => index === root.string);
+        if (!known || root.fret > instrument.frets) return noFit();
+        const rootNote = pitchAt(instrument, root).note;
+        const notes = intervals.map((name) =>
+          intervalShapeNote(instrument, root, parseInterval(name)),
+        );
+        if (notes.some((note) => note === undefined)) return noFit();
+        const label = labelFunction(visualization.labels);
+        return {
+          markFor: (_sound, { string, fret }) => {
+            if (string === root.string && fret === root.fret) {
+              return { label: label(rootNote, UNISON), role: 'root' };
+            }
+            const found = notes.find(
+              (note) => note?.position.string === string && note.position.fret === fret,
+            );
+            return found && { label: label(found.note, found.interval), role: 'scale' };
+          },
+          center: root.fret + 1,
         };
       }
       case 'chord': {
@@ -133,5 +178,14 @@ export function LessonVisual(props: LessonVisualProps) {
         };
       }
     }
+  }
+
+  function labelFunction(labels: 'name' | 'degree') {
+    return (note: Note, interval: Interval) =>
+      labels === 'name' ? formatNote(note, notation) : formatDegree(interval);
+  }
+
+  function noFit(): Shown {
+    return { markFor: () => undefined, missing: t('lesson.noFit') };
   }
 }

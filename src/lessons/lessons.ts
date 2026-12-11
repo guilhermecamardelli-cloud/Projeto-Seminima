@@ -3,7 +3,7 @@ import { CHORD_TYPES } from '../core/chord/index.ts';
 import { parseNote, type Note } from '../core/pitch/index.ts';
 import { SCALE_TYPES } from '../core/scale/index.ts';
 import { InvalidContentError } from './errors.ts';
-import { exerciseSchema, kebabId } from './exercise-spec.ts';
+import { exerciseSchema, intervalName, kebabId } from './exercise-spec.ts';
 import { InvalidLessonTextError, parseLessonText, type Block } from './lesson-text.ts';
 
 export const LEVELS = ['beginner', 'intermediate', 'advanced'] as const;
@@ -19,15 +19,37 @@ const noteName = z.string().transform((text, context): Note => {
   }
 });
 
+/** What to write on the notes: their names, or their degrees from the root. */
+const labels = z.enum(['name', 'degree']);
+
 /** What the neck shows next to the text. */
 const visualizationSchema = z.discriminatedUnion('type', [
-  z.strictObject({ type: z.literal('scale'), root: noteName, scale: z.enum(SCALE_TYPES) }),
+  z.strictObject({
+    type: z.literal('scale'),
+    root: noteName,
+    scale: z.enum(SCALE_TYPES),
+    labels: labels.default('name'),
+    /** Only between these frets, both included: the scale in one position. */
+    frets: z
+      .tuple([z.int().nonnegative(), z.int().nonnegative()])
+      .refine(([from, to]) => from <= to, 'the first fret must not be after the last')
+      .optional(),
+    /** Only box 1 of a pentatonic scale (US-305). */
+    box: z.literal(true).optional(),
+  }),
   z.strictObject({ type: z.literal('chord'), root: noteName, chord: z.enum(CHORD_TYPES) }),
   z.strictObject({
     type: z.literal('notes'),
     notes: z.enum(['natural', 'all']),
     strings: z.array(z.int().positive()).min(1).optional(),
     maxFret: z.int().nonnegative().optional(),
+  }),
+  z.strictObject({
+    type: z.literal('intervals'),
+    /** Where the root is; the other notes fall under the same hand. */
+    root: z.strictObject({ string: z.int().positive(), fret: z.int().nonnegative() }),
+    intervals: z.array(intervalName).min(1),
+    labels: labels.default('degree'),
   }),
 ]);
 

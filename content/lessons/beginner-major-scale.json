@@ -1,0 +1,26 @@
+{
+  "id": "beginner-major-scale",
+  "level": "beginner",
+  "module": 3,
+  "order": 8,
+  "title": "Escala maior: a fórmula",
+  "goal": "Montar a escala maior a partir de qualquer nota pela fórmula de tons e semitons.",
+  "prerequisites": ["beginner-intervals"],
+  "body": "markdown/beginner-major-scale.md",
+  "visualization": {
+    "type": "scale",
+    "root": "C",
+    "scale": "major",
+    "frets": [0, 12]
+  },
+  "exercises": [
+    {
+      "title": "Notas naturais nas cordas 5 e 4",
+      "type": "find-note",
+      "params": {
+        "strings": [5, 4],
+        "notes": "natural"
+      }
+    }
+  ]
+}

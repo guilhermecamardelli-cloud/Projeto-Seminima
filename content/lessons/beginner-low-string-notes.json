@@ -1,0 +1,26 @@
+{
+  "id": "beginner-low-string-notes",
+  "level": "beginner",
+  "module": 1,
+  "order": 3,
+  "title": "Notas naturais nas cordas 6 e 5",
+  "goal": "Achar qualquer nota natural nas cordas 6 e 5, do traste 0 ao 12.",
+  "prerequisites": ["beginner-open-strings"],
+  "body": "markdown/beginner-low-string-notes.md",
+  "visualization": {
+    "type": "notes",
+    "notes": "natural",
+    "strings": [6, 5],
+    "maxFret": 12
+  },
+  "exercises": [
+    {
+      "title": "Notas naturais nas cordas 6 e 5",
+      "type": "find-note",
+      "params": {
+        "strings": [6, 5],
+        "notes": "natural"
+      }
+    }
+  ]
+}

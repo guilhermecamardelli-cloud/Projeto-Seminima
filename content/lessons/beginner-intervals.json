@@ -1,0 +1,28 @@
+{
+  "id": "beginner-intervals",
+  "level": "beginner",
+  "module": 2,
+  "order": 6,
+  "title": "Intervalos: número, qualidade e semitons",
+  "goal": "Dar nome a um intervalo pelo número de notas e pela distância em semitons.",
+  "prerequisites": ["beginner-semitones"],
+  "body": "markdown/beginner-intervals.md",
+  "visualization": {
+    "type": "intervals",
+    "root": {
+      "string": 5,
+      "fret": 3
+    },
+    "intervals": ["M3", "P5", "P8"],
+    "labels": "degree"
+  },
+  "exercises": [
+    {
+      "title": "Terças, quarta e quinta",
+      "type": "identify-interval",
+      "params": {
+        "pool": ["m3", "M3", "P4", "P5"]
+      }
+    }
+  ]
+}

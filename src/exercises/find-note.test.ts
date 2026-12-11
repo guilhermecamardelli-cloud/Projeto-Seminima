@@ -59,6 +59,13 @@ describe('findNote.generate', () => {
     expect(second).not.toEqual(first);
   });
 
+  it('asks only for notes that are on the string up to the last fret', () => {
+    const asked = Array.from({ length: 50 }, (_, step) =>
+      findNote.generate({ strings: [6], notes: 'natural', maxFret: 4 }, context(step / 50)),
+    );
+    expect(new Set(asked.map(({ note }) => noteToString(note)))).toEqual(new Set(['E', 'F', 'G']));
+  });
+
   it('keeps the frets within the neck', () => {
     const short = { ...context(0), instrument: { ...guitar, frets: 10 } };
     expect(findNote.generate({ notes: 'natural', maxFret: 15 }, short).maxFret).toBe(10);
