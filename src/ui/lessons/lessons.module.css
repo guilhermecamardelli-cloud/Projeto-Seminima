@@ -1,0 +1,180 @@
+.heading {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.15;
+}
+
+.intro,
+.goal,
+.suggested {
+  margin: 0.375rem 0 1rem;
+  color: var(--text-soft);
+}
+
+.goal {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.level {
+  margin-top: 1.25rem;
+}
+
+.levelName {
+  margin: 0 0 0.5rem;
+  font-size: 1.125rem;
+}
+
+.module h4 {
+  margin: 1rem 0 0.5rem;
+  font-size: 1rem;
+  color: var(--text-soft);
+}
+
+.lessonList,
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lessonButton,
+.choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 3.75rem;
+  padding: 0.75rem 1.25rem;
+  border: 0;
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.check {
+  flex: none;
+  color: var(--accent);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.lesson {
+  max-width: 64rem;
+}
+
+.text {
+  max-width: 44rem;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.text h3 {
+  margin: 1.5rem 0 0.25rem;
+  font-size: 1.1875rem;
+}
+
+.text p {
+  margin: 0.5rem 0;
+}
+
+.text ul,
+.text ol {
+  margin: 0.5rem 0;
+  padding-left: 1.5rem;
+}
+
+.name {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.visual {
+  margin: 1.5rem 0;
+}
+
+.listen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 0.75rem;
+  color: var(--text-soft);
+}
+
+.listen p {
+  margin: 0;
+}
+
+.missing {
+  margin: 1.5rem 0;
+  font-weight: 600;
+}
+
+.exercises h3 {
+  margin: 1.5rem 0 0.75rem;
+  font-size: 1.1875rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.play,
+.complete,
+.secondary {
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border: 0;
+  border-radius: var(--control-radius);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.play,
+.complete {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.secondary {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.completed {
+  margin: 0;
+  padding: 0 0.25rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* Compasso: lessons are modules of the grid, with a strong line under them. */
+[data-theme='measure'] .lessonList,
+[data-theme='measure'] .choices {
+  gap: var(--module-gap);
+}
+
+[data-theme='measure'] .lessonButton,
+[data-theme='measure'] .choice {
+  border-bottom: 3px solid var(--strong);
+}
+
+[data-theme='measure'] .heading {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}

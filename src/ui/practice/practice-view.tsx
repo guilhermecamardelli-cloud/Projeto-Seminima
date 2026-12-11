@@ -4,8 +4,7 @@ import type { InstrumentDefinition } from '../../core/instrument/index.ts';
 import type { NotationStyle } from '../../core/notation/index.ts';
 import type { PracticeExercise } from '../../lessons/practice.ts';
 import { t } from '../strings.ts';
-import { FindNotePlayer } from './find-note-player.tsx';
-import { IdentifyPlayer } from './identify-player.tsx';
+import { ExercisePlayer } from './exercise-player.tsx';
 import styles from './practice.module.css';
 
 interface PracticeViewProps {
@@ -23,32 +22,19 @@ export function PracticeView(props: PracticeViewProps) {
   const [chosenId, setChosenId] = useState<string>();
   const chosen = exercises.find(({ id }) => id === chosenId);
 
-  if (chosen?.type === 'find-note') {
+  if (chosen) {
     return (
-      <FindNotePlayer
+      <ExercisePlayer
         // A new exercise, or the same one again, starts a new session.
         key={chosen.id}
         title={chosen.title}
-        params={chosen.params}
-        instrument={instrument}
-        notation={notation}
-        audio={audio}
-        random={random}
-        onBack={() => setChosenId(undefined)}
-      />
-    );
-  }
-
-  if (chosen) {
-    return (
-      <IdentifyPlayer
-        key={chosen.id}
         exercise={chosen}
         instrument={instrument}
         notation={notation}
         audio={audio}
         random={random}
         onBack={() => setChosenId(undefined)}
+        backText={t('practice.back')}
       />
     );
   }

@@ -55,6 +55,14 @@ Registro das respostas do PO (Guilherme) à lista de dúvidas, em 04/12/2026. Ca
 | 34 | Autoria das lições | O time escreve as lições; o PO revisa o texto no PR e estuda cada lição no celular antes de "Feito". Pronto = sem erro de teoria. | US-502, US-505, plano de testes |
 | 35 | Tamanho do conteúdo iniciante | A US-502 foi **dividida**: módulos 1 a 3 no S6 (US-502, 5 pontos) e módulos 4 e 5 no S7 (US-505, 3 pontos), depois do treino com metrônomo (US-603), que o módulo 5 usa. O total do R1 não muda. | Backlog, roadmap, currículo |
 
+### Lições (10/12/2026, US-501)
+
+| # | Tema | Decisão | Onde se reflete |
+|---|---|---|---|
+| 36 | Lição concluída | Conta quando o usuário toca **Concluir lição**, no fim dela. Salvar entre visitas é da US-901. | US-501, arquitetura §3.6 |
+| 37 | Pré-requisitos | **Só sugerem**: toda lição abre, e a lição avisa quais sugeridas antes ainda não foram concluídas. | US-501, arquitetura §3.6 |
+| 38 | Texto das lições | Um **subconjunto de Markdown** lido pelo próprio app (parágrafos, subtítulos, listas, negrito, itálico e marcadores de nota e acorde), sem dependência nova e sem HTML. | Arquitetura §3.3 |
+
 ## Consequência no roadmap
 Com o violão no MVP e a leitura antecipada, os releases foram reordenados:
 - **R1** MVP web: guitarra elétrica + violão, nível iniciante.

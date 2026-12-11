@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { AudioEngine } from '../audio/index.ts';
 import { APP_NAME } from '../config/app.ts';
 import { loadInstruments } from '../lessons/instruments.ts';
+import { loadCurriculum } from '../lessons/lessons.ts';
 import { loadPracticeExercises } from '../lessons/practice.ts';
 import { App } from './app.tsx';
 
@@ -22,6 +23,7 @@ describe('App', () => {
         instruments={loadInstruments()}
         voicings={[]}
         practice={loadPracticeExercises()}
+        curriculum={loadCurriculum()}
         audio={audio}
       />,
     );
@@ -34,6 +36,7 @@ describe('App', () => {
         instruments={loadInstruments()}
         voicings={[]}
         practice={loadPracticeExercises()}
+        curriculum={loadCurriculum()}
         audio={audio}
       />,
     );
@@ -48,6 +51,7 @@ describe('App', () => {
         instruments={loadInstruments()}
         voicings={[]}
         practice={loadPracticeExercises()}
+        curriculum={loadCurriculum()}
         audio={audio}
       />,
     );
@@ -60,6 +64,7 @@ describe('App', () => {
         instruments={loadInstruments()}
         voicings={[]}
         practice={loadPracticeExercises()}
+        curriculum={loadCurriculum()}
         audio={audio}
       />,
     );
@@ -82,6 +87,7 @@ describe('App', () => {
         instruments={loadInstruments()}
         voicings={[]}
         practice={loadPracticeExercises()}
+        curriculum={loadCurriculum()}
         audio={audio}
       />,
     );
@@ -106,6 +112,7 @@ describe('App', () => {
         instruments={loadInstruments()}
         voicings={[]}
         practice={loadPracticeExercises()}
+        curriculum={loadCurriculum()}
         audio={audio}
       />,
     );
@@ -120,6 +127,7 @@ describe('App', () => {
         instruments={loadInstruments()}
         voicings={[]}
         practice={loadPracticeExercises()}
+        curriculum={loadCurriculum()}
         audio={audio}
       />,
     );
@@ -132,7 +140,7 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: 'Exercícios' })).toBeVisible();
     expect(screen.queryByRole('radio', { name: 'Grau' })).not.toBeInTheDocument();
 
-    fireEvent.keyDown(practice, { key: 'ArrowRight' });
+    fireEvent.keyDown(practice, { key: 'ArrowLeft' });
     expect(explore).toHaveAttribute('aria-selected', 'true');
     expect(explore).toHaveFocus();
     expect(screen.getByRole('radio', { name: 'Grau' })).toBeChecked();
@@ -144,6 +152,7 @@ describe('App', () => {
         instruments={loadInstruments()}
         voicings={[]}
         practice={loadPracticeExercises()}
+        curriculum={loadCurriculum()}
         audio={audio}
       />,
     );
@@ -153,6 +162,29 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Notas naturais em todas as cordas' }));
     expect(
       screen.getByText('No instrumento: Violão de nylon (afinação padrão).'),
+    ).toBeInTheDocument();
+  });
+
+  it('has a Lessons tab, and a concluded lesson keeps its mark while the app is open', () => {
+    render(
+      <App
+        instruments={loadInstruments()}
+        voicings={[]}
+        practice={loadPracticeExercises()}
+        curriculum={loadCurriculum()}
+        audio={audio}
+      />,
+    );
+    fireEvent.click(screen.getByRole('tab', { name: 'Lições' }));
+    fireEvent.click(screen.getByRole('button', { name: 'O alfabeto musical' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Concluir lição' }));
+    expect(screen.getByText('Lição concluída ✓')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Explorar' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Lições' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Voltar às lições' }));
+    expect(
+      screen.getByRole('button', { name: /O alfabeto musical.*concluída/ }),
     ).toBeInTheDocument();
   });
 });

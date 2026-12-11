@@ -73,7 +73,7 @@ Tipos do MVP: `find-note` (US-601), `identify-interval/scale/chord` (US-602), `m
 O motor não toca som nem lê o relógio: `metronome-drill` só descreve a rodada (escala, figura, BPM) e calcula o próximo BPM a partir da resposta do usuário. A `ui/` usa esses dados para chamar o `AudioEngine`. Assim `exercises/` continua dependendo só de `core/`.
 
 ### 3.3 `lessons/` — Currículo
-Carrega lições de `content/`, resolve a ordem e pré-requisitos, entrega ao `ui/`. É a única camada que lê os dados de `content/` (a `ui/` só lê os textos de `content/strings/`), então também carrega e valida os instrumentos (`loadInstruments`). Arquivo inválido gera `InvalidContentError`, com o nome do arquivo e o problema.
+Carrega lições de `content/`, resolve a ordem e pré-requisitos, entrega ao `ui/`. `loadCurriculum` lê os módulos (`content/lessons/modules.json`), cada lição e seu texto, e confere o conjunto: cada lição num módulo que existe, uma lição por posição na ordem e pré-requisitos que existem e vêm antes. O texto é lido por `parseLessonText` num **subconjunto de Markdown** (decisão 38): parágrafos, subtítulos `## `, listas `- ` e `1. `, **negrito** e *itálico*, mais os marcadores `{note:C#}` e `{chord:A:m7}` (ADR-0008). O resultado são blocos de dados; nenhum HTML do arquivo chega à tela. É a única camada que lê os dados de `content/` (a `ui/` só lê os textos de `content/strings/`), então também carrega e valida os instrumentos (`loadInstruments`). Arquivo inválido gera `InvalidContentError`, com o nome do arquivo e o problema.
 
 ### 3.4 `audio/` — Som
 Interface `AudioEngine` com `playTogether` (uma nota ou um acorde), `playSequence`, `stop`, `startMetronome`, `stopMetronome` e `setVolume`. Notas e metrônomo são duas linhas separadas. Nas notas, só uma coisa soa por vez: tocar algo interrompe o que estava tocando. O metrônomo segue enquanto as notas vêm e vão, para servir de base ao treino (US-603); `stop` para só as notas. O volume vale para os dois. A implementação (`audio/web/`) usa a Web Audio API, e só o `main.tsx` a escolhe. O som de corda é gerado por síntese Karplus-Strong (`pluck`), sem gravações, e é o mesmo para guitarra e violão. Uma sequência tem fim, então é agendada inteira de uma vez no relógio do `AudioContext`. O metrônomo agenda os cliques no relógio do `AudioContext` (RNF-04), com tempos e subdivisões calculados por `core/rhythm`: um timer acorda a cada 25 ms e marca os cliques dos próximos 100 ms (agendamento "lookahead"). Um timer atrasado só marca mais tarde, sem mudar a hora dos cliques. Mudar o andamento com o metrônomo tocando vale a partir do próximo clique, sem perder a contagem; mudar o compasso ou a subdivisão começa um compasso novo. O clique é um tom curto sintetizado (`click`), mais agudo e forte no acento. Depende só de `core/`; não passa por `platform/` (ver a regra de dependência acima).
@@ -112,7 +112,7 @@ React. Componentes de apresentação recebem dados prontos; **não contêm regra
 
 O `Fretboard` recebe o instrumento e uma função que, dada a nota e a posição, diz como marcá-la (`NoteMark`: o texto e o papel, que pode ser tônica, nota da escala ou nota comum) ou que não há nada a mostrar; quem o usa decide. É uma **tabela HTML** (cordas × trastes), não um desenho em SVG ou canvas: leitores de tela conseguem percorrê-la, ela rola no celular e cada nota é um botão, que toca o som da posição. A tecla Tab para em uma nota só; as setas levam às outras. O `main.tsx` carrega os instrumentos e os passa para a interface.
 
-**Abas:** o app tem duas, **Explorar** (o braço, com a escolha entre escala e acorde) e **Praticar** (exercícios de `content/practice/`, US-601). As lições do S6 entram como uma terceira área, reaproveitando o `ExercisePlayer`.
+**Abas:** o app tem três, **Explorar** (o braço, com a escolha entre escala e acorde), **Praticar** (exercícios de `content/practice/`, US-601) e **Lições** (US-501). As duas últimas tocam exercícios pelo mesmo `ExercisePlayer`, que escolhe o player pelo `type`. A aba Lições mostra o currículo por nível e módulo; a lição tem objetivo, texto (`LessonText`), braço (`LessonVisual`), exercícios e o botão **Concluir lição** (decisão 36). Pré-requisitos não concluídos aparecem como sugestão, sem bloquear (decisão 37). As lições concluídas ficam no `App` enquanto ele está aberto; salvar é da US-901.
 
 **Notação:** o `App` guarda o `NotationStyle` escolhido e o passa a quem mostra notas. `formatNote` e `formatChord` exigem o estilo, sem padrão, para nenhuma tela esquecer a escolha do usuário.
 
@@ -145,17 +145,23 @@ Os `markers` só podem citar trastes que existem (≤ `frets`); a validação po
 {
   "id": "beginner-major-scale",
   "level": "beginner",
+  "module": 3,
   "order": 12,
   "title": "Escala maior",
+  "goal": "Montar a escala maior a partir de qualquer nota.",
   "prerequisites": ["beginner-tones-semitones"],
   "body": "markdown/beginner-major-scale.md",
   "visualization": { "type": "scale", "root": "C", "scale": "major" },
   "exercises": [
-    { "type": "find-note", "params": { "strings": [3], "notes": "scale" } },
-    { "type": "identify-scale", "params": { "pool": ["major", "natural-minor"] } }
+    {
+      "title": "Qual escala?",
+      "type": "identify-scale",
+      "params": { "pool": ["major", "natural-minor", "major-pentatonic", "minor-pentatonic"] }
+    }
   ]
 }
 ```
+O arquivo fica em `content/lessons/<id>.json` e o texto em `content/lessons/markdown/`. `module` aponta para `content/lessons/modules.json` (`{ level, number, title }`); `order` é a posição no currículo inteiro; `goal` é o objetivo em uma frase; `prerequisites` e `exercises` são opcionais. A `visualization`, também opcional, é uma escala (`{ type: "scale", root, scale }`), a digitação de um acorde (`{ type: "chord", root, chord }`, de `content/voicings/`) ou notas (`{ type: "notes", notes: "natural" | "all", strings?, maxFret? }`). Cada exercício é um `{ type, params }` igual aos de `content/practice/` (§4.5), mais um `title`.
 
 ### 4.3 Progresso (dado do usuário, versionado)
 ```json

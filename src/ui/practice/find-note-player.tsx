@@ -22,6 +22,8 @@ interface FindNotePlayerProps {
   readonly audio: AudioEngine;
   readonly random: () => number;
   readonly onBack: () => void;
+  /** The text of the button that leaves the exercise. */
+  readonly backText: string;
 }
 
 interface Answered {
@@ -31,7 +33,7 @@ interface Answered {
 
 /** "Touch the A on string 3": the user answers on the neck and hears the note (US-601). */
 export function FindNotePlayer(props: FindNotePlayerProps) {
-  const { title, params, instrument, notation, audio, random, onBack } = props;
+  const { title, params, instrument, notation, audio, random, onBack, backText } = props;
   const context = { instrument, random };
   const [question, setQuestion] = useState(() => findNote.generate(params, context));
   const [answered, setAnswered] = useState<Answered>();
@@ -97,7 +99,7 @@ export function FindNotePlayer(props: FindNotePlayerProps) {
           {t('practice.next')}
         </button>
         <button type="button" className={styles.back} onClick={onBack}>
-          {t('practice.back')}
+          {backText}
         </button>
       </div>
     </section>
