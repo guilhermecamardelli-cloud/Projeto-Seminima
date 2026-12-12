@@ -1,10 +1,13 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createWebAudioEngine } from './audio/web/web-audio-engine.ts';
+import { APP_SLUG } from './config/app.ts';
 import { loadInstruments } from './lessons/instruments.ts';
 import { loadCurriculum } from './lessons/lessons.ts';
 import { loadPracticeExercises } from './lessons/practice.ts';
 import { loadVoicings } from './lessons/voicings.ts';
+import { createWebPlatform } from './platform/web/index.ts';
+import { createProgressRepository, startProgress } from './progress/index.ts';
 import { App } from './ui/app.tsx';
 import './ui/base.css';
 
@@ -14,6 +17,9 @@ if (!rootElement) {
 }
 
 const instruments = loadInstruments();
+const repository = createProgressRepository(createWebPlatform(APP_SLUG).storage);
+// Before the first paint, so that the app does not open in one look and jump to the saved one.
+const start = await startProgress(repository);
 
 createRoot(rootElement).render(
   <StrictMode>
@@ -23,6 +29,8 @@ createRoot(rootElement).render(
       practice={loadPracticeExercises()}
       curriculum={loadCurriculum()}
       audio={createWebAudioEngine()}
+      repository={repository}
+      start={start}
     />
   </StrictMode>,
 );

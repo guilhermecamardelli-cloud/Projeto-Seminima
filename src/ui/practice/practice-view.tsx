@@ -12,13 +12,15 @@ interface PracticeViewProps {
   readonly instrument: InstrumentDefinition;
   readonly notation: NotationStyle;
   readonly audio: AudioEngine;
+  /** Told of each answer, to keep the statistics of the exercise type. */
+  readonly onAnswer: (exerciseType: string, correct: boolean) => void;
   /** Math.random in the app; tests give a fixed sequence. */
   readonly random?: (() => number) | undefined;
 }
 
 /** The Practice tab (decision 28): the list of exercises, or the one being played. */
 export function PracticeView(props: PracticeViewProps) {
-  const { exercises, instrument, notation, audio, random = Math.random } = props;
+  const { exercises, instrument, notation, audio, onAnswer, random = Math.random } = props;
   const [chosenId, setChosenId] = useState<string>();
   const chosen = exercises.find(({ id }) => id === chosenId);
 
@@ -33,6 +35,7 @@ export function PracticeView(props: PracticeViewProps) {
         notation={notation}
         audio={audio}
         random={random}
+        onAnswer={onAnswer}
         onBack={() => setChosenId(undefined)}
         backText={t('practice.back')}
       />

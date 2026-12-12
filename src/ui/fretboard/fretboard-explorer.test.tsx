@@ -42,8 +42,11 @@ function noteButton(string: number, fret: number): HTMLElement {
 
 function renderExplorer(notation: NotationStyle = 'letters') {
   const { audio, endSequence } = fakeAudio();
+  const onVolumeChange = vi.fn<(volume: number) => void>();
   render(
     <FretboardExplorer
+      volume={0.8}
+      onVolumeChange={onVolumeChange}
       instruments={loadInstruments()}
       voicings={loadVoicings(loadInstruments())}
       initialInstrumentId="guitar-6-standard"
@@ -51,7 +54,7 @@ function renderExplorer(notation: NotationStyle = 'letters') {
       audio={audio}
     />,
   );
-  return { audio, endSequence };
+  return { audio, endSequence, onVolumeChange };
 }
 
 /** What is written on one string, from the open string up. */
@@ -350,11 +353,11 @@ describe('FretboardExplorer', () => {
   });
 
   it('changes the volume', () => {
-    const { audio } = renderExplorer();
+    const { onVolumeChange } = renderExplorer();
     const volume = screen.getByRole('slider', { name: 'Volume' });
     expect(volume).toHaveValue('80');
     fireEvent.change(volume, { target: { value: '25' } });
-    expect(audio.setVolume).toHaveBeenCalledWith(0.25);
+    expect(onVolumeChange).toHaveBeenCalledWith(0.25);
   });
 
   it('walks between the notes with the arrow keys, with a single stop for Tab', () => {
@@ -440,6 +443,8 @@ describe('FretboardExplorer', () => {
     expect(() =>
       render(
         <FretboardExplorer
+          volume={0.8}
+          onVolumeChange={vi.fn()}
           instruments={[]}
           voicings={[]}
           initialInstrumentId="lute"

@@ -67,7 +67,7 @@ interface ExerciseType<Params, Question, Answer, Result, Solution> {
   explain(question: Question, ctx: ExerciseContext): Solution;                 // a resposta certa
 }
 ```
-`ExerciseContext` traz o instrumento e uma fonte de acaso (`random`), que os testes fixam. O motor devolve **dados, não texto**: a `ui/` escreve a pergunta e a explicação com os textos de `content/strings/` e na notação escolhida. O placar da sessão (`SessionScore`) começa do zero a cada exercício e não é salvo; salvar vem com o progresso (US-901, US-905).
+`ExerciseContext` traz o instrumento e uma fonte de acaso (`random`), que os testes fixam. O motor devolve **dados, não texto**: a `ui/` escreve a pergunta e a explicação com os textos de `content/strings/` e na notação escolhida. O placar da sessão (`SessionScore`) começa do zero a cada exercício e não é salvo; o que fica salvo é o total por tipo de exercício, em `exerciseStats` (§4.3).
 Tipos do MVP: `find-note` (US-601), `identify-interval/scale/chord` (US-602), `metronome-drill` (US-603). No `find-note`, a pergunta é uma nota numa corda ("Toque Lá na corda 3"), a resposta é uma posição tocada no braço, e a explicação são todas as casas da nota naquela corda, até o último traste da pergunta (12 por padrão). Nos três `identify-*` (US-602), a pergunta mostra notas no braço com a tônica destacada e traz o som (melódico para intervalo e escala, harmônico para acorde) e 4 opções, sem repetidas, tiradas do `pool` do exercício e sempre com a correta. O intervalo mostra a tônica e a segunda nota ao alcance da mão (mesma corda ou mais fina, até 4 casas); escala e acorde mostram suas notas numa posição de mão (uma casa abaixo da tônica até três acima), com a tônica numa das duas cordas mais grossas. A explicação são as notas e os graus a partir da tônica.
 
 O motor não toca som nem lê o relógio: `metronome-drill` só descreve a rodada (escala, figura, BPM) e calcula o próximo BPM a partir da resposta do usuário. A `ui/` usa esses dados para chamar o `AudioEngine`. Assim `exercises/` continua dependendo só de `core/`.
@@ -80,6 +80,10 @@ Interface `AudioEngine` com `playTogether` (uma nota ou um acorde), `playSequenc
 
 ### 3.5 `progress/` — Persistência
 Interface `ProgressRepository` (`load`, `save`). Grava pelo `KeyValueStore` de `platform/` (no navegador, `localStorage`/IndexedDB). Guarda também as configurações do usuário (`settings`: notação, instrumento, volume, visual), no mesmo documento versionado (§4.3). Trocar por backend no futuro não afeta o resto (padrão **Repository**).
+
+- **Abrir:** o `main.tsx` carrega o progresso (`startProgress`) antes de desenhar a tela, para o app já abrir no visual salvo.
+- **Salvar:** cada mudança (`completeLesson`, `recordAnswer`, `changeSettings`) é uma função pura. O `useProgress`, na `ui/`, aplica a mudança na tela e de novo sobre o que está salvo, uma por vez. Assim, duas abas abertas não apagam o que a outra salvou.
+- **Problemas:** nenhum impede o app de abrir; a `ui/` mostra um aviso. Com o armazenamento bloqueado ou cheio, o progresso vale só enquanto o app está aberto. Um dado ilegível vai para a chave `progress-backup` e o app recomeça do zero. Um dado salvo por uma versão mais nova fica intacto, e nada é gravado por cima.
 
 ### 3.5.1 `platform/` — Serviços de plataforma (web e desktop)
 Fronteira única entre a aplicação e o ambiente onde ela roda. Padrão **Adapter** + **Abstract Factory** simples: no início, a aplicação escolhe a implementação (web ou desktop) e injeta nos módulos que precisam.
@@ -180,7 +184,7 @@ O arquivo fica em `content/lessons/<id>.json` e o texto em `content/lessons/mark
   }
 }
 ```
-O campo `schemaVersion` permite migrar dados no futuro. `streak` e `score` são do R1 (US-905); `settings` guarda as escolhas do usuário (US-306, US-307 e seletor de instrumento).
+O campo `schemaVersion` permite migrar dados no futuro; campo novo e opcional não muda a versão, e um campo que o app não conhece é mantido ao salvar. `exerciseStats` conta as respostas por tipo de exercício, da aba Praticar e das lições (US-901); `bestBpm` é da US-603; `streak` e `score` são do R1 (US-905). `settings` guarda só o que o usuário escolheu (US-306, US-307, volume e seletor de instrumento): um campo ausente ou com valor desconhecido usa o padrão do app.
 
 ### 4.4 Digitação de acorde (dado curado)
 Digitações ficam em `content/voicings/`, escritas à mão (decisão do PO), e são validadas contra `core/chord` por teste.

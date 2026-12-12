@@ -112,5 +112,8 @@
   "lesson.back": "Voltar às lições",
   "lesson.backToLesson": "Voltar à lição",
   "lesson.listen": "Toque nas notas do braço para ouvi-las.",
-  "lesson.noFit": "Este desenho não cabe no braço deste instrumento."
+  "lesson.noFit": "Este desenho não cabe no braço deste instrumento.",
+  "progress.blocked": "O navegador não deixou salvar neste dispositivo. O seu progresso vale só enquanto o app estiver aberto.",
+  "progress.unreadable": "Não foi possível ler o progresso salvo. O app recomeçou do zero e guardou uma cópia do que havia.",
+  "progress.newer": "O seu progresso foi salvo por uma versão mais nova do app. Recarregue a página; até lá, nada novo é salvo."
 }

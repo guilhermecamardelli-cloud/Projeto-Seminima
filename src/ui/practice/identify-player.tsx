@@ -50,6 +50,7 @@ interface IdentifyPlayerProps {
   readonly notation: NotationStyle;
   readonly audio: AudioEngine;
   readonly random: () => number;
+  readonly onAnswer: (correct: boolean) => void;
   readonly onBack: () => void;
   /** The text of the button that leaves the exercise. */
   readonly backText: string;
@@ -57,7 +58,8 @@ interface IdentifyPlayerProps {
 
 /** "What chord is this?": the notes on the neck, to hear and to name among four (US-602). */
 export function IdentifyPlayer(props: IdentifyPlayerProps) {
-  const { title, exercise, instrument, notation, audio, random, onBack, backText } = props;
+  const { title, exercise, instrument, notation, audio, random, onAnswer, onBack, backText } =
+    props;
   const engine = EXERCISES[exercise.type];
   const nameOf = NAME_OF[exercise.type];
   const context = { instrument, random };
@@ -72,8 +74,10 @@ export function IdentifyPlayer(props: IdentifyPlayerProps) {
 
   function choose(option: string) {
     if (chosen !== undefined) return;
+    const { correct: isRight } = engine.check(question, option, context);
     setChosen(option);
-    setScore((previous) => addAnswer(previous, engine.check(question, option, context).correct));
+    setScore((previous) => addAnswer(previous, isRight));
+    onAnswer(isRight);
   }
 
   function next() {

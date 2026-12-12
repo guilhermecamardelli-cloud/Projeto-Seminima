@@ -87,3 +87,11 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* The progress is not being saved. */
+.notice {
+  margin-block: 0 1rem;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--text);
+  border-radius: var(--control-radius);
+}
