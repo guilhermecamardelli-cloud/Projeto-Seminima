@@ -1,0 +1,34 @@
+{
+  "id": "beginner-pulse",
+  "level": "beginner",
+  "module": 5,
+  "order": 19,
+  "title": "Pulso e compasso 4/4",
+  "goal": "Manter o pulso com o metrônomo e saber sempre em que tempo você está.",
+  "prerequisites": ["beginner-major-scale-position", "beginner-open-chords"],
+  "body": "markdown/beginner-pulse.md",
+  "visualization": {
+    "type": "chords",
+    "chords": [
+      {
+        "root": "E",
+        "chord": "minor"
+      }
+    ],
+    "labels": "finger"
+  },
+  "exercises": [
+    {
+      "title": "Escala maior em semínimas",
+      "type": "metronome-drill",
+      "params": {
+        "root": "G",
+        "scale": "major",
+        "value": "quarter",
+        "startBpm": 60,
+        "step": 5,
+        "frets": [2, 5]
+      }
+    }
+  ]
+}

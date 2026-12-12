@@ -103,6 +103,12 @@ describe('parseLesson', () => {
       { visualization: { type: 'intervals', root: { string: 5, fret: 3 }, intervals: ['M9'] } },
       /m2 to P8/,
     ],
+    ['chords without any', { visualization: { type: 'chords', chords: [] } }, /chords/],
+    [
+      'a progression without a key',
+      { visualization: { type: 'progression', tonic: 'I' } },
+      /"I" is not a note/,
+    ],
     ['a bad exercise', { exercises: [{ title: 'x', type: 'find-note', params: {} }] }, /notes/],
     [
       'an exercise without title',

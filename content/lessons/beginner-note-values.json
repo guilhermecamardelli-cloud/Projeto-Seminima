@@ -1,0 +1,42 @@
+{
+  "id": "beginner-note-values",
+  "level": "beginner",
+  "module": 5,
+  "order": 20,
+  "title": "Semínima, colcheia e semicolcheia",
+  "goal": "Tocar uma, duas ou quatro notas por tempo, sem mudar o pulso.",
+  "prerequisites": ["beginner-pulse", "beginner-pentatonic-box"],
+  "body": "markdown/beginner-note-values.md",
+  "visualization": {
+    "type": "scale",
+    "root": "A",
+    "scale": "minor-pentatonic",
+    "box": true
+  },
+  "exercises": [
+    {
+      "title": "Pentatônica menor em semínimas",
+      "type": "metronome-drill",
+      "params": {
+        "root": "A",
+        "scale": "minor-pentatonic",
+        "value": "quarter",
+        "startBpm": 60,
+        "step": 5,
+        "frets": [5, 8]
+      }
+    },
+    {
+      "title": "Pentatônica menor em colcheias",
+      "type": "metronome-drill",
+      "params": {
+        "root": "A",
+        "scale": "minor-pentatonic",
+        "value": "eighth",
+        "startBpm": 60,
+        "step": 5,
+        "frets": [5, 8]
+      }
+    }
+  ]
+}

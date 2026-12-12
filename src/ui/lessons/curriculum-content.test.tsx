@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { AudioEngine } from '../../audio/index.ts';
 import {
@@ -16,7 +16,7 @@ import { loadVoicings } from '../../lessons/voicings.ts';
 import { LessonVisual } from './lesson-visual.tsx';
 
 /**
- * The check of US-502: every lesson in content/lessons works on every instrument of the app.
+ * The check of US-502 and US-505: every lesson in content/lessons works on every instrument of the app.
  * Its drawing fits on the neck, and its exercises always have a question with an answer.
  */
 const instruments = loadInstruments();
@@ -73,11 +73,18 @@ describe.each(instruments.map((instrument) => [instrument.name, instrument] as c
             instrument={instrument}
             voicings={voicings}
             notation="letters"
-            audio={{} as AudioEngine}
+            audio={{ playTogether: () => {} } as unknown as AudioEngine}
           />,
         );
-        const neck = screen.getByRole('region', { name: /Braço/ });
-        expect(within(neck).getAllByRole('button').length).toBeGreaterThan(0);
+        const hasNotes = () => {
+          const neck = screen.getByRole('region', { name: /Braço/ });
+          expect(within(neck).getAllByRole('button').length).toBeGreaterThan(0);
+        };
+        hasNotes();
+        for (const chord of screen.queryAllByRole('radio')) {
+          fireEvent.click(chord);
+          hasNotes();
+        }
         cleanup();
       }
       for (const exercise of lesson.exercises) {
@@ -93,5 +100,32 @@ describe('the beginner lessons of US-502', () => {
     expect(firstModules).toHaveLength(12);
     expect(firstModules.every((lesson) => lesson.exercises.length > 0)).toBe(true);
     expect(firstModules.every((lesson) => lesson.visualization !== undefined)).toBe(true);
+  });
+});
+
+describe('the beginner lessons of US-505', () => {
+  const lastModules = lessons.filter(
+    (lesson) => lesson.level === 'beginner' && (lesson.module === 4 || lesson.module === 5),
+  );
+  const typesIn = (module: number) =>
+    lastModules
+      .filter((lesson) => lesson.module === module)
+      .flatMap((lesson) => lesson.exercises.map(({ type }) => type));
+
+  it('cover modules 4 and 5 of the curriculum, 9 lessons, each with an exercise', () => {
+    expect(lastModules).toHaveLength(9);
+    expect(lastModules.every((lesson) => lesson.exercises.length > 0)).toBe(true);
+    expect(lastModules.every((lesson) => lesson.visualization !== undefined)).toBe(true);
+  });
+
+  it('practise chords by name and rhythm with the metronome', () => {
+    expect(typesIn(4)).toContain('identify-chord');
+    expect(new Set(typesIn(5))).toEqual(new Set(['metronome-drill']));
+  });
+
+  it('show every open chord of the curriculum, each with its voicing', () => {
+    const { visualization } = lessons.find(({ id }) => id === 'beginner-open-chords')!;
+    expect(visualization).toMatchObject({ type: 'chords', labels: 'finger' });
+    expect(visualization?.type === 'chords' && visualization.chords).toHaveLength(9);
   });
 });

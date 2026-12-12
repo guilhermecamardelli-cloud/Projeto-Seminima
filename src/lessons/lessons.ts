@@ -23,7 +23,15 @@ const visualizationSchema = z.discriminatedUnion('type', [
     /** Only box 1 of a pentatonic scale (US-305). */
     box: z.literal(true).optional(),
   }),
-  z.strictObject({ type: z.literal('chord'), root: noteName, chord: z.enum(CHORD_TYPES) }),
+  z.strictObject({
+    type: z.literal('chords'),
+    /** One or more, to switch between: each one as written in content/voicings. */
+    chords: z.array(z.strictObject({ root: noteName, chord: z.enum(CHORD_TYPES) })).min(1),
+    /** On a chord, also the finger of the left hand, from 1 to 4. */
+    labels: z.enum([...labels.options, 'finger']).default('name'),
+  }),
+  /** The I, IV and V of a major key. */
+  z.strictObject({ type: z.literal('progression'), tonic: noteName }),
   z.strictObject({
     type: z.literal('notes'),
     notes: z.enum(['natural', 'all']),

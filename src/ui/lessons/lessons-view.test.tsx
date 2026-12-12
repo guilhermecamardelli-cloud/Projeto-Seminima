@@ -59,11 +59,19 @@ const curriculum: Curriculum = {
     }),
     lesson('chord', 3, {
       module: 3,
-      visualization: { type: 'chord', root: parseNote('C'), chord: 'major' },
+      visualization: {
+        type: 'chords',
+        chords: [{ root: parseNote('C'), chord: 'major' }],
+        labels: 'name',
+      },
     }),
     lesson('missing-chord', 4, {
       module: 3,
-      visualization: { type: 'chord', root: parseNote('F#'), chord: 'm7b5' },
+      visualization: {
+        type: 'chords',
+        chords: [{ root: parseNote('F#'), chord: 'm7b5' }],
+        labels: 'name',
+      },
     }),
     lesson('degrees-position', 5, {
       module: 3,
@@ -100,6 +108,33 @@ const curriculum: Curriculum = {
         type: 'intervals',
         root: { string: 1, fret: 3 },
         intervals: ['P5'],
+        labels: 'degree',
+      },
+    }),
+    lesson('two-chords', 9, {
+      module: 3,
+      visualization: {
+        type: 'chords',
+        chords: [
+          { root: parseNote('A'), chord: 'major' },
+          { root: parseNote('F'), chord: 'major' },
+          { root: parseNote('F#'), chord: 'm7b5' },
+        ],
+        labels: 'finger',
+      },
+    }),
+    lesson('progression', 10, {
+      module: 3,
+      visualization: { type: 'progression', tonic: parseNote('G') },
+    }),
+    lesson('chord-degrees', 11, {
+      module: 3,
+      visualization: {
+        type: 'chords',
+        chords: [
+          { root: parseNote('A'), chord: 'major' },
+          { root: parseNote('A'), chord: 'minor' },
+        ],
         labels: 'degree',
       },
     }),
@@ -212,6 +247,54 @@ describe('LessonsView', () => {
     ).toBeInTheDocument();
   });
 
+  it('has nothing to choose when there is only one chord', () => {
+    renderLessons();
+    open('Lição 3');
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+  });
+
+  it('switches between chords, with the fingers, and plays the one chosen', () => {
+    const { audio } = renderLessons();
+    open('Lição 9');
+    expect(screen.getByRole('radio', { name: 'A' })).toBeChecked();
+    expect(neckMarks()).toEqual(['', '3', '2', '1', '']); // the open strings have no finger
+    expect(audio.playTogether).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('radio', { name: 'F' }));
+    expect(neckMarks()).toEqual(['1', '1', '2', '4', '3', '1']);
+    expect(audio.playTogether.mock.lastCall![0]).toHaveLength(6);
+  });
+
+  it('keeps the other chords at hand when one has no voicing, and silences the last one', () => {
+    const { audio } = renderLessons();
+    open('Lição 9');
+    fireEvent.click(screen.getByRole('radio', { name: 'F♯m7(♭5)' }));
+    expect(screen.getByText(/Ainda não há digitação de F♯m7/)).toBeInTheDocument();
+    expect(audio.stop).toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('radio', { name: 'A' }));
+    expect(neckMarks()).toHaveLength(5);
+  });
+
+  it('shows the I, IV and V of a key, in the chosen notation', () => {
+    renderLessons('solfege');
+    open('Lição 10');
+    expect(screen.getAllByRole('radio')).toHaveLength(3);
+    fireEvent.click(screen.getByRole('radio', { name: 'IV: Dó' }));
+    expect(neckMarks()).toEqual(['Mi', 'Dó', 'Sol', 'Mi', 'Dó']);
+    expect(screen.getByRole('radio', { name: 'V: Ré' })).not.toBeChecked();
+  });
+
+  it('starts from the first chord in the next lesson', () => {
+    renderLessons();
+    open('Lição 10');
+    fireEvent.click(screen.getByRole('radio', { name: 'V: D' }));
+    open('Próxima: Lição 11');
+    expect(screen.getByRole('radio', { name: 'A' })).toBeChecked();
+    expect(neckMarks()).toEqual(['5', '3', '1', '5', '1']);
+    fireEvent.click(screen.getByRole('radio', { name: 'Am' }));
+    expect(neckMarks()).toEqual(['5', '♭3', '1', '5', '1']);
+  });
+
   it('shows a scale in one position, with its degrees, and plays it from there', () => {
     const { audio } = renderLessons();
     open('Lição 5');
@@ -273,7 +356,7 @@ describe('LessonsView', () => {
 
   it('says a lesson is concluded instead of offering to conclude it again', () => {
     renderLessons('letters', new Set(['notes']));
-    fireEvent.click(screen.getByRole('button', { name: /Lição 1/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Lição 1.*concluída/ }));
     expect(screen.getByText('Lição concluída ✓')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Concluir lição' })).not.toBeInTheDocument();
   });
