@@ -9,6 +9,7 @@ import type { PracticeExercise } from '../lessons/practice.ts';
 import {
   changeSettings,
   completeLesson,
+  localDay,
   recordAnswer,
   recordGoodRound,
   type ProgressRepository,
@@ -21,6 +22,7 @@ import { LessonsView } from './lessons/lessons-view.tsx';
 import { MetronomePanel } from './metronome/metronome-panel.tsx';
 import { PracticeView } from './practice/practice-view.tsx';
 import { t } from './strings.ts';
+import { StudyBar } from './study-bar.tsx';
 import { ThemeArt } from './theme/theme-art.tsx';
 import { DEFAULT_THEME } from './theme/theme.ts';
 import { Tabs } from './tabs.tsx';
@@ -54,8 +56,15 @@ export function App(props: AppProps) {
     instruments.find(({ id }) => id === DEFAULT_INSTRUMENT_ID);
 
   const set = (changes: UserSettings) => update((saved) => changeSettings(saved, changes));
-  const answer = (type: string, correct: boolean) =>
-    update((saved) => recordAnswer(saved, type, correct));
+  // Each change runs twice, on screen and on what is saved: the day is read once, before it.
+  const answer = (type: string, correct: boolean) => {
+    const today = localDay(new Date());
+    update((saved) => recordAnswer(saved, type, correct, today));
+  };
+  const complete = (id: string) => {
+    const today = localDay(new Date());
+    update((saved) => completeLesson(saved, id, today));
+  };
 
   const records = {
     bestBpm: progress.bestBpm ?? {},
@@ -98,6 +107,7 @@ export function App(props: AppProps) {
         </p>
       )}
       <main>
+        <StudyBar streak={progress.streak} score={progress.score?.total ?? 0} />
         <Tabs
           label={t('tabs.label')}
           value={area}
@@ -140,7 +150,7 @@ export function App(props: AppProps) {
                 <LessonsView
                   curriculum={curriculum}
                   completed={new Set(progress.completedLessons)}
-                  onComplete={(id) => update((saved) => completeLesson(saved, id))}
+                  onComplete={complete}
                   onAnswer={answer}
                   {...records}
                   instrument={instrument}

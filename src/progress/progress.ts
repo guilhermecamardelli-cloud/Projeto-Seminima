@@ -1,7 +1,11 @@
 import { z } from 'zod';
+import { countAnswer, countDay, streakSchema } from './streak.ts';
 
 /** Raised only when old data needs a migration. New optional fields do not need one. */
 export const SCHEMA_VERSION = 1;
+
+/** For a right answer, or a round of a drill that went well (decision 45). */
+export const POINTS_PER_HIT = 10;
 
 const count = z.int().nonnegative();
 
@@ -24,6 +28,9 @@ export const progressSchema = z.looseObject({
   exerciseStats: z.record(z.string(), z.object({ attempts: count, correct: count })),
   /** The fastest round that went well, by drill, such as "C-major-eighth" (US-603). */
   bestBpm: z.record(z.string(), z.number().positive()).optional(),
+  /** Damaged, these two start again instead of taking the lessons with them (US-905). */
+  streak: streakSchema.optional().catch(undefined),
+  score: z.looseObject({ total: count }).optional().catch(undefined),
   settings: settingsSchema,
 });
 
@@ -37,12 +44,23 @@ export const EMPTY_PROGRESS: Progress = {
   settings: {},
 };
 
-export function completeLesson(progress: Progress, id: string): Progress {
+/** `today` is the local day, from `localDay`. */
+export function completeLesson(progress: Progress, id: string, today: string): Progress {
   if (progress.completedLessons.includes(id)) return progress;
-  return { ...progress, completedLessons: [...progress.completedLessons, id] };
+  return {
+    ...progress,
+    completedLessons: [...progress.completedLessons, id],
+    streak: countDay(progress.streak, today),
+  };
 }
 
-export function recordAnswer(progress: Progress, exerciseType: string, correct: boolean): Progress {
+/** A round of a drill is one answer, right when it went well. */
+export function recordAnswer(
+  progress: Progress,
+  exerciseType: string,
+  correct: boolean,
+  today: string,
+): Progress {
   const stats = progress.exerciseStats[exerciseType] ?? { attempts: 0, correct: 0 };
   return {
     ...progress,
@@ -52,6 +70,11 @@ export function recordAnswer(progress: Progress, exerciseType: string, correct: 
         attempts: stats.attempts + 1,
         correct: stats.correct + (correct ? 1 : 0),
       },
+    },
+    streak: countAnswer(progress.streak, today),
+    score: {
+      ...progress.score,
+      total: (progress.score?.total ?? 0) + (correct ? POINTS_PER_HIT : 0),
     },
   };
 }

@@ -1,0 +1,40 @@
+.study {
+  margin-block: 0.75rem 1rem;
+}
+
+.numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  margin: 0;
+}
+
+.numbers dt {
+  color: var(--text-soft);
+  font-size: 0.875rem;
+}
+
+.numbers dd {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.hint {
+  margin: 0.25rem 0 0;
+  color: var(--text-soft);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 47.5rem) {
+  .numbers {
+    display: grid;
+    grid-template-columns: 1fr 1.8fr 0.9fr;
+    gap: 0.5rem;
+  }
+
+  .numbers dd {
+    font-size: 1rem;
+  }
+}

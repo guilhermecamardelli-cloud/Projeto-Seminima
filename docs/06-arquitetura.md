@@ -83,6 +83,7 @@ Interface `ProgressRepository` (`load`, `save`). Grava pelo `KeyValueStore` de `
 
 - **Abrir:** o `main.tsx` carrega o progresso (`startProgress`) antes de desenhar a tela, para o app já abrir no visual salvo.
 - **Salvar:** cada mudança (`completeLesson`, `recordAnswer`, `changeSettings`) é uma função pura. O `useProgress`, na `ui/`, aplica a mudança na tela e de novo sobre o que está salvo, uma por vez. Assim, duas abas abertas não apagam o que a outra salvou.
+- **Dia de estudo (US-905):** as regras estão em `progress/streak.ts` e recebem o dia como texto (`2026-12-04`), sem ler o relógio. Quem lê é a `ui/`, com `localDay`, no fuso do dispositivo, uma vez por resposta ou lição. Um `lastDay` um dia à frente é uma viagem para o oeste, e o dia já vale; mais que isso, o relógio estava errado, e a sequência recomeça.
 - **Problemas:** nenhum impede o app de abrir; a `ui/` mostra um aviso. Com o armazenamento bloqueado ou cheio, o progresso vale só enquanto o app está aberto. Um dado ilegível vai para a chave `progress-backup` e o app recomeça do zero. Um dado salvo por uma versão mais nova fica intacto, e nada é gravado por cima.
 
 ### 3.5.1 `platform/` — Serviços de plataforma (web e desktop)
@@ -119,6 +120,8 @@ O `Fretboard` recebe o instrumento e uma função que, dada a nota e a posição
 **Notas livres (US-309):** as marcas são uma lista de posições na ordem em que o usuário tocou nelas, com as regras em `core/fretboard/free-notes.ts` (marcar e desmarcar, o que soa em cada instrumento, se há duas na mesma corda). Ficam no `FretboardExplorer` enquanto o app está aberto e não são salvas; salvar vem com as sequências (US-310). Uma marca além do fim de um braço mais curto só fica escondida: volta ao trocar para o instrumento que a tem.
 
 **Abas:** o app tem três, **Explorar** (o braço, com a escolha entre escala, acorde e notas livres), **Praticar** (exercícios de `content/practice/`, US-601) e **Lições** (US-501). As duas últimas tocam exercícios pelo mesmo `ExercisePlayer`, que escolhe o player pelo `type`. A aba Lições mostra o currículo por nível e módulo; a lição tem objetivo, texto (`LessonText`), braço (`LessonVisual`), exercícios e o botão **Concluir lição** (decisão 36). Pré-requisitos não concluídos aparecem como sugestão, sem bloquear (decisão 37). As lições concluídas ficam no `App` enquanto ele está aberto; salvar é da US-901.
+
+**Sequência e pontuação (US-905):** a `StudyBar` fica acima das abas, em todas elas: os dias seguidos, quanto falta para hoje valer e os pontos. O `useToday` confere o relógio a cada minuto e quando o usuário volta ao app, para o dia virar também com ele aberto.
 
 **Notação:** o `App` guarda o `NotationStyle` escolhido e o passa a quem mostra notas. `formatNote` e `formatChord` exigem o estilo, sem padrão, para nenhuma tela esquecer a escolha do usuário.
 
@@ -186,7 +189,7 @@ O arquivo fica em `content/lessons/<id>.json` e o texto em `content/lessons/mark
   }
 }
 ```
-O campo `schemaVersion` permite migrar dados no futuro; campo novo e opcional não muda a versão, e um campo que o app não conhece é mantido ao salvar. `exerciseStats` conta as respostas por tipo de exercício, da aba Praticar e das lições (US-901); `bestBpm` (US-603, opcional) guarda o maior BPM com "consegui" por treino, e a chave é formada pela tônica, escala e figura, para o mesmo treino em Praticar e numa lição dividir o recorde; `streak` e `score` são do R1 (US-905); `streak.today` conta as respostas do dia, até ele valer para a sequência (decisão 45). `settings` guarda só o que o usuário escolheu (US-306, US-307, volume e seletor de instrumento): um campo ausente ou com valor desconhecido usa o padrão do app.
+O campo `schemaVersion` permite migrar dados no futuro; campo novo e opcional não muda a versão, e um campo que o app não conhece é mantido ao salvar. `exerciseStats` conta as respostas por tipo de exercício, da aba Praticar e das lições (US-901); `bestBpm` (US-603, opcional) guarda o maior BPM com "consegui" por treino, e a chave é formada pela tônica, escala e figura, para o mesmo treino em Praticar e numa lição dividir o recorde; `streak` e `score` (US-905, opcionais) guardam a sequência e os pontos, 10 por acerto. `streak.lastDay` é o último dia que valeu, e `streak.today` conta as respostas do dia até ele valer (decisão 45); depois disso, sai do documento. Zerar a sequência não grava nada: `streakOn` compara `lastDay` com o dia de hoje ao mostrar. Um `streak` ou `score` ilegível recomeça do zero, sem levar as lições junto. `settings` guarda só o que o usuário escolheu (US-306, US-307, volume e seletor de instrumento): um campo ausente ou com valor desconhecido usa o padrão do app.
 
 ### 4.4 Digitação de acorde (dado curado)
 Digitações ficam em `content/voicings/`, escritas à mão (decisão do PO), e são validadas contra `core/chord` por teste.

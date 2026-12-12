@@ -246,6 +246,26 @@ describe('App, closed and opened again (US-901)', () => {
     });
   });
 
+  it('keeps the streak and the points (US-905)', async () => {
+    const { storage } = createInMemoryPlatform();
+    await open(storage);
+    fireEvent.click(screen.getByRole('tab', { name: 'Praticar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Treino com metrônomo: escala maior' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Começar a rodada' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Consegui' }));
+    expect(screen.getByText('1 de 10 respostas')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Lições' }));
+    fireEvent.click(screen.getByRole('button', { name: 'O alfabeto musical' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Concluir lição' }));
+    await waitFor(async () => expect((await saved(storage)).streak?.current).toBe(1));
+    expect((await saved(storage)).score).toEqual({ total: 10 });
+
+    await open(storage);
+    expect(screen.getByText('1 dia')).toBeInTheDocument();
+    expect(screen.getByText('Já conta ✓')).toBeInTheDocument();
+  });
+
   it('says so, and goes on working, when the browser refuses to save', async () => {
     const { storage } = createInMemoryPlatform();
     const full = { ...storage, set: () => Promise.reject(new StorageError('Full')) };
