@@ -174,7 +174,7 @@ O arquivo fica em `content/lessons/<id>.json` e o texto em `content/lessons/mark
   "completedLessons": ["beginner-tones-semitones"],
   "exerciseStats": { "find-note": { "attempts": 120, "correct": 97 } },
   "bestBpm": { "major-scale-8th": 92 },
-  "streak": { "current": 4, "lastDay": "2026-12-03" },
+  "streak": { "current": 4, "lastDay": "2026-12-03", "today": { "day": "2026-12-04", "answers": 6 } },
   "score": { "total": 1240 },
   "settings": {
     "notationStyle": "letters",
@@ -184,7 +184,7 @@ O arquivo fica em `content/lessons/<id>.json` e o texto em `content/lessons/mark
   }
 }
 ```
-O campo `schemaVersion` permite migrar dados no futuro; campo novo e opcional não muda a versão, e um campo que o app não conhece é mantido ao salvar. `exerciseStats` conta as respostas por tipo de exercício, da aba Praticar e das lições (US-901); `bestBpm` é da US-603; `streak` e `score` são do R1 (US-905). `settings` guarda só o que o usuário escolheu (US-306, US-307, volume e seletor de instrumento): um campo ausente ou com valor desconhecido usa o padrão do app.
+O campo `schemaVersion` permite migrar dados no futuro; campo novo e opcional não muda a versão, e um campo que o app não conhece é mantido ao salvar. `exerciseStats` conta as respostas por tipo de exercício, da aba Praticar e das lições (US-901); `bestBpm` é da US-603; `streak` e `score` são do R1 (US-905); `streak.today` conta as respostas do dia, até ele valer para a sequência (decisão 45). `settings` guarda só o que o usuário escolheu (US-306, US-307, volume e seletor de instrumento): um campo ausente ou com valor desconhecido usa o padrão do app.
 
 ### 4.4 Digitação de acorde (dado curado)
 Digitações ficam em `content/voicings/`, escritas à mão (decisão do PO), e são validadas contra `core/chord` por teste.
