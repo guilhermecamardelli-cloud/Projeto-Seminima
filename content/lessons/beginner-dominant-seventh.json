@@ -1,0 +1,49 @@
+{
+  "id": "beginner-dominant-seventh",
+  "level": "beginner",
+  "module": 4,
+  "order": 17,
+  "title": "O acorde de sétima dominante",
+  "goal": "Tocar os acordes com 7 e ouvir para onde eles puxam.",
+  "prerequisites": ["beginner-chord-symbols", "beginner-open-chords"],
+  "body": "markdown/beginner-dominant-seventh.md",
+  "visualization": {
+    "type": "chords",
+    "chords": [
+      {
+        "root": "E",
+        "chord": "7"
+      },
+      {
+        "root": "A",
+        "chord": "7"
+      },
+      {
+        "root": "D",
+        "chord": "7"
+      },
+      {
+        "root": "G",
+        "chord": "7"
+      },
+      {
+        "root": "C",
+        "chord": "7"
+      },
+      {
+        "root": "B",
+        "chord": "7"
+      }
+    ],
+    "labels": "degree"
+  },
+  "exercises": [
+    {
+      "title": "Qual é a sétima?",
+      "type": "identify-chord",
+      "params": {
+        "pool": ["major", "7", "maj7", "m7"]
+      }
+    }
+  ]
+}

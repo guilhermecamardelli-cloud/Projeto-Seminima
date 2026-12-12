@@ -1,0 +1,33 @@
+{
+  "id": "beginner-triads",
+  "level": "beginner",
+  "module": 4,
+  "order": 13,
+  "title": "Tríades: maior e menor",
+  "goal": "Reconhecer um acorde maior e um menor pela 3ª.",
+  "prerequisites": ["beginner-intervals", "beginner-scale-degrees"],
+  "body": "markdown/beginner-triads.md",
+  "visualization": {
+    "type": "chords",
+    "chords": [
+      {
+        "root": "A",
+        "chord": "major"
+      },
+      {
+        "root": "A",
+        "chord": "minor"
+      }
+    ],
+    "labels": "degree"
+  },
+  "exercises": [
+    {
+      "title": "Terças e quintas",
+      "type": "identify-interval",
+      "params": {
+        "pool": ["m3", "M3", "d5", "P5"]
+      }
+    }
+  ]
+}

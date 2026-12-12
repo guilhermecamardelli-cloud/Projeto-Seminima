@@ -69,7 +69,9 @@ export function LessonsView(props: LessonsViewProps) {
           </p>
         )}
         <LessonText blocks={lesson.text} notation={shared.notation} />
-        {lesson.visualization && <LessonVisual visualization={lesson.visualization} {...shared} />}
+        {lesson.visualization && (
+          <LessonVisual key={lesson.id} visualization={lesson.visualization} {...shared} />
+        )}
 
         {lesson.exercises.length > 0 && (
           <section aria-labelledby="lesson-exercises" className={styles.exercises}>

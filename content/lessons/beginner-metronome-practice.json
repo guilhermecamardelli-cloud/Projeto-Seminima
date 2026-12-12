@@ -1,0 +1,42 @@
+{
+  "id": "beginner-metronome-practice",
+  "level": "beginner",
+  "module": 5,
+  "order": 21,
+  "title": "Prática com metrônomo",
+  "goal": "Usar o metrônomo para ganhar velocidade sem perder a limpeza.",
+  "prerequisites": ["beginner-note-values"],
+  "body": "markdown/beginner-metronome-practice.md",
+  "visualization": {
+    "type": "scale",
+    "root": "C",
+    "scale": "major",
+    "frets": [2, 5]
+  },
+  "exercises": [
+    {
+      "title": "Escala maior em colcheias",
+      "type": "metronome-drill",
+      "params": {
+        "root": "C",
+        "scale": "major",
+        "value": "eighth",
+        "startBpm": 60,
+        "step": 5,
+        "frets": [2, 5]
+      }
+    },
+    {
+      "title": "Pentatônica menor em semicolcheias",
+      "type": "metronome-drill",
+      "params": {
+        "root": "A",
+        "scale": "minor-pentatonic",
+        "value": "sixteenth",
+        "startBpm": 40,
+        "step": 5,
+        "frets": [5, 8]
+      }
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "beginner-building-triads",
+  "level": "beginner",
+  "module": 4,
+  "order": 15,
+  "title": "Como se constrói uma tríade",
+  "goal": "Montar uma tríade sobre qualquer nota de uma escala.",
+  "prerequisites": ["beginner-triads", "beginner-major-scale"],
+  "body": "markdown/beginner-building-triads.md",
+  "visualization": {
+    "type": "chords",
+    "chords": [
+      {
+        "root": "C",
+        "chord": "major"
+      },
+      {
+        "root": "D",
+        "chord": "minor"
+      },
+      {
+        "root": "E",
+        "chord": "minor"
+      }
+    ],
+    "labels": "degree"
+  },
+  "exercises": [
+    {
+      "title": "Os quatro tipos de tríade",
+      "type": "identify-chord",
+      "params": {
+        "pool": ["major", "minor", "diminished", "augmented"]
+      }
+    }
+  ]
+}

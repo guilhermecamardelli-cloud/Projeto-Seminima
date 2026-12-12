@@ -1,0 +1,63 @@
+{
+  "id": "beginner-open-chords",
+  "level": "beginner",
+  "module": 4,
+  "order": 14,
+  "title": "Acordes abertos",
+  "goal": "Montar os primeiros nove acordes, com os dedos certos.",
+  "prerequisites": ["beginner-triads", "beginner-low-string-notes"],
+  "body": "markdown/beginner-open-chords.md",
+  "visualization": {
+    "type": "chords",
+    "chords": [
+      {
+        "root": "E",
+        "chord": "minor"
+      },
+      {
+        "root": "E",
+        "chord": "major"
+      },
+      {
+        "root": "A",
+        "chord": "minor"
+      },
+      {
+        "root": "A",
+        "chord": "major"
+      },
+      {
+        "root": "D",
+        "chord": "major"
+      },
+      {
+        "root": "D",
+        "chord": "minor"
+      },
+      {
+        "root": "C",
+        "chord": "major"
+      },
+      {
+        "root": "G",
+        "chord": "major"
+      },
+      {
+        "root": "F",
+        "chord": "major"
+      }
+    ],
+    "labels": "finger"
+  },
+  "exercises": [
+    {
+      "title": "A raiz nas cordas 6, 5 e 4",
+      "type": "find-note",
+      "params": {
+        "strings": [6, 5, 4],
+        "notes": "natural",
+        "maxFret": 3
+      }
+    }
+  ]
+}

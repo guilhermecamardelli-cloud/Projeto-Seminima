@@ -1,0 +1,37 @@
+{
+  "id": "beginner-chord-symbols",
+  "level": "beginner",
+  "module": 4,
+  "order": 16,
+  "title": "Ler cifras",
+  "goal": "Saber que notas uma cifra pede, sem ter decorado o acorde.",
+  "prerequisites": ["beginner-building-triads"],
+  "body": "markdown/beginner-chord-symbols.md",
+  "visualization": {
+    "type": "chords",
+    "chords": [
+      {
+        "root": "A",
+        "chord": "major"
+      },
+      {
+        "root": "A",
+        "chord": "minor"
+      },
+      {
+        "root": "A",
+        "chord": "7"
+      }
+    ],
+    "labels": "degree"
+  },
+  "exercises": [
+    {
+      "title": "Maior, menor, 7 e 7M",
+      "type": "identify-chord",
+      "params": {
+        "pool": ["major", "minor", "7", "maj7"]
+      }
+    }
+  ]
+}

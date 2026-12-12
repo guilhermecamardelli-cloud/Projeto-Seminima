@@ -1,0 +1,23 @@
+{
+  "id": "beginner-one-four-five",
+  "level": "beginner",
+  "module": 4,
+  "order": 18,
+  "title": "Primeira progressão: I–IV–V",
+  "goal": "Achar e tocar os três acordes principais de uma tonalidade maior.",
+  "prerequisites": ["beginner-open-chords", "beginner-building-triads"],
+  "body": "markdown/beginner-one-four-five.md",
+  "visualization": {
+    "type": "progression",
+    "tonic": "G"
+  },
+  "exercises": [
+    {
+      "title": "Do grau 1 ao 4 e ao 5",
+      "type": "identify-interval",
+      "params": {
+        "pool": ["M3", "P4", "P5", "M6"]
+      }
+    }
+  ]
+}
