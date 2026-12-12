@@ -1,7 +1,7 @@
 # 03 — Backlog do Produto
 
 Formato: **ID — Como [persona], quero [ação], para [benefício].** + critérios de aceite (CA).
-Prioridade: **M** = MVP (Release 1), **R2 a R5** = releases posteriores (R2 leitura de tab/partitura e intermediário; R3 desktop; R4 baixo, ouvido, afinador e avançado; R5 piano). Estimativa em pontos (tamanho relativo: 1, 2, 3, 5, 8).
+Prioridade: **M** = MVP (Release 1), **R1.1** = complemento do MVP, antes do R2 (Sprint 8), **R2 a R5** = releases posteriores (R2 leitura de tab/partitura, intermediário e afinador; R3 desktop; R4 baixo, ouvido e avançado; R5 piano). Estimativa em pontos (tamanho relativo: 1, 2, 3, 5, 8).
 
 ---
 
@@ -65,6 +65,16 @@ Base de tudo. Sem interface.
 **US-307 (M, 2)** — Como Guilherme, quero **trocar o visual do app** entre **Compasso** (grid modular) e **Madeira** (orgânico) com uma chave, para estudar no clima que eu preferir.
 - CA: a chave troca o visual inteiro (cores, letra, formas e desenho do braço) sem perder as escolhas da tela; padrão Compasso; substitui o modo claro/escuro; contraste adequado e layout usável a partir de 360 px nos dois; vale enquanto o app está aberto (salvar a escolha fica na US-901).
 
+**US-308 (R1.1, 3)** — Como Guilherme, quero um **metrônomo clássico** no visual Madeira, com pêndulo e peso, para estudar no clima de um metrônomo de verdade.
+- CA: só no visual Madeira; o Compasso continua com o painel atual; o pêndulo oscila no andamento escolhido e acompanha o relógio do som, sem sair do tempo depois de alguns minutos; o peso sobe e desce conforme o BPM; a escala mostra os nomes de andamento (por exemplo, Andante e Allegro); os controles da US-402 continuam disponíveis e acessíveis por teclado e leitor de tela; com "reduzir movimento" ligado no aparelho, o pêndulo não balança e o tempo é indicado de outra forma; usável a partir de 360 px; desenho original, sem marca nem cópia de um produto (ADR-0009).
+
+**US-309 (M, 3)** — Como Guilherme, quero **marcar notas livremente no braço e ouvir**, sem ser um exercício, para experimentar ideias minhas.
+- CA: no Explorar, um modo livre, sem pergunta, correção nem pontuação; marco **uma, duas ou mais notas**, sem limite de quantidade, em qualquer corda e casa; tocar de novo numa nota marcada a desmarca, e um botão limpa todas; ouço as notas **juntas** ou **uma por uma**, na ordem em que marquei; várias notas na mesma corda são permitidas: tocam nos dois modos, e no modo "juntas" um aviso diz que o instrumento não faz isso; exemplo: corda 5 casa 5 com corda 4 casa 7 soa como o D5 (Ré e Lá); os nomes seguem a notação escolhida; funciona na guitarra e no violão; trocar de aba ou de visual não apaga as marcas.
+
+**US-310 (R1.1, 8)** — Como Guilherme, quero **montar uma sequência** com as notas que eu marcar, para criar power chords em série, riffs e frases. Amplia a US-309.
+- CA: cada passo tem **uma, duas ou mais notas** marcadas livremente no braço, e a mesma sequência pode misturar passos de tamanhos diferentes; acrescento, edito, troco de ordem, duplico e apago passos; toco a sequência inteira num andamento escolhido, uma vez ou em repetição, com o passo atual destacado no braço; posso tocar junto com o metrônomo, no mesmo tempo; salvo com um nome, e a sequência continua no dispositivo ao fechar o navegador; o `AudioEngine` passa a tocar uma sequência de grupos de notas; os dados da sequência não dependem da tela, para aparecerem como tablatura no R2 (US-701).
+- A definir no planejamento: a duração de cada passo (igual para todos ou escolhida por passo) e a pausa. Se passar de 8 pontos, dividir em montar/tocar e salvar.
+
 ---
 
 ## Épico E4 — Áudio
@@ -74,7 +84,10 @@ Base de tudo. Sem interface.
 **US-402 (M, 3)** — Quero um **metrônomo** com BPM ajustável e compasso.
 - CA: 30–240 BPM; acento no tempo 1; sem atraso audível perceptível.
 
-**US-403 (R4, 8)** — Quero **afinador** e detecção de nota pelo microfone.
+**US-405 (R2, 5)** — Como Guilherme, quero um **afinador** simples pelo microfone, para afinar o instrumento antes de estudar.
+- CA: mostra a nota ouvida e se está baixa, afinada ou alta, para as cordas do instrumento escolhido; pede o microfone só quando abro o afinador e o desliga ao sair; nenhum áudio é gravado nem enviado; sem microfone ou sem permissão, um aviso explica. Depende do SP-03.
+
+**US-403 (R4, 3)** — Quero que os **exercícios reconheçam a nota** que eu toco, pelo microfone. Usa a detecção da US-405.
 **US-404 (R4, 5)** — Quero **base de acompanhamento** (progressões) para tocar junto.
 
 ---
@@ -165,5 +178,5 @@ Base de tudo. Sem interface.
 ## Itens técnicos (spikes)
 - **SP-01:** protótipo comparando alphaTab, VexFlow e OSMD para tab/partitura (tempo: 1 sprint curto).
 - **SP-02:** medir latência de áudio em celular e desktop com Web Audio.
-- **SP-03:** avaliar detecção de altura (YIN/autocorrelação) para afinador.
+- **SP-03:** avaliar detecção de altura (YIN/autocorrelação) para o afinador (US-405), antes dele, no R2.
 - **SP-04:** protótipo de empacotamento desktop comparando Electron e Tauri (suporte a Web Audio e Web MIDI, latência, tamanho, assinatura/instalador, esforço de manutenção). Define o ADR-0007.

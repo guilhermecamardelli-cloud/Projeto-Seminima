@@ -63,12 +63,23 @@ Registro das respostas do PO (Guilherme) à lista de dúvidas, em 04/12/2026. Ca
 | 37 | Pré-requisitos | **Só sugerem**: toda lição abre, e a lição avisa quais sugeridas antes ainda não foram concluídas. | US-501, arquitetura §3.6 |
 | 38 | Texto das lições | Um **subconjunto de Markdown** lido pelo próprio app (parágrafos, subtítulos, listas, negrito, itálico e marcadores de nota e acorde), sem dependência nova e sem HTML. | Arquitetura §3.3 |
 
+### Ideias do PO depois do Sprint 6 (12/12/2026)
+
+| # | Tema | Decisão | Onde se reflete |
+|---|---|---|---|
+| 39 | Notas livres no braço | O Explorar ganha um modo em que o usuário marca **uma, duas ou mais notas livremente, sem exercício**, e ouve juntas ou uma por uma. Entra no **Sprint 7**. | US-309, roadmap |
+| 40 | Sequências do usuário | O usuário monta, toca e salva sequências de passos com uma ou mais notas cada (power chords, riffs, frases). Entra no **Sprint 8**. | US-310, roadmap |
+| 41 | Sprint 8 (R1.1) | Um sprint a mais, antes do R2, com as sequências e o metrônomo clássico. O **marco do MVP continua no fim do S7**; a tablatura e a partitura começam um sprint mais tarde. | Roadmap |
+| 42 | Metrônomo clássico | O visual **Madeira** ganha um metrônomo de pêndulo, com desenho original; o Compasso mantém o painel atual. | US-308 |
+| 43 | Afinador | Uma versão simples **sobe do R4 para o R2** (US-405, 5 pontos). Reconhecer a nota tocada nos exercícios continua no R4 (US-403, agora com 3 pontos). | Backlog, roadmap |
+
 ## Consequência no roadmap
 Com o violão no MVP e a leitura antecipada, os releases foram reordenados:
 - **R1** MVP web: guitarra elétrica + violão, nível iniciante.
-- **R2** Leitura: tablatura, partitura, abrir Guitar Pro e MusicXML, intermediário, técnicas.
+- **R1.1** Sequências montadas no braço e metrônomo clássico (decisões 40 a 42).
+- **R2** Leitura: tablatura, partitura, abrir Guitar Pro e MusicXML, intermediário, técnicas, afinador.
 - **R3** Desktop (macOS e Windows), com arquivos nativos e MIDI.
-- **R4** Baixo, afinações, ouvido, afinador, acompanhamento, avançado.
+- **R4** Baixo, afinações, ouvido, detecção de nota nos exercícios, acompanhamento, avançado.
 - **R5** Piano/teclado e exportação de progresso.
 
 O desktop passou do R2 para o R3 por causa da leitura antecipada. Se preferir o desktop antes, inverta R2 e R3 em `04-roadmap.md`; nada na arquitetura depende da ordem.
