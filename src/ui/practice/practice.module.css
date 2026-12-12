@@ -19,6 +19,11 @@
   list-style: none;
 }
 
+/* Each card fills its row, so that a title in two lines does not leave the others shorter. */
+.list > li {
+  display: flex;
+}
+
 .choice {
   width: 100%;
   min-height: 4.5rem;
