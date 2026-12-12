@@ -4,13 +4,14 @@ import type { ChordVoicing } from '../../core/fretboard/index.ts';
 import type { InstrumentDefinition } from '../../core/instrument/index.ts';
 import type { NotationStyle } from '../../core/notation/index.ts';
 import { LEVELS, type Curriculum, type Lesson } from '../../lessons/lessons.ts';
+import type { DrillRecords } from '../practice/drill-player.tsx';
 import { ExercisePlayer } from '../practice/exercise-player.tsx';
 import { t } from '../strings.ts';
 import { LessonText } from './lesson-text.tsx';
 import { LessonVisual } from './lesson-visual.tsx';
 import styles from './lessons.module.css';
 
-interface LessonsViewProps {
+interface LessonsViewProps extends DrillRecords {
   readonly curriculum: Curriculum;
   /** Ids of the lessons concluded. Kept and saved by the App. */
   readonly completed: ReadonlySet<string>;

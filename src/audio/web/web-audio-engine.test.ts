@@ -271,6 +271,84 @@ describe('the metronome', () => {
     expect(times).toEqual([0.03, 5.03]);
   });
 
+  describe('for some measures', () => {
+    it('stops by itself, and tells when the last measure is over', async () => {
+      const { engine, advance, clicks, context } = running();
+      const beats: string[] = [];
+      let end: { finished: boolean; at: number } | undefined;
+      const done = engine
+        .playMeasures(at(120, { timeSignature: '2/4' }), 2, (measure, beat) =>
+          beats.push(`${measure}.${beat}`),
+        )
+        .then((finished) => (end = { finished, at: context.currentTime - 10 }));
+      advance(1.9);
+      await Promise.resolve();
+      expect(end).toBeUndefined(); // the last beat is still sounding
+      advance(0.15);
+      await done;
+      expect(end?.finished).toBe(true);
+      expect(end?.at).toBeGreaterThanOrEqual(2.03);
+      advance(2);
+      expect(clicks().map(({ time }) => time)).toEqual([0.03, 0.53, 1.03, 1.53]);
+      expect(clicks().map(({ gain }) => gain)).toEqual([0.5, 0.3, 0.5, 0.3]);
+      expect(beats).toEqual(['1.1', '1.2', '2.1', '2.2']);
+    });
+
+    it('tells of a beat when it sounds, not when it is booked', () => {
+      const { engine, advance } = running();
+      const onBeat = vi.fn();
+      void engine.playMeasures(at(60, { subdivision: 2 }), 1, onBeat);
+      expect(onBeat).not.toHaveBeenCalled();
+      advance(0.95); // the click at 1.03 is booked already
+      expect(onBeat.mock.calls).toEqual([[1, 1]]);
+      advance(0.1);
+      expect(onBeat.mock.calls).toEqual([
+        [1, 1],
+        [1, 2],
+      ]);
+    });
+
+    it('goes on while the user hears a note, and ends with stop', async () => {
+      const { engine, advance, sources } = running();
+      const done = engine.playMeasures(at(120), 1);
+      advance(0.2);
+      engine.playTogether(pitches('A2'));
+      advance(0.5);
+      const before = sources.length;
+      expect(before).toBe(3); // two clicks and the note
+      engine.stop();
+      await expect(done).resolves.toBe(false);
+      advance(2);
+      expect(sources).toHaveLength(before);
+    });
+
+    it('takes the place of the metronome, and tells it', () => {
+      const { engine, advance, clicks } = running();
+      const onReplaced = vi.fn();
+      engine.startMetronome(at(60), onReplaced);
+      advance(0.5);
+      void engine.playMeasures(at(120, { timeSignature: '2/4' }), 1);
+      expect(onReplaced).toHaveBeenCalledTimes(1);
+      advance(3);
+      expect(clicks().map(({ time }) => time)).toEqual([0.03, 0.53, 1.03]);
+    });
+
+    it('gives its place to the metronome', async () => {
+      const { engine, advance, clicks } = running();
+      const done = engine.playMeasures(at(120), 1);
+      advance(0.2);
+      engine.startMetronome(at(60));
+      await expect(done).resolves.toBe(false);
+      advance(6);
+      expect(clicks().length).toBeGreaterThan(6);
+    });
+
+    it('rejects a tempo that is not one', () => {
+      const { engine } = running();
+      expect(() => void engine.playMeasures(at(0), 1)).toThrow();
+    });
+  });
+
   it('rejects a tempo that is not one', () => {
     const { engine } = running();
     expect(() => engine.startMetronome(at(0))).toThrow();

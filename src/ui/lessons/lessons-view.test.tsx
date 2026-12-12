@@ -113,12 +113,15 @@ function renderLessons(notation: NotationStyle = 'letters', completed = new Set<
     stop: vi.fn(),
     startMetronome: vi.fn(),
     stopMetronome: vi.fn(),
+    playMeasures: vi.fn<AudioEngine['playMeasures']>(() => Promise.resolve(true)),
     setVolume: vi.fn(),
   };
   const onComplete = vi.fn<(id: string) => void>();
   render(
     <LessonsView
       onAnswer={vi.fn()}
+      bestBpm={{}}
+      onGoodRound={vi.fn()}
       curriculum={curriculum}
       completed={completed}
       onComplete={onComplete}
@@ -153,6 +156,8 @@ describe('LessonsView', () => {
     render(
       <LessonsView
         onAnswer={vi.fn()}
+        bestBpm={{}}
+        onGoodRound={vi.fn()}
         curriculum={{ modules: [], lessons: [] }}
         completed={new Set()}
         onComplete={vi.fn()}

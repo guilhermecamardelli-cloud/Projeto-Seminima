@@ -6,6 +6,7 @@ import {
   identifyChord,
   identifyInterval,
   identifyScale,
+  metronomeDrill,
   type ExerciseContext,
   type IdentifyExercise,
 } from '../../exercises/index.ts';
@@ -45,6 +46,12 @@ function askMany(exercise: LessonExercise, context: ExerciseContext) {
       previous = findNote.generate(exercise.params, context, previous);
       expect(findNote.explain(previous, context).positions.length).toBeGreaterThan(0);
     }
+    return;
+  }
+  if (exercise.type === 'metronome-drill') {
+    const { params } = exercise;
+    expect(metronomeDrill.firstRound(params).measures).toBeGreaterThan(0);
+    expect(params.frets?.[1] ?? 0).toBeLessThanOrEqual(context.instrument.frets);
     return;
   }
   const engine = IDENTIFY[exercise.type]!;

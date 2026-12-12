@@ -1,23 +1,12 @@
 import { z } from 'zod';
 import { CHORD_TYPES } from '../core/chord/index.ts';
-import { parseNote, type Note } from '../core/pitch/index.ts';
 import { SCALE_TYPES } from '../core/scale/index.ts';
 import { InvalidContentError } from './errors.ts';
-import { exerciseSchema, intervalName, kebabId } from './exercise-spec.ts';
+import { exerciseSchema, fretRange, intervalName, kebabId, noteName } from './exercise-spec.ts';
 import { InvalidLessonTextError, parseLessonText, type Block } from './lesson-text.ts';
 
 export const LEVELS = ['beginner', 'intermediate', 'advanced'] as const;
 export type Level = (typeof LEVELS)[number];
-
-/** A note written in content, like "C#". Becomes a Note when the file is read. */
-const noteName = z.string().transform((text, context): Note => {
-  try {
-    return parseNote(text);
-  } catch {
-    context.addIssue({ code: 'custom', message: `"${text}" is not a note` });
-    return z.NEVER;
-  }
-});
 
 /** What to write on the notes: their names, or their degrees from the root. */
 const labels = z.enum(['name', 'degree']);
@@ -30,10 +19,7 @@ const visualizationSchema = z.discriminatedUnion('type', [
     scale: z.enum(SCALE_TYPES),
     labels: labels.default('name'),
     /** Only between these frets, both included: the scale in one position. */
-    frets: z
-      .tuple([z.int().nonnegative(), z.int().nonnegative()])
-      .refine(([from, to]) => from <= to, 'the first fret must not be after the last')
-      .optional(),
+    frets: fretRange.optional(),
     /** Only box 1 of a pentatonic scale (US-305). */
     box: z.literal(true).optional(),
   }),

@@ -4,10 +4,11 @@ import type { InstrumentDefinition } from '../../core/instrument/index.ts';
 import type { NotationStyle } from '../../core/notation/index.ts';
 import type { PracticeExercise } from '../../lessons/practice.ts';
 import { t } from '../strings.ts';
+import type { DrillRecords } from './drill-player.tsx';
 import { ExercisePlayer } from './exercise-player.tsx';
 import styles from './practice.module.css';
 
-interface PracticeViewProps {
+interface PracticeViewProps extends DrillRecords {
   readonly exercises: readonly PracticeExercise[];
   readonly instrument: InstrumentDefinition;
   readonly notation: NotationStyle;
@@ -21,6 +22,7 @@ interface PracticeViewProps {
 /** The Practice tab (decision 28): the list of exercises, or the one being played. */
 export function PracticeView(props: PracticeViewProps) {
   const { exercises, instrument, notation, audio, onAnswer, random = Math.random } = props;
+  const { bestBpm, onGoodRound } = props;
   const [chosenId, setChosenId] = useState<string>();
   const chosen = exercises.find(({ id }) => id === chosenId);
 
@@ -36,6 +38,8 @@ export function PracticeView(props: PracticeViewProps) {
         audio={audio}
         random={random}
         onAnswer={onAnswer}
+        bestBpm={bestBpm}
+        onGoodRound={onGoodRound}
         onBack={() => setChosenId(undefined)}
         backText={t('practice.back')}
       />

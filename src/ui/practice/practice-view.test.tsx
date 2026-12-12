@@ -15,6 +15,7 @@ function renderPractice(notation: NotationStyle = 'letters', chance = 0) {
     stop: vi.fn(),
     startMetronome: vi.fn(),
     stopMetronome: vi.fn(),
+    playMeasures: vi.fn<AudioEngine['playMeasures']>(() => Promise.resolve(true)),
     setVolume: vi.fn(),
   };
   const guitar = loadInstruments().find(({ id }) => id === 'guitar-6-standard')!;
@@ -22,6 +23,8 @@ function renderPractice(notation: NotationStyle = 'letters', chance = 0) {
   render(
     <PracticeView
       onAnswer={onAnswer}
+      bestBpm={{}}
+      onGoodRound={vi.fn()}
       exercises={loadPracticeExercises()}
       instrument={guitar}
       notation={notation}
@@ -54,6 +57,8 @@ describe('PracticeView', () => {
       'Escalas: maior, menor, pentatônicas e blues',
       'Tríades: maior, menor, diminuta e aumentada',
       'Acordes com sétima',
+      'Treino com metrônomo: escala maior',
+      'Treino com metrônomo: pentatônica menor',
     ]);
   });
 

@@ -8,6 +8,7 @@ import {
   EMPTY_PROGRESS,
   NewerProgressError,
   recordAnswer,
+  recordGoodRound,
   startProgress,
   UnreadableProgressError,
 } from './index.ts';
@@ -27,6 +28,14 @@ describe('the changes to the progress', () => {
       'find-note': { attempts: 2, correct: 1 },
       'identify-scale': { attempts: 1, correct: 0 },
     });
+  });
+
+  it('keeps the best tempo of each drill', () => {
+    let progress = recordGoodRound(EMPTY_PROGRESS, 'C-major-eighth', 80);
+    progress = recordGoodRound(progress, 'C-major-eighth', 65);
+    progress = recordGoodRound(progress, 'A-blues-eighth', 60);
+    expect(progress.bestBpm).toEqual({ 'C-major-eighth': 80, 'A-blues-eighth': 60 });
+    expect(recordGoodRound(progress, 'C-major-eighth', 85).bestBpm?.['C-major-eighth']).toBe(85);
   });
 
   it('changes one setting and keeps the others', () => {
@@ -49,6 +58,7 @@ describe('ProgressRepository', () => {
     const { storage, repository } = setup();
     let progress = completeLesson(EMPTY_PROGRESS, 'beginner-intervals');
     progress = recordAnswer(progress, 'find-note', true);
+    progress = recordGoodRound(progress, 'C-major-eighth', 80);
     progress = changeSettings(progress, {
       notationStyle: 'solfege',
       instrumentId: 'classical-nylon-standard',

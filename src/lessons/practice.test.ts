@@ -24,6 +24,8 @@ describe('loadPracticeExercises', () => {
       'identify-scale-basic',
       'identify-chord-triads',
       'identify-chord-sevenths',
+      'metronome-drill-major',
+      'metronome-drill-minor-pentatonic',
     ]);
   });
 });
@@ -34,7 +36,30 @@ const identify = (type: string, pool: unknown) => ({
   params: { pool },
 });
 
+const drill = {
+  ...exercise,
+  type: 'metronome-drill',
+  params: { root: 'C', scale: 'major', value: 'eighth', startBpm: 60, step: 5 },
+};
+
 describe('parsePracticeExercise', () => {
+  it('accepts a metronome drill and reads its root', () => {
+    expect(parsePracticeExercise(PATH, drill).params).toEqual({
+      ...drill.params,
+      root: { letter: 'C', accidental: 0 },
+    });
+  });
+
+  it.each([
+    ['a root that is not a note', { root: 'H' }, /"H" is not a note/],
+    ['a tempo below the metronome', { startBpm: 20 }, /startBpm/],
+    ['a step that does not go up', { step: 0 }, /step/],
+    ['frets in the wrong order', { frets: [5, 2] }, /first fret/],
+  ])('rejects a metronome drill with %s', (_, change, message) => {
+    const data = { ...drill, params: { ...drill.params, ...change } };
+    expect(() => parsePracticeExercise(PATH, data)).toThrow(message);
+  });
+
   it.each([
     ['identify-interval', ['m3', 'M3', 'P4', 'P5']],
     ['identify-scale', ['major', 'natural-minor', 'blues', 'minor-pentatonic']],

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { AudioEngine } from '../../audio/index.ts';
 import { MetronomePanel } from './metronome-panel.tsx';
@@ -10,6 +10,7 @@ function renderPanel() {
     stop: vi.fn(),
     startMetronome: vi.fn<AudioEngine['startMetronome']>(),
     stopMetronome: vi.fn(),
+    playMeasures: vi.fn<AudioEngine['playMeasures']>(() => Promise.resolve(true)),
     setVolume: vi.fn(),
   };
   const view = render(<MetronomePanel audio={audio} />);
@@ -24,7 +25,7 @@ describe('MetronomePanel', () => {
     expect(audio.startMetronome).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole('button', { name: 'Iniciar' }));
-    expect(audio.startMetronome).toHaveBeenLastCalledWith({
+    expect(audio.startMetronome.mock.lastCall?.[0]).toEqual({
       bpm: 80,
       timeSignature: '4/4',
       subdivision: 1,
@@ -52,10 +53,10 @@ describe('MetronomePanel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Iniciar' }));
 
     fireEvent.click(screen.getByRole('button', { name: 'Mais rápido' }));
-    expect(audio.startMetronome).toHaveBeenLastCalledWith(expect.objectContaining({ bpm: 81 }));
+    expect(audio.startMetronome.mock.lastCall?.[0]).toMatchObject({ bpm: 81 });
     fireEvent.click(screen.getByRole('radio', { name: '3/4' }));
     fireEvent.click(screen.getByRole('radio', { name: '2' }));
-    expect(audio.startMetronome).toHaveBeenLastCalledWith({
+    expect(audio.startMetronome.mock.lastCall?.[0]).toEqual({
       bpm: 81,
       timeSignature: '3/4',
       subdivision: 2,
@@ -68,9 +69,19 @@ describe('MetronomePanel', () => {
     fireEvent.click(screen.getByRole('radio', { name: '2/4' }));
     expect(audio.startMetronome).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Iniciar' }));
-    expect(audio.startMetronome).toHaveBeenLastCalledWith(
-      expect.objectContaining({ bpm: 79, timeSignature: '2/4' }),
-    );
+    expect(audio.startMetronome.mock.lastCall?.[0]).toMatchObject({
+      bpm: 79,
+      timeSignature: '2/4',
+    });
+  });
+
+  it('shows that it stopped when an exercise takes its place', () => {
+    const { audio } = renderPanel();
+    fireEvent.click(screen.getByRole('button', { name: 'Iniciar' }));
+    act(() => audio.startMetronome.mock.lastCall?.[1]?.());
+    expect(screen.getByRole('button', { name: 'Iniciar' })).toBeInTheDocument();
+    // It did not stop the exercise.
+    expect(audio.stopMetronome).not.toHaveBeenCalled();
   });
 
   it('stops the metronome when it leaves the screen', () => {

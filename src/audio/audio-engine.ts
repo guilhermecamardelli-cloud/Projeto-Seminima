@@ -18,13 +18,24 @@ export interface AudioEngine {
   playTogether(pitches: readonly Pitch[]): void;
   /** Plays one pitch after the other. Resolves at the end, or when something stops it. */
   playSequence(pitches: readonly Pitch[], secondsPerNote: number): Promise<void>;
-  /** Stops the notes. The metronome goes on. */
+  /** Stops the notes and playMeasures. The metronome goes on. */
   stop(): void;
   /**
    * Starts the metronome, or changes the one that is playing from its next click: a new tempo
-   * keeps the count, a new time signature or subdivision starts a new measure.
+   * keeps the count, a new time signature or subdivision starts a new measure. onReplaced is
+   * called when playMeasures takes its place.
    */
-  startMetronome(settings: MetronomeSettings): void;
+  startMetronome(settings: MetronomeSettings, onReplaced?: () => void): void;
+  /**
+   * Plays the metronome for some measures only, in place of one that is playing. onBeat tells
+   * of each beat as it sounds, both numbers from 1. Resolves at the end of the last measure
+   * with true, or with false when something stops it before.
+   */
+  playMeasures(
+    settings: MetronomeSettings,
+    measures: number,
+    onBeat?: (measure: number, beat: number) => void,
+  ): Promise<boolean>;
   stopMetronome(): void;
   /** From 0 (silent) to 1, for the notes and the metronome. */
   setVolume(volume: number): void;

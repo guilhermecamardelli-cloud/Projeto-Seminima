@@ -2,10 +2,11 @@ import type { AudioEngine } from '../../audio/index.ts';
 import type { InstrumentDefinition } from '../../core/instrument/index.ts';
 import type { NotationStyle } from '../../core/notation/index.ts';
 import type { ExerciseSpec } from '../../lessons/exercise-spec.ts';
+import { DrillPlayer, type DrillRecords } from './drill-player.tsx';
 import { FindNotePlayer } from './find-note-player.tsx';
 import { IdentifyPlayer } from './identify-player.tsx';
 
-interface ExercisePlayerProps {
+interface ExercisePlayerProps extends DrillRecords {
   readonly title: string;
   readonly exercise: ExerciseSpec;
   readonly instrument: InstrumentDefinition;
@@ -18,8 +19,13 @@ interface ExercisePlayerProps {
 }
 
 /** Plays any exercise of content, from Practice or from a lesson (06-arquitetura §3.6). */
-export function ExercisePlayer({ exercise, onAnswer, ...rest }: ExercisePlayerProps) {
+export function ExercisePlayer(allProps: ExercisePlayerProps) {
+  const { exercise, onAnswer, bestBpm, onGoodRound, ...rest } = allProps;
   const props = { ...rest, onAnswer: (correct: boolean) => onAnswer(exercise.type, correct) };
   if (exercise.type === 'find-note') return <FindNotePlayer params={exercise.params} {...props} />;
+  if (exercise.type === 'metronome-drill') {
+    const records = { bestBpm, onGoodRound };
+    return <DrillPlayer params={exercise.params} {...records} {...props} />;
+  }
   return <IdentifyPlayer exercise={exercise} {...props} />;
 }

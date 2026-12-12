@@ -1,0 +1,14 @@
+{
+  "id": "metronome-drill-major",
+  "order": 9,
+  "title": "Treino com metrônomo: escala maior",
+  "type": "metronome-drill",
+  "params": {
+    "root": "C",
+    "scale": "major",
+    "value": "eighth",
+    "startBpm": 60,
+    "step": 5,
+    "frets": [2, 5]
+  }
+}
