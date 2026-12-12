@@ -1,7 +1,9 @@
 /// <reference types="vitest/config" />
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
+import { VitePWA } from 'vite-plugin-pwa';
 import { APP_NAME } from './src/config/app.ts';
+import { webManifest } from './src/config/web-manifest.ts';
 
 /** Puts the display name (from src/config/app.ts) into index.html. */
 function appNameInHtml(): Plugin {
@@ -15,9 +17,29 @@ function appNameInHtml(): Plugin {
 // Locally it is '/'.
 const base = process.env['BASE_PATH'] ?? '/';
 
+/**
+ * Installing and offline use (US-1001, ADR-0011). The service worker keeps every file of the
+ * build, and content/ is part of the bundle. A new version is fetched in the background and
+ * used the next time the app opens: the page never reloads by itself in the middle of a lesson.
+ */
+const pwa = VitePWA({
+  injectRegister: 'script-defer',
+  manifest: webManifest(base),
+  workbox: {
+    // Said here because the plugin only sets them for one way of registering. Without them a
+    // new version waits until every tab of the app is closed.
+    skipWaiting: true,
+    clientsClaim: true,
+    globPatterns: ['**/*.{html,js,css,svg,png,woff2}'],
+    // Alphabets that the app does not write in.
+    globIgnores: ['**/*-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese}-*.woff2'],
+    cleanupOutdatedCaches: true,
+  },
+});
+
 export default defineConfig({
   base,
-  plugins: [react(), appNameInHtml()],
+  plugins: [react(), appNameInHtml(), pwa],
   test: {
     projects: [
       {

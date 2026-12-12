@@ -14,7 +14,7 @@ App de aulas de guitarra, **web (PWA) e desktop** (mesma base de código), que e
 - Vitest para testes. ESLint + Prettier.
 - Web Audio API para som; Web MIDI (futuro) para teclado.
 - Persistência inicial: `localStorage`/IndexedDB. Sem backend no MVP.
-- Web: PWA (ADR-0001) publicada no GitHub Pages (ADR-0010).
+- Web: PWA (ADR-0001) publicada no GitHub Pages (ADR-0010), instalável e offline com `vite-plugin-pwa` (ADR-0011).
 - Ferramentas de apoio: Testing Library, Playwright, Zod e dependency-cruiser (ADR-0002).
 - Licença: código MIT; conteúdo de `content/` ainda sem licença (ADR-0009).
 - Desktop: a mesma aplicação web empacotada em um shell desktop (proposta: Electron; ver ADR-0007, decisão final após o spike SP-04). Alvos macOS e Windows, a partir do Release 3.

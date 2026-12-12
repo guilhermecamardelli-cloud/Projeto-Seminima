@@ -17,7 +17,7 @@ seminima/                    # pasta local: "Projeto Semínima"
 │   ├── practice/            # exercícios da aba Praticar, até as lições existirem (JSON)
 │   └── strings/pt-BR.json   # textos da interface
 ├── src/
-│   ├── config/app.ts        # nome de exibição e identificadores centralizados
+│   ├── config/              # app.ts (nome de exibição e identificadores) e web-manifest.ts (instalação)
 │   ├── core/                # teoria musical (TS puro)
 │   │   ├── pitch/ notation/ interval/ rhythm/ scale/ chord/ harmony/ instrument/ fretboard/
 │   ├── exercises/           # motor e tipos de exercício
@@ -30,7 +30,7 @@ seminima/                    # pasta local: "Projeto Semínima"
 ├── tests/
 │   ├── integration/
 │   └── e2e/
-├── public/                  # ícones, manifest PWA
+├── public/                  # favicon e ícones do app (os PNG saem de icons/icon.svg)
 └── package.json
 ```
 Testes unitários ficam ao lado do código: `scale.ts` e `scale.test.ts`.

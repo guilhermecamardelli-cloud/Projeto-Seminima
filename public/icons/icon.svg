@@ -1,0 +1,7 @@
+<!-- The source of the PNG icons: the first beat of the Compasso look. The drawing stays inside
+     the middle 80%, because Android cuts the maskable icon into other shapes. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" fill="#ff8a1f"/>
+  <circle cx="220" cy="325" r="82" fill="#111827"/>
+  <rect x="275" y="130" width="27" height="195" fill="#111827"/>
+</svg>

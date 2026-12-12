@@ -220,7 +220,7 @@ Campos: `order` (posição na lista), `title` e o par `type`/`params`, validado 
 5. `AudioEngine` converte `Pitch` em frequência e agenda a reprodução.
 
 ## 6. Decisões-chave
-Ver `docs/adr/`. Resumo: PWA (0001), TypeScript (0002), conteúdo em dados (0003), instrumento como dado (0004), biblioteca de tab/partitura a decidir após spike (0005), áudio via Web Audio API (0006), desktop como shell sobre a mesma base web (0007, shell a definir após SP-04), notação em letras e solfejo (0008), repositório público e licença (0009: código MIT, conteúdo em aberto), hospedagem no GitHub Pages (0010).
+Ver `docs/adr/`. Resumo: PWA (0001), TypeScript (0002), conteúdo em dados (0003), instrumento como dado (0004), biblioteca de tab/partitura a decidir após spike (0005), áudio via Web Audio API (0006), desktop como shell sobre a mesma base web (0007, shell a definir após SP-04), notação em letras e solfejo (0008), repositório público e licença (0009: código MIT, conteúdo em aberto), hospedagem no GitHub Pages (0010), instalação e modo offline com `vite-plugin-pwa` (0011).
 
 ## 7. Estrutura de pastas (alvo)
 Ver `docs/10-convencoes.md`.

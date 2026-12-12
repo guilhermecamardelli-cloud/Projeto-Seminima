@@ -150,7 +150,7 @@ Base de tudo. Sem interface.
 
 ## Épico E10 — Plataforma e qualidade
 **US-1001 (M, 3)** — Quero **instalar como PWA** e usar offline.
-- CA: manifest com nome (vindo da configuração central do nome), ícones e `start_url`/`scope` corretos no subcaminho do GitHub Pages (ADR-0010); service worker guarda o app e o `content/`; depois do primeiro acesso, abre e funciona em modo avião, com áudio; instalável no Chrome/Edge e adicionável à tela inicial no Safari (iOS); ao publicar versão nova, o app passa a usá-la no próximo carregamento sem precisar limpar o cache.
+- CA: manifest com nome (vindo da configuração central do nome), ícones e `start_url`/`scope` corretos no subcaminho do GitHub Pages (ADR-0010); service worker guarda o app e o `content/`; depois do primeiro acesso, abre e funciona em modo avião, com áudio; instalável no Chrome/Edge e adicionável à tela inicial no Safari (iOS); ao publicar versão nova, o app a baixa por trás e passa a usá-la na abertura seguinte, sem precisar limpar o cache e sem recarregar sozinho (decisão 50).
 
 **US-1002 (M, 3)** — Quero **deploy automático** (CI) a cada merge na branch principal, com testes rodando.
 - CA: workflow do GitHub Actions; a cada PR: instalar, checar tipos, lint e testes com cobertura (falha se `src/core/` ficar abaixo de 90%); a cada merge na `main`: build e deploy no **GitHub Pages** (ADR-0010) com o `base` do subcaminho; a `main` é protegida e só recebe PR com CI verde; o site publicado abre sem erro no console.
