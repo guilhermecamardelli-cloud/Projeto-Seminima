@@ -4,16 +4,17 @@
 
 | Release | Foco | Histórias principais |
 |---|---|---|
-| **R1 — MVP (web)** | Guitarra elétrica e violão: núcleo + ritmo básico + graus e I–IV–V da tonalidade maior + braço (com a primeira caixa da pentatônica) + áudio + exercícios básicos + nível iniciante do zero + notação em letras/solfejo + sequência de dias e pontuação; camada `platform/` | US-101..104, 106, 107, 201, 203, 301..303, 305, 306, 401, 402, 501, 502, 601..603, 901, 905, 1001, 1002, 1101 |
-| **R2 — Leitura e intermediário** | Tablatura e partitura, abrir Guitar Pro e MusicXML, intermediário (campo harmônico completo, modos, 5 caixas e CAGED), técnicas, estatísticas detalhadas | SP-01, US-701, 702, 703, 105, 304, 503, 801, 902 |
+| **R1 — MVP (web)** | Guitarra elétrica e violão: núcleo + ritmo básico + graus e I–IV–V da tonalidade maior + braço (com a primeira caixa da pentatônica) + áudio + exercícios básicos + nível iniciante do zero + notação em letras/solfejo + sequência de dias e pontuação; camada `platform/` | US-101..104, 106, 107, 201, 203, 301..303, 305, 306, 309, 401, 402, 501, 502, 505, 601..603, 901, 905, 1001, 1002, 1101 |
+| **R1.1 — Criar no braço** | Sequências de notas montadas pelo usuário e metrônomo clássico no visual Madeira | US-308, 310 |
+| **R2 — Leitura e intermediário** | Tablatura e partitura, abrir Guitar Pro e MusicXML, intermediário (campo harmônico completo, modos, 5 caixas e CAGED), técnicas, afinador simples, estatísticas detalhadas | SP-01, SP-03, US-701, 702, 703, 405, 105, 304, 503, 801, 902 |
 | **R3 — Desktop** | App desktop para macOS e Windows, arquivos nativos e MIDI | SP-04, US-1102, 1103, 1104, 1105 |
-| **R4** | Baixo, afinações, ouvido, afinador, acompanhamento, avançado | US-205, 202, 403, 404, 604, 504 |
+| **R4** | Baixo, afinações, ouvido, detecção de nota nos exercícios, acompanhamento, avançado | US-205, 202, 403, 404, 604, 504 |
 | **R5** | Piano/teclado e exportação de progresso | US-204, 903 |
 
 Cada release deve terminar com algo **usável** pelo autor.
 
-## Sprints sugeridos para o R1
-Duração: **1 a 2 semanas** (ajustar à disponibilidade). Capacidade: **12 a 16 pontos por sprint** (decisão 26), mantida no planejamento do S6 (decisão 31). Total do R1: 98 pontos.
+## Sprints sugeridos para o R1 e o R1.1
+Duração: **1 a 2 semanas** (ajustar à disponibilidade). Capacidade: **12 a 16 pontos por sprint** (decisão 26), mantida no planejamento do S6 (decisão 31). Total do R1: 101 pontos, com a US-309 (decisão 39); o R1.1 soma mais 11.
 
 | Sprint | Meta | Histórias | Pontos |
 |---|---|---|---|
@@ -24,14 +25,15 @@ Duração: **1 a 2 semanas** (ajustar à disponibilidade). Capacidade: **12 a 16
 | **S4** | Som, metrônomo, ritmo e graus da tonalidade | US-401, 402, 106, 107 | 14 |
 | **S5** | Acordes no braço + primeiros exercícios | US-303, 601, 602 | 13 |
 | **S6** | Currículo, lições dos módulos 1 a 3 + progresso | US-501, 502, 901 | 13 |
-| **S7** | Treino com metrônomo, lições dos módulos 4 e 5, sequência e pontuação, PWA offline; folga para estabilizar | US-603, 505, 905, 1001 | 11 |
+| **S7** | Treino com metrônomo, lições dos módulos 4 e 5, sequência e pontuação, PWA offline, notas livres no braço | US-603, 505, 905, 1001, 309 | 14 |
+| **S8** (R1.1) | Montar sequências no braço + metrônomo clássico; folga para corrigir o que aparecer no estudo | US-310, 308 | 11 |
 
-A **US-1101** (camada `platform/`) fica no S2 para existir bem antes de `progress/` (S6), que já nasce usando `KeyValueStore`. A US-106 (ritmo) fica no S4, junto do metrônomo, que a usa. A US-107 (graus) e a US-305 (primeira caixa) vêm antes do S6 porque as lições 3.3, 3.5 e 4.6 do currículo dependem delas. No S5, a ordem foi US-303 → US-601 → US-602: a US-601 cria o motor de exercícios e a aba Praticar que a US-602 reaproveita. O `identify-chord` acabou mostrando as notas do acorde numa posição de mão, e não as digitações da US-303 (retrospectiva do Sprint 5). No S6, a ordem é US-501 → US-502 → US-901: as lições precisam do formato e da tela da US-501, e o progresso salva a lição concluída que ela cria. A US-502 foi dividida (decisão 35): os módulos 4 e 5 viraram a US-505, no S7, depois da US-603, que o módulo 5 usa. O S7 continua mais leve: sobra espaço para corrigir o que aparecer ao estudar o currículo de ponta a ponta.
+A **US-1101** (camada `platform/`) fica no S2 para existir bem antes de `progress/` (S6), que já nasce usando `KeyValueStore`. A US-106 (ritmo) fica no S4, junto do metrônomo, que a usa. A US-107 (graus) e a US-305 (primeira caixa) vêm antes do S6 porque as lições 3.3, 3.5 e 4.6 do currículo dependem delas. No S5, a ordem foi US-303 → US-601 → US-602: a US-601 cria o motor de exercícios e a aba Praticar que a US-602 reaproveita. O `identify-chord` acabou mostrando as notas do acorde numa posição de mão, e não as digitações da US-303 (retrospectiva do Sprint 5). No S6, a ordem é US-501 → US-502 → US-901: as lições precisam do formato e da tela da US-501, e o progresso salva a lição concluída que ela cria. A US-502 foi dividida (decisão 35): os módulos 4 e 5 viraram a US-505, no S7, depois da US-603, que o módulo 5 usa. A folga que o S7 tinha para corrigir o que aparecer ao estudar o currículo de ponta a ponta passou para o S8 (decisão 41). No S8, a US-310 amplia a US-309, então vem depois dela. A tablatura e a partitura começam no R2, logo depois do S8.
 
 **Marco do MVP:** fim do S7 — o autor consegue estudar o nível iniciante de ponta a ponta, na web.
 
 ## Releases seguintes
-- **R2 (leitura):** começar pelo **SP-01** (alphaTab, VexFlow, OSMD) e fechar o ADR-0005 antes de US-701/702/703.
+- **R2 (leitura):** começar pelo **SP-01** (alphaTab, VexFlow, OSMD) e fechar o ADR-0005 antes de US-701/702/703. As sequências da US-310 são um bom primeiro conteúdo para a tablatura. O **SP-03** vem antes do afinador (US-405).
 - **R3 (desktop):** começar pelo **SP-04** (Electron vs Tauri) e fechar o ADR-0007 antes de US-1102.
 - Detalhar os sprints de cada release só ao terminar o anterior.
 
