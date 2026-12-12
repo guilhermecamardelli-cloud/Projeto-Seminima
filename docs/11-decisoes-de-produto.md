@@ -73,6 +73,15 @@ Registro das respostas do PO (Guilherme) à lista de dúvidas, em 04/12/2026. Ca
 | 42 | Metrônomo clássico | O visual **Madeira** ganha um metrônomo de pêndulo, com desenho original; o Compasso mantém o painel atual. | US-308 |
 | 43 | Afinador | Uma versão simples **sobe do R4 para o R2** (US-405, 5 pontos). Reconhecer a nota tocada nos exercícios continua no R4 (US-403, agora com 3 pontos). | Backlog, roadmap |
 
+### Planejamento do Sprint 7 (12/12/2026)
+
+| # | Tema | Decisão | Onde se reflete |
+|---|---|---|---|
+| 44 | Ordem do Sprint 7 | **Instalar como app vem primeiro** (US-1001), depois notas livres, treino com metrônomo, lições dos módulos 4 e 5 e, por último, sequência e pontuação. | Roadmap |
+| 45 | Quando o dia conta | **Uma lição concluída ou 10 respostas**, certas ou erradas. Uma rodada do treino com metrônomo vale como uma resposta. | US-905, glossário, arquitetura §4.3 |
+| 46 | Rodada do treino | O app **para sozinho**: um compasso de contagem e a escala uma vez, subindo e descendo. Depois o usuário marca "consegui" ou "não consegui". | US-603 |
+| 47 | Braço no modo livre | Os **nomes de todas as notas aparecem apagados**, e as marcadas ganham destaque. | US-309 |
+
 ## Consequência no roadmap
 Com o violão no MVP e a leitura antecipada, os releases foram reordenados:
 - **R1** MVP web: guitarra elétrica + violão, nível iniciante.
