@@ -1,0 +1,26 @@
+{
+  "id": "beginner-major-scale-position",
+  "level": "beginner",
+  "module": 3,
+  "order": 9,
+  "title": "Escala maior em uma posição",
+  "goal": "Tocar a escala maior numa posição do braço, um dedo por casa.",
+  "prerequisites": ["beginner-major-scale", "beginner-whole-neck"],
+  "body": "markdown/beginner-major-scale-position.md",
+  "visualization": {
+    "type": "scale",
+    "root": "G",
+    "scale": "major",
+    "frets": [2, 5]
+  },
+  "exercises": [
+    {
+      "title": "Notas naturais nas cordas 3, 2 e 1",
+      "type": "find-note",
+      "params": {
+        "strings": [3, 2, 1],
+        "notes": "natural"
+      }
+    }
+  ]
+}

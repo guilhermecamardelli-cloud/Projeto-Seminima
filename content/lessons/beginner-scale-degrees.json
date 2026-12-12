@@ -1,0 +1,26 @@
+{
+  "id": "beginner-scale-degrees",
+  "level": "beginner",
+  "module": 3,
+  "order": 10,
+  "title": "Graus da escala e tonalidade",
+  "goal": "Dar número a cada nota da escala e entender o que é uma tonalidade.",
+  "prerequisites": ["beginner-major-scale"],
+  "body": "markdown/beginner-scale-degrees.md",
+  "visualization": {
+    "type": "scale",
+    "root": "C",
+    "scale": "major",
+    "labels": "degree",
+    "frets": [0, 12]
+  },
+  "exercises": [
+    {
+      "title": "Graus da escala maior",
+      "type": "identify-interval",
+      "params": {
+        "pool": ["M2", "M3", "P4", "P5", "M6", "M7"]
+      }
+    }
+  ]
+}

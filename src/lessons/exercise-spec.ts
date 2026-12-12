@@ -17,7 +17,7 @@ const findNoteSchema = z.strictObject({
 });
 
 /** Like "M3": from the minor 2nd up to the octave. */
-const intervalName = z.string().refine((name) => {
+export const intervalName = z.string().refine((name) => {
   try {
     const semitones = intervalSemitones(parseInterval(name));
     return semitones > 0 && semitones <= SEMITONES_PER_OCTAVE;

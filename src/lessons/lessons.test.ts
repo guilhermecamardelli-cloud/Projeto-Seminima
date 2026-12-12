@@ -69,6 +69,7 @@ describe('parseLesson', () => {
       type: 'scale',
       root: { letter: 'C', accidental: 0 },
       scale: 'major',
+      labels: 'name',
     });
     expect(parsed.exercises[0]?.title).toBe('Qual escala?');
   });
@@ -92,6 +93,16 @@ describe('parseLesson', () => {
       /"H" is not a note/,
     ],
     ['an unknown visualization', { visualization: { type: 'tab' } }, /visualization/],
+    [
+      'frets in the wrong order',
+      { visualization: { type: 'scale', root: 'C', scale: 'major', frets: [9, 5] } },
+      /first fret must not be after the last/,
+    ],
+    [
+      'an interval past the octave',
+      { visualization: { type: 'intervals', root: { string: 5, fret: 3 }, intervals: ['M9'] } },
+      /m2 to P8/,
+    ],
     ['a bad exercise', { exercises: [{ title: 'x', type: 'find-note', params: {} }] }, /notes/],
     [
       'an exercise without title',

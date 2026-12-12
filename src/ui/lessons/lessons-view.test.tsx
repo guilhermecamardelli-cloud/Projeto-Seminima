@@ -50,7 +50,12 @@ const curriculum: Curriculum = {
     lesson('scale', 2, {
       module: 3,
       prerequisites: ['notes'],
-      visualization: { type: 'scale', root: parseNote('G'), scale: 'major-pentatonic' },
+      visualization: {
+        type: 'scale',
+        root: parseNote('G'),
+        scale: 'major-pentatonic',
+        labels: 'name',
+      },
     }),
     lesson('chord', 3, {
       module: 3,
@@ -59,6 +64,44 @@ const curriculum: Curriculum = {
     lesson('missing-chord', 4, {
       module: 3,
       visualization: { type: 'chord', root: parseNote('F#'), chord: 'm7b5' },
+    }),
+    lesson('degrees-position', 5, {
+      module: 3,
+      visualization: {
+        type: 'scale',
+        root: parseNote('G'),
+        scale: 'major',
+        labels: 'degree',
+        frets: [2, 5],
+      },
+    }),
+    lesson('box', 6, {
+      module: 3,
+      visualization: {
+        type: 'scale',
+        root: parseNote('A'),
+        scale: 'minor-pentatonic',
+        labels: 'name',
+        box: true,
+      },
+    }),
+    lesson('intervals', 7, {
+      module: 3,
+      visualization: {
+        type: 'intervals',
+        root: { string: 5, fret: 3 },
+        intervals: ['m3', 'P5', 'P8'],
+        labels: 'degree',
+      },
+    }),
+    lesson('no-fit', 8, {
+      module: 3,
+      visualization: {
+        type: 'intervals',
+        root: { string: 1, fret: 3 },
+        intervals: ['P5'],
+        labels: 'degree',
+      },
     }),
   ],
 };
@@ -159,6 +202,39 @@ describe('LessonsView', () => {
     open('Lição 4');
     expect(
       screen.getByText('Ainda não há digitação de F♯m7(♭5) para este instrumento.'),
+    ).toBeInTheDocument();
+  });
+
+  it('shows a scale in one position, with its degrees, and plays it from there', () => {
+    const { audio } = renderLessons();
+    open('Lição 5');
+    expect(new Set(neckMarks())).toEqual(new Set(['1', '2', '3', '4', '5', '6', '7']));
+    const marked = screen
+      .getByRole('region', { name: /Braço/ })
+      .querySelectorAll('tbody td button');
+    expect(marked.length).toBeLessThan(20);
+    fireEvent.click(screen.getByRole('button', { name: 'Ouvir a escala' }));
+    expect(pitchToString(audio.playSequence.mock.lastCall![0][0]!)).toBe('G2');
+  });
+
+  it('shows box 1 of the pentatonic only', () => {
+    renderLessons();
+    open('Lição 6');
+    expect(neckMarks()).toHaveLength(12);
+  });
+
+  it('shows the shape of intervals from a root, with their degrees', () => {
+    renderLessons();
+    open('Lição 7');
+    // String by string, from the thinnest: the octave, the fifth, then the root and its ♭3.
+    expect(neckMarks()).toEqual(['8', '5', '1', '♭3']);
+  });
+
+  it('says when a drawing does not fit on the neck', () => {
+    renderLessons();
+    open('Lição 8');
+    expect(
+      screen.getByText('Este desenho não cabe no braço deste instrumento.'),
     ).toBeInTheDocument();
   });
 

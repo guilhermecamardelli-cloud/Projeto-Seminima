@@ -1,0 +1,28 @@
+{
+  "id": "beginner-interval-shapes",
+  "level": "beginner",
+  "module": 2,
+  "order": 7,
+  "title": "Formas de intervalos no braço",
+  "goal": "Reconhecer cada intervalo até a oitava pelo desenho que ele faz no braço.",
+  "prerequisites": ["beginner-intervals", "beginner-whole-neck"],
+  "body": "markdown/beginner-interval-shapes.md",
+  "visualization": {
+    "type": "intervals",
+    "root": {
+      "string": 6,
+      "fret": 3
+    },
+    "intervals": ["m2", "M2", "m3", "M3", "P4", "d5", "P5", "m6", "M6", "m7", "M7", "P8"],
+    "labels": "degree"
+  },
+  "exercises": [
+    {
+      "title": "Todos os intervalos até a oitava",
+      "type": "identify-interval",
+      "params": {
+        "pool": ["m2", "M2", "m3", "M3", "P4", "d5", "P5", "m6", "M6", "m7", "M7", "P8"]
+      }
+    }
+  ]
+}

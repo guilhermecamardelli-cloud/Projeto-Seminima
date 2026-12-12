@@ -111,5 +111,6 @@
   "lesson.next": "Próxima: {title}",
   "lesson.back": "Voltar às lições",
   "lesson.backToLesson": "Voltar à lição",
-  "lesson.listen": "Toque nas notas do braço para ouvi-las."
+  "lesson.listen": "Toque nas notas do braço para ouvi-las.",
+  "lesson.noFit": "Este desenho não cabe no braço deste instrumento."
 }

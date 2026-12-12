@@ -1,4 +1,4 @@
-import { pitchAt, type FretPosition } from '../core/instrument/index.ts';
+import { pitchAt, type FretPosition, type InstrumentDefinition } from '../core/instrument/index.ts';
 import { areEnharmonic, LETTERS, ROOT_NOTES, type Note } from '../core/pitch/index.ts';
 import { pick, type ExerciseType } from './exercise.ts';
 
@@ -52,7 +52,10 @@ export const findNote: ExerciseType<
     }
     const maxFret = Math.min(params.maxFret ?? DEFAULT_MAX_FRET, instrument.frets);
     const notes = params.notes === 'natural' ? NATURAL_NOTES : ROOT_NOTES;
-    const questions = strings.flatMap((string) => notes.map((note) => ({ note, string, maxFret })));
+    // With few frets, some notes are not on the string at all: those are not asked.
+    const questions = strings
+      .flatMap((string) => notes.map((note) => ({ note, string, maxFret })))
+      .filter((question) => placesOf(instrument, question).length > 0);
     const fresh = questions.filter((question) => !isSameQuestion(question, previous));
     return pick(fresh.length > 0 ? fresh : questions, random);
   },
@@ -67,13 +70,16 @@ export const findNote: ExerciseType<
   },
 
   explain(question, { instrument }) {
-    const frets = Array.from({ length: question.maxFret + 1 }, (_, fret) => fret);
-    const positions = frets
-      .map((fret) => ({ string: question.string, fret }))
-      .filter((position) => areEnharmonic(pitchAt(instrument, position).note, question.note));
-    return { positions };
+    return { positions: placesOf(instrument, question) };
   },
 };
+
+function placesOf(instrument: InstrumentDefinition, question: FindNoteQuestion): FretPosition[] {
+  return Array.from({ length: question.maxFret + 1 }, (_, fret) => ({
+    string: question.string,
+    fret,
+  })).filter((position) => areEnharmonic(pitchAt(instrument, position).note, question.note));
+}
 
 function isSameQuestion(a: FindNoteQuestion, b: FindNoteQuestion | undefined): boolean {
   return (

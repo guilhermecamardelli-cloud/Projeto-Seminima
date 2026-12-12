@@ -5,12 +5,8 @@ import {
   findInChord,
   type ChordType,
 } from '../core/chord/index.ts';
-import {
-  pitchAt,
-  positionsOf,
-  type FretPosition,
-  type InstrumentDefinition,
-} from '../core/instrument/index.ts';
+import { intervalShapeNote } from '../core/fretboard/index.ts';
+import { pitchAt, type FretPosition, type InstrumentDefinition } from '../core/instrument/index.ts';
 import {
   intervalSemitones,
   parseInterval,
@@ -97,8 +93,6 @@ const NATURAL_NOTES: readonly Note[] = LETTERS.map((letter) => ({ letter, accide
 /** Frets around the root where the notes of a scale or chord are shown: one hand position. */
 const REACH_BELOW = 1;
 const REACH_ABOVE = 3;
-/** For an interval, the second note may be one fret further, as with a stretched finger. */
-const INTERVAL_REACH_ABOVE = 4;
 
 /** What changes from one type to another; generate, check and explain are the same. */
 interface IdentifySpec<Id extends string> {
@@ -259,25 +253,15 @@ export const identifyInterval: IdentifyExercise<string> = identifyExercise({
   play: 'melodic',
   rootStrings: allButThinnest,
   show(name, root, position, instrument) {
-    const interval = parseInterval(name);
+    const second = intervalShapeNote(instrument, position, parseInterval(name), root);
+    if (second === undefined) return undefined;
     const low = rootPitch(instrument, root, position);
-    const [, high] = soundOf(low, [UNISON, interval]);
-    // The nearest place of the second note on the same string or a thinner one, within reach.
-    const target = positionsOf(instrument, high!)
-      .filter(({ string }) => string <= position.string)
-      .filter(
-        ({ fret }) =>
-          fret >= position.fret - REACH_BELOW && fret <= position.fret + INTERVAL_REACH_ABOVE,
-      )
-      .filter(({ string, fret }) => string !== position.string || fret > position.fret)
-      .sort((a, b) => b.string - a.string)[0];
-    if (target === undefined) return undefined;
     return {
       shown: [
         { position, note: low.note, interval: UNISON },
-        { position: target, note: high!.note, interval },
+        { position: second.position, note: second.note, interval: second.interval },
       ],
-      sound: [low, high!],
+      sound: [low, second.pitch],
     };
   },
 });

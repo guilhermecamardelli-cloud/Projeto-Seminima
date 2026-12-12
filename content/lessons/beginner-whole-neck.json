@@ -1,0 +1,24 @@
+{
+  "id": "beginner-whole-neck",
+  "level": "beginner",
+  "module": 1,
+  "order": 5,
+  "title": "Todas as notas no braço",
+  "goal": "Achar qualquer nota em qualquer corda, usando a oitava e a repetição na casa 12.",
+  "prerequisites": ["beginner-semitones"],
+  "body": "markdown/beginner-whole-neck.md",
+  "visualization": {
+    "type": "notes",
+    "notes": "all",
+    "maxFret": 12
+  },
+  "exercises": [
+    {
+      "title": "Todas as notas em todas as cordas",
+      "type": "find-note",
+      "params": {
+        "notes": "all"
+      }
+    }
+  ]
+}

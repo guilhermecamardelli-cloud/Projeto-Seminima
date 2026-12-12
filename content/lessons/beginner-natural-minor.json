@@ -1,0 +1,26 @@
+{
+  "id": "beginner-natural-minor",
+  "level": "beginner",
+  "module": 3,
+  "order": 11,
+  "title": "Escala menor natural e a relativa",
+  "goal": "Montar a escala menor natural e achar a relativa menor de uma escala maior.",
+  "prerequisites": ["beginner-scale-degrees"],
+  "body": "markdown/beginner-natural-minor.md",
+  "visualization": {
+    "type": "scale",
+    "root": "A",
+    "scale": "natural-minor",
+    "labels": "degree",
+    "frets": [0, 12]
+  },
+  "exercises": [
+    {
+      "title": "Terças e sextas: maiores ou menores",
+      "type": "identify-interval",
+      "params": {
+        "pool": ["m3", "M3", "m6", "M6"]
+      }
+    }
+  ]
+}

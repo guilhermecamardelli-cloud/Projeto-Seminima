@@ -1,0 +1,25 @@
+{
+  "id": "beginner-open-strings",
+  "level": "beginner",
+  "module": 1,
+  "order": 2,
+  "title": "Afinação e cordas soltas",
+  "goal": "Dizer a nota de cada corda solta e afinar uma corda pela outra.",
+  "prerequisites": ["beginner-musical-alphabet"],
+  "body": "markdown/beginner-open-strings.md",
+  "visualization": {
+    "type": "notes",
+    "notes": "all",
+    "maxFret": 0
+  },
+  "exercises": [
+    {
+      "title": "Notas até a casa 5",
+      "type": "find-note",
+      "params": {
+        "notes": "natural",
+        "maxFret": 5
+      }
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "beginner-pentatonic-box",
+  "level": "beginner",
+  "module": 3,
+  "order": 12,
+  "title": "Pentatônica menor e maior: a primeira caixa",
+  "goal": "Tocar a primeira caixa da pentatônica menor e usá-la também como pentatônica maior.",
+  "prerequisites": ["beginner-natural-minor", "beginner-major-scale-position"],
+  "body": "markdown/beginner-pentatonic-box.md",
+  "visualization": {
+    "type": "scale",
+    "root": "A",
+    "scale": "minor-pentatonic",
+    "box": true
+  },
+  "exercises": [
+    {
+      "title": "Qual escala?",
+      "type": "identify-scale",
+      "params": {
+        "pool": ["major", "natural-minor", "major-pentatonic", "minor-pentatonic"]
+      }
+    }
+  ]
+}
