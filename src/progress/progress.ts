@@ -22,6 +22,8 @@ export const progressSchema = z.looseObject({
   completedLessons: z.array(z.string()).readonly(),
   /** By exercise type, such as "find-note". */
   exerciseStats: z.record(z.string(), z.object({ attempts: count, correct: count })),
+  /** The fastest round that went well, by drill, such as "C-major-eighth" (US-603). */
+  bestBpm: z.record(z.string(), z.number().positive()).optional(),
   settings: settingsSchema,
 });
 
@@ -52,6 +54,12 @@ export function recordAnswer(progress: Progress, exerciseType: string, correct: 
       },
     },
   };
+}
+
+/** Keeps the record of a drill when the round was faster than it. */
+export function recordGoodRound(progress: Progress, drill: string, bpm: number): Progress {
+  if (bpm <= (progress.bestBpm?.[drill] ?? 0)) return progress;
+  return { ...progress, bestBpm: { ...progress.bestBpm, [drill]: bpm } };
 }
 
 export function changeSettings(progress: Progress, changes: UserSettings): Progress {

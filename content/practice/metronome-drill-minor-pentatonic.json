@@ -1,0 +1,14 @@
+{
+  "id": "metronome-drill-minor-pentatonic",
+  "order": 10,
+  "title": "Treino com metrônomo: pentatônica menor",
+  "type": "metronome-drill",
+  "params": {
+    "root": "A",
+    "scale": "minor-pentatonic",
+    "value": "eighth",
+    "startBpm": 60,
+    "step": 5,
+    "frets": [5, 8]
+  }
+}

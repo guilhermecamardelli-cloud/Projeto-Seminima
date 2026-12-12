@@ -84,6 +84,7 @@ Termo em português (na interface) → **nome no código (inglês)**.
 - **Subdivisão** → `Subdivision`: quantos cliques do metrônomo por tempo (1, 2 ou 4).
 - **Clique** → `Click`: cada som do metrônomo. Pode ser o acento (`accent`, abre o compasso), um tempo (`beat`) ou uma subdivisão (`subdivision`, cai entre os tempos).
 - **Metrônomo** → `metronome`.
+- **Treino com metrônomo** → `metronomeDrill`: uma escala com o andamento subindo a cada **rodada** (`DrillRound`) bem-sucedida. **Contagem** → `countIn`: o compasso de cliques antes de tocar. **Recorde** → `bestBpm`: o maior BPM com "consegui" em cada treino.
 
 ## Técnicas (resumo)
 - **Palhetada alternada** (`alternate picking`), **legato** (hammer-on/pull-off), **slide**, **bend** (empurrar a corda), **vibrato**, **palm mute**, **tapping**, **hybrid picking**.

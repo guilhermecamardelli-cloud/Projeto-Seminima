@@ -10,6 +10,7 @@ import {
   changeSettings,
   completeLesson,
   recordAnswer,
+  recordGoodRound,
   type ProgressRepository,
   type ProgressStart,
   type UserSettings,
@@ -56,7 +57,13 @@ export function App(props: AppProps) {
   const answer = (type: string, correct: boolean) =>
     update((saved) => recordAnswer(saved, type, correct));
 
-  // The notes of one area do not go on playing in the other.
+  const records = {
+    bestBpm: progress.bestBpm ?? {},
+    onGoodRound: (drill: string, bpm: number) =>
+      update((saved) => recordGoodRound(saved, drill, bpm)),
+  };
+
+  // The notes of one area, or a round of a drill, do not go on playing in the other.
   useEffect(() => audio.stop(), [audio, area]);
   useEffect(() => audio.setVolume(volume), [audio, volume]);
 
@@ -119,6 +126,7 @@ export function App(props: AppProps) {
                 <PracticeView
                   exercises={practice}
                   onAnswer={answer}
+                  {...records}
                   instrument={instrument}
                   notation={notation}
                   audio={audio}
@@ -134,6 +142,7 @@ export function App(props: AppProps) {
                   completed={new Set(progress.completedLessons)}
                   onComplete={(id) => update((saved) => completeLesson(saved, id))}
                   onAnswer={answer}
+                  {...records}
                   instrument={instrument}
                   voicings={voicings}
                   notation={notation}

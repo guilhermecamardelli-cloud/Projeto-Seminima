@@ -27,7 +27,10 @@ export function MetronomePanel({ audio }: MetronomePanelProps) {
   const id = useId();
 
   useEffect(() => {
-    if (isPlaying) audio.startMetronome({ bpm, timeSignature, subdivision });
+    // An exercise may take its place: then this one is not playing any more.
+    if (isPlaying) {
+      audio.startMetronome({ bpm, timeSignature, subdivision }, () => setIsPlaying(false));
+    }
   }, [audio, isPlaying, bpm, timeSignature, subdivision]);
 
   useEffect(() => () => audio.stopMetronome(), [audio]);

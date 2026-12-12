@@ -166,6 +166,52 @@
   color: var(--text);
 }
 
+/* A drill: what to do and the beat. The height is kept, so that the neck does not jump. */
+.drill {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 4.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.say {
+  min-width: 7rem; /* the beat stays in place when the text changes */
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.beat {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  margin: 0;
+  border-radius: var(--control-radius);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 2.75rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.beat[data-counting='true'] {
+  background: var(--highlight);
+  color: var(--strong);
+}
+
+.drill + .actions {
+  margin-bottom: 1rem;
+}
+
+.below {
+  margin-top: 1rem;
+}
+
 /* Compasso: the exercises are modules of the grid; the chosen tab already marks the area. */
 [data-theme='measure'] .list {
   gap: var(--module-gap);

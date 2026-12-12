@@ -22,6 +22,7 @@ const audio: AudioEngine = {
   stop: vi.fn(),
   startMetronome: vi.fn(),
   stopMetronome: vi.fn(),
+  playMeasures: vi.fn<AudioEngine['playMeasures']>(() => Promise.resolve(true)),
   setVolume,
 };
 
@@ -227,6 +228,22 @@ describe('App, closed and opened again (US-901)', () => {
     });
     await open(storage);
     expect(screen.getByRole('table', { name: /Guitarra/ })).toBeInTheDocument();
+  });
+
+  it('keeps the record of a drill (US-603)', async () => {
+    const { storage } = createInMemoryPlatform();
+    await open(storage);
+    const title = 'Treino com metrônomo: escala maior';
+    fireEvent.click(screen.getByRole('tab', { name: 'Praticar' }));
+    fireEvent.click(screen.getByRole('button', { name: title }));
+    fireEvent.click(screen.getByRole('button', { name: 'Começar a rodada' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Consegui' }));
+    expect(screen.getByText('Recorde: 60 BPM')).toBeInTheDocument();
+    await waitFor(async () => {
+      expect((await createProgressRepository(storage).load()).bestBpm).toEqual({
+        'C-major-eighth': 60,
+      });
+    });
   });
 
   it('says so, and goes on working, when the browser refuses to save', async () => {

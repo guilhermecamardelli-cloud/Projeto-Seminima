@@ -14,6 +14,7 @@ function renderPractice(notation: NotationStyle = 'letters') {
     stop: vi.fn(),
     startMetronome: vi.fn(),
     stopMetronome: vi.fn(),
+    playMeasures: vi.fn<AudioEngine['playMeasures']>(() => Promise.resolve(true)),
     setVolume: vi.fn(),
   };
   const guitar = loadInstruments().find(({ id }) => id === 'guitar-6-standard')!;
@@ -21,6 +22,8 @@ function renderPractice(notation: NotationStyle = 'letters') {
   render(
     <PracticeView
       onAnswer={onAnswer}
+      bestBpm={{}}
+      onGoodRound={vi.fn()}
       exercises={loadPracticeExercises()}
       instrument={guitar}
       notation={notation}

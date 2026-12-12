@@ -50,6 +50,19 @@ interface Metronome {
   readonly timer: ReturnType<typeof setInterval>;
   /** Booked and not yet over, to stop them at once. */
   readonly booked: Set<AudioBufferSourceNode>;
+  onReplaced: (() => void) | undefined;
+  /** Only for playMeasures: it ends, and tells of its beats. */
+  readonly limit: Limit | undefined;
+}
+
+interface Limit {
+  /** Clicks still to book. */
+  left: number;
+  /** Booked beats that did not sound yet. */
+  upcoming: { readonly time: number; readonly measure: number; readonly beat: number }[];
+  measure: number;
+  readonly onBeat: ((measure: number, beat: number) => void) | undefined;
+  readonly end: (finished: boolean) => void;
 }
 
 /** Sound through the Web Audio API. The context is only created on the first sound. */
@@ -119,11 +132,14 @@ export function createWebAudioEngine(
 
   function bookClicks(current: Output, beat: Metronome): void {
     const { context, master } = current;
+    const { limit } = beat;
+    const isOver = () => limit?.left === 0;
     // Back from a pause (a hidden tab, a call): carry on from now, without a burst of clicks.
-    if (beat.time < context.currentTime) beat.time = context.currentTime + FIRST_CLICK_SECONDS;
+    if (!isOver() && beat.time < context.currentTime)
+      beat.time = context.currentTime + FIRST_CLICK_SECONDS;
     const until = context.currentTime + LOOKAHEAD_SECONDS;
-    while (beat.time < until) {
-      const { kind } = beat.clicks[beat.index]!;
+    while (beat.time < until && !isOver()) {
+      const { kind, beat: number } = beat.clicks[beat.index]!;
       const source = context.createBufferSource();
       const gain = context.createGain();
       source.buffer = clickBufferOf(context, kind);
@@ -135,17 +151,59 @@ export function createWebAudioEngine(
       beat.previous = beat.time;
       beat.time += clickSeconds(beat.settings.subdivision, beat.settings.bpm);
       beat.index = (beat.index + 1) % beat.clicks.length;
+      if (limit) {
+        if (kind === 'accent') limit.measure += 1;
+        if (kind !== 'subdivision') {
+          limit.upcoming.push({ time: beat.previous, measure: limit.measure, beat: number });
+        }
+        limit.left -= 1;
+      }
     }
+    if (limit === undefined) return;
+    while (limit.upcoming[0] && limit.upcoming[0].time <= context.currentTime) {
+      const { measure, beat: number } = limit.upcoming.shift()!;
+      limit.onBeat?.(measure, number);
+    }
+    // beat.time is now where the next measure would start.
+    if (isOver() && beat.time <= context.currentTime) {
+      clearInterval(beat.timer);
+      metronome = undefined;
+      limit.end(true);
+    }
+  }
+
+  function beginMetronome(
+    settings: MetronomeSettings,
+    onReplaced?: () => void,
+    limitOf?: (clicksPerMeasure: number) => Limit,
+  ): void {
+    const clicks = measureClicks(settings.timeSignature, settings.subdivision);
+    const current = open();
+    const beat: Metronome = {
+      settings,
+      clicks,
+      index: 0,
+      time: current.context.currentTime + FIRST_CLICK_SECONDS,
+      previous: undefined,
+      timer: setInterval(() => bookClicks(current, beat), SCHEDULE_EVERY_MS),
+      booked: new Set(),
+      onReplaced,
+      limit: limitOf?.(clicks.length),
+    };
+    metronome = beat;
+    bookClicks(current, beat);
   }
 
   function stopMetronome(): void {
     if (metronome === undefined) return;
-    clearInterval(metronome.timer);
-    for (const source of metronome.booked) source.stop();
+    const { timer, booked, limit } = metronome;
+    clearInterval(timer);
+    for (const source of booked) source.stop();
     metronome = undefined;
+    limit?.end(false);
   }
 
-  function stop(): void {
+  function stopNotes(): void {
     if (output) {
       const now = output.context.currentTime;
       for (const voice of voices) release(voice, now);
@@ -157,7 +215,7 @@ export function createWebAudioEngine(
 
   return {
     playTogether(pitches) {
-      stop();
+      stopNotes();
       const current = open();
       const ready = pitches.map((pitch) => bufferOf(current.context, pitch));
       const start = current.context.currentTime;
@@ -166,7 +224,7 @@ export function createWebAudioEngine(
     },
 
     playSequence(pitches, secondsPerNote) {
-      stop();
+      stopNotes();
       if (pitches.length === 0) return Promise.resolve();
       const current = open();
       // Made before reading the clock: making the sounds takes time.
@@ -185,37 +243,48 @@ export function createWebAudioEngine(
       });
     },
 
-    stop,
+    stop() {
+      stopNotes();
+      if (metronome?.limit) stopMetronome();
+    },
 
-    startMetronome(settings) {
+    startMetronome(settings, onReplaced) {
       clickSeconds(settings.subdivision, settings.bpm); // rejects a tempo that is not one
-      const clicks = measureClicks(settings.timeSignature, settings.subdivision);
-      const current = open();
-      if (metronome) {
-        const newMeasure =
-          clicks.length !== metronome.clicks.length ||
-          settings.timeSignature !== metronome.settings.timeSignature;
-        metronome.settings = settings;
-        if (newMeasure) {
-          metronome.clicks = clicks;
-          metronome.index = 0;
-        }
-        if (metronome.previous !== undefined) {
-          metronome.time = metronome.previous + clickSeconds(settings.subdivision, settings.bpm);
-        }
+      if (metronome?.limit) stopMetronome();
+      if (metronome === undefined) {
+        beginMetronome(settings, onReplaced);
         return;
       }
-      const beat: Metronome = {
-        settings,
-        clicks,
-        index: 0,
-        time: current.context.currentTime + FIRST_CLICK_SECONDS,
-        previous: undefined,
-        timer: setInterval(() => bookClicks(current, beat), SCHEDULE_EVERY_MS),
-        booked: new Set(),
-      };
-      metronome = beat;
-      bookClicks(current, beat);
+      open(); // wakes the sound up, if the phone put it to sleep
+      const clicks = measureClicks(settings.timeSignature, settings.subdivision);
+      const newMeasure =
+        clicks.length !== metronome.clicks.length ||
+        settings.timeSignature !== metronome.settings.timeSignature;
+      metronome.settings = settings;
+      metronome.onReplaced = onReplaced;
+      if (newMeasure) {
+        metronome.clicks = clicks;
+        metronome.index = 0;
+      }
+      if (metronome.previous !== undefined) {
+        metronome.time = metronome.previous + clickSeconds(settings.subdivision, settings.bpm);
+      }
+    },
+
+    playMeasures(settings, measures, onBeat) {
+      clickSeconds(settings.subdivision, settings.bpm); // rejects a tempo that is not one
+      const replaced = metronome?.onReplaced;
+      stopMetronome();
+      replaced?.();
+      return new Promise((end) => {
+        beginMetronome(settings, undefined, (clicksPerMeasure) => ({
+          left: measures * clicksPerMeasure,
+          upcoming: [],
+          measure: 0,
+          onBeat,
+          end,
+        }));
+      });
     },
 
     stopMetronome,
