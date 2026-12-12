@@ -438,6 +438,101 @@ describe('FretboardExplorer', () => {
     });
   });
 
+  describe('free notes (US-309)', () => {
+    function showFree(notation: NotationStyle = 'letters') {
+      const rendered = renderExplorer(notation);
+      fireEvent.click(screen.getByRole('radio', { name: 'Livre' }));
+      return rendered;
+    }
+    const press = (string: number, fret: number) => fireEvent.click(noteButton(string, fret));
+    const pressed = () => screen.queryAllByRole('button', { pressed: true });
+    const button = (name: string) => screen.getByRole('button', { name });
+
+    it('names every note, marks none and asks for no root, scale or labels', () => {
+      showFree();
+      expect(labelsOnString(6).slice(0, 5).join(' ')).toBe('E F F♯ G G♯');
+      expect(pressed()).toEqual([]);
+      expect(screen.getAllByRole('combobox')).toHaveLength(1);
+      expect(screen.queryByRole('radio', { name: 'Grau' })).not.toBeInTheDocument();
+      for (const name of ['Ouvir juntas', 'Uma por uma', 'Limpar']) {
+        expect(button(name)).toBeDisabled();
+      }
+    });
+
+    it('marks and sounds a D5, and plays it together or one by one', () => {
+      const { audio } = showFree();
+      press(5, 5);
+      press(4, 7);
+      expect(audio.playTogether.mock.calls.map(([pitches]) => names(pitches))).toEqual([
+        'D3',
+        'A3',
+      ]);
+      expect(pressed()).toEqual([noteButton(4, 7), noteButton(5, 5)]);
+      expect(screen.getByText('Marcadas, em ordem: D, A.')).toBeInTheDocument();
+      fireEvent.click(button('Ouvir juntas'));
+      expect(names(audio.playTogether.mock.lastCall?.[0])).toBe('D3 A3');
+      fireEvent.click(button('Uma por uma'));
+      expect(names(audio.playSequence.mock.lastCall?.[0])).toBe('D3 A3');
+    });
+
+    it('plays one by one in the order of the marks, not of the neck', async () => {
+      const { audio } = showFree();
+      press(1, 0);
+      press(6, 0);
+      press(3, 2);
+      fireEvent.click(button('Uma por uma'));
+      expect(names(audio.playSequence.mock.lastCall?.[0])).toBe('E4 E2 A3');
+      fireEvent.click(button('Parar'));
+      expect(await screen.findByRole('button', { name: 'Uma por uma' })).toBeEnabled();
+    });
+
+    it('unmarks in silence, one by one or all at once', () => {
+      const { audio } = showFree();
+      press(5, 5);
+      press(4, 7);
+      audio.playTogether.mockClear();
+      press(5, 5);
+      expect(audio.playTogether).not.toHaveBeenCalled();
+      expect(pressed()).toEqual([noteButton(4, 7)]);
+      fireEvent.click(button('Limpar'));
+      expect(pressed()).toEqual([]);
+      expect(button('Ouvir juntas')).toBeDisabled();
+    });
+
+    it('allows two notes on a string, and says that the instrument does not', () => {
+      const { audio } = showFree();
+      press(5, 5);
+      expect(screen.queryByText(/mesma corda/)).not.toBeInTheDocument();
+      press(5, 7);
+      expect(screen.getByText(/mesma corda/)).toBeInTheDocument();
+      fireEvent.click(button('Ouvir juntas'));
+      expect(names(audio.playTogether.mock.lastCall?.[0])).toBe('D3 E3');
+    });
+
+    it('follows the notation', () => {
+      showFree('solfege');
+      press(5, 5);
+      expect(labelsOnString(5)[5]).toBe('Ré');
+      expect(screen.getByText('Marcadas, em ordem: Ré.')).toBeInTheDocument();
+    });
+
+    it('keeps the marks while the user looks at something else', () => {
+      showFree();
+      press(5, 5);
+      press(1, 22);
+      fireEvent.click(screen.getByRole('radio', { name: 'Acorde' }));
+      expect(pressed()).toEqual([]);
+      fireEvent.click(screen.getByRole('radio', { name: 'Livre' }));
+      expect(pressed()).toHaveLength(2);
+      // The neck of the nylon guitar ends before fret 22.
+      choose('Instrumento', 'Violão de nylon (afinação padrão)');
+      expect(pressed()).toEqual([noteButton(5, 5)]);
+      expect(screen.getByText('Marcadas, em ordem: D.')).toBeInTheDocument();
+      choose('Instrumento', 'Guitarra 6 cordas (afinação padrão)');
+      expect(pressed()).toHaveLength(2);
+    });
+  });
+
   it('fails clearly when the initial instrument does not exist', () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     expect(() =>

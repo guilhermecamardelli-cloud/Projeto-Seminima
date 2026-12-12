@@ -3,9 +3,15 @@ import type { AudioEngine } from '../../audio/index.ts';
 import { CHORD_TYPES, createChord, type ChordType } from '../../core/chord/index.ts';
 import {
   firstPentatonicBox,
+  freeNotesOn,
+  isMarked,
   mutedStrings,
+  sharesString,
+  toggleNote,
   voicingNotes,
   type ChordVoicing,
+  type FreeNote,
+  type FreeNotes,
   type ScaleBox,
   type VoicingNote,
 } from '../../core/fretboard/index.ts';
@@ -27,6 +33,7 @@ import {
   respellForRoot,
   ROOT_NOTES,
   type Note,
+  type Pitch,
 } from '../../core/pitch/index.ts';
 import {
   createScale,
@@ -48,8 +55,8 @@ const LABEL_MODES = ['name', 'degree', 'finger', 'none'] as const;
 type LabelMode = (typeof LABEL_MODES)[number];
 const SCALE_LABEL_MODES: readonly LabelMode[] = LABEL_MODES.filter((mode) => mode !== 'finger');
 
-/** A scale over the whole neck, or one way to play a chord (US-303). */
-const SHOW_OPTIONS = ['scale', 'chord'] as const;
+/** A scale over the whole neck, one way to play a chord (US-303) or notes of the user's own (US-309). */
+const SHOW_OPTIONS = ['scale', 'chord', 'free'] as const;
 type Show = (typeof SHOW_OPTIONS)[number];
 
 /** Shows every note instead of a scale. */
@@ -75,7 +82,7 @@ interface FretboardExplorerProps {
 
 /**
  * The fretboard with its controls: instrument, root, a scale or a chord, and what to write
- * on the notes.
+ * on the notes. Or no choice at all: the user marks notes and hears them.
  */
 export function FretboardExplorer(props: FretboardExplorerProps) {
   const { instruments, voicings, initialInstrumentId, onInstrumentChange, notation, audio } = props;
@@ -87,6 +94,7 @@ export function FretboardExplorer(props: FretboardExplorerProps) {
   const [rootName, setRootName] = useState('C');
   const [scaleChoice, setScaleChoice] = useState<ScaleChoice>(ALL_NOTES);
   const [region, setRegion] = useState<Region>('neck');
+  const [freeNotes, setFreeNotes] = useState<FreeNotes>([]);
   const id = useId();
   const root = parseNote(rootName);
 
@@ -96,10 +104,12 @@ export function FretboardExplorer(props: FretboardExplorerProps) {
   }
 
   const isChord = show === 'chord';
+  const isFree = show === 'free';
   const labelModes: readonly LabelMode[] = isChord ? LABEL_MODES : SCALE_LABEL_MODES;
   const labelMode = labelModes.includes(chosenLabelMode) ? chosenLabelMode : 'name';
 
-  const scale = isChord || scaleChoice === ALL_NOTES ? undefined : createScale(root, scaleChoice);
+  const scale =
+    show !== 'scale' || scaleChoice === ALL_NOTES ? undefined : createScale(root, scaleChoice);
   const box = scale && firstPentatonicBox(instrument, scale);
   const shownBox = region === 'box' ? box : undefined;
 
@@ -113,6 +123,15 @@ export function FretboardExplorer(props: FretboardExplorerProps) {
         noteToString(candidate.chord.root) === rootName,
     );
   const chordNotes = voicing && voicingNotes(instrument, voicing);
+
+  const marked = freeNotesOn(instrument, freeNotes);
+
+  function play(pitch: Pitch, position: FretPosition) {
+    // Taking a mark away makes no sound, and silences what had that note in it.
+    if (isFree && isMarked(freeNotes, position)) audio.stop();
+    else audio.playTogether([pitch]);
+    if (isFree) setFreeNotes((notes) => toggleNote(notes, position));
+  }
 
   // What is playing no longer matches the neck when one of these changes.
   useEffect(
@@ -162,62 +181,68 @@ export function FretboardExplorer(props: FretboardExplorerProps) {
           onChange={setShow}
         />
 
-        <div className={styles.field}>
-          <label htmlFor={`${id}-root`}>{t(isChord ? 'chordRoot.label' : 'root.label')}</label>
-          <select
-            id={`${id}-root`}
-            value={rootName}
-            onChange={(event) => setRootName(event.target.value)}
-          >
-            {ROOT_NOTES.map((note) => (
-              <option key={noteToString(note)} value={noteToString(note)}>
-                {formatNote(note, notation)}
-              </option>
-            ))}
-          </select>
-        </div>
+        {!isFree && (
+          <>
+            <div className={styles.field}>
+              <label htmlFor={`${id}-root`}>{t(isChord ? 'chordRoot.label' : 'root.label')}</label>
+              <select
+                id={`${id}-root`}
+                value={rootName}
+                onChange={(event) => setRootName(event.target.value)}
+              >
+                {ROOT_NOTES.map((note) => (
+                  <option key={noteToString(note)} value={noteToString(note)}>
+                    {formatNote(note, notation)}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-        {isChord ? (
-          <div className={`${styles.field} ${styles.scale}`}>
-            <label htmlFor={`${id}-chord`}>{t('chord.label')}</label>
-            <select
-              id={`${id}-chord`}
-              value={chordType}
-              onChange={(event) => setChordType(event.target.value as ChordType)}
-            >
-              {CHORD_TYPES.map((type) => (
-                <option key={type} value={type}>
-                  {t(`chord.${type}`)}
-                </option>
-              ))}
-            </select>
-          </div>
-        ) : (
-          <div className={`${styles.field} ${styles.scale}`}>
-            <label htmlFor={`${id}-scale`}>{t('scale.label')}</label>
-            <select
-              id={`${id}-scale`}
-              value={scaleChoice}
-              onChange={(event) => setScaleChoice(event.target.value as ScaleChoice)}
-            >
-              {SCALE_CHOICES.map((choice) => (
-                <option key={choice} value={choice}>
-                  {t(`scale.${choice}`)}
-                </option>
-              ))}
-            </select>
-          </div>
+            {isChord ? (
+              <div className={`${styles.field} ${styles.scale}`}>
+                <label htmlFor={`${id}-chord`}>{t('chord.label')}</label>
+                <select
+                  id={`${id}-chord`}
+                  value={chordType}
+                  onChange={(event) => setChordType(event.target.value as ChordType)}
+                >
+                  {CHORD_TYPES.map((type) => (
+                    <option key={type} value={type}>
+                      {t(`chord.${type}`)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : (
+              <div className={`${styles.field} ${styles.scale}`}>
+                <label htmlFor={`${id}-scale`}>{t('scale.label')}</label>
+                <select
+                  id={`${id}-scale`}
+                  value={scaleChoice}
+                  onChange={(event) => setScaleChoice(event.target.value as ScaleChoice)}
+                >
+                  {SCALE_CHOICES.map((choice) => (
+                    <option key={choice} value={choice}>
+                      {t(`scale.${choice}`)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            <Segments
+              className={styles.labels}
+              legend={t('labels.legend')}
+              options={labelModes}
+              textOf={(mode) => t(`labels.${mode}`)}
+              value={labelMode}
+              onChange={setLabelMode}
+            />
+          </>
         )}
-
-        <Segments
-          className={styles.labels}
-          legend={t('labels.legend')}
-          options={labelModes}
-          textOf={(mode) => t(`labels.${mode}`)}
-          value={labelMode}
-          onChange={setLabelMode}
-        />
       </div>
+
+      {isFree && <p className={styles.neckHint}>{t('free.hint')}</p>}
 
       {scale && box && (
         <div className={styles.region}>
@@ -235,7 +260,7 @@ export function FretboardExplorer(props: FretboardExplorerProps) {
       )}
 
       {chord && (
-        <p className={styles.chordHint} aria-live="polite">
+        <p className={styles.neckHint} aria-live="polite">
           {t(
             chordNotes
               ? voicing && mutedStrings(voicing).length > 0
@@ -252,22 +277,54 @@ export function FretboardExplorer(props: FretboardExplorerProps) {
       <Fretboard
         instrument={instrument}
         markFor={
-          isChord
-            ? chordMarkFunction(chordNotes ?? [], labelMode, labelOf)
-            : markFunction(root, scale, shownBox, labelOf)
+          isFree
+            ? freeMarkFunction(freeNotes, notation)
+            : isChord
+              ? chordMarkFunction(chordNotes ?? [], labelMode, labelOf)
+              : markFunction(root, scale, shownBox, labelOf)
         }
         centerFret={centerOf(shownBox, chordNotes)}
         mutedStrings={voicing && mutedStrings(voicing)}
-        onPlay={(pitch) => audio.playTogether([pitch])}
+        onPlay={play}
       />
 
       <SoundBar
         audio={audio}
         volume={volume}
         onVolumeChange={onVolumeChange}
-        kind={isChord ? 'chord' : 'scale'}
-        sound={soundOf(instrument, scale, shownBox, chordNotes)}
-      />
+        sounds={
+          isFree
+            ? freeSounds(marked)
+            : [isChord ? chordSound(chordNotes) : scaleSound(instrument, scale, shownBox)]
+        }
+      >
+        {isFree && (
+          <button
+            type="button"
+            className={styles.clear}
+            disabled={marked.length === 0}
+            onClick={() => {
+              audio.stop();
+              setFreeNotes([]);
+            }}
+          >
+            {t('free.clear')}
+          </button>
+        )}
+      </SoundBar>
+
+      {isFree && (
+        <div className={styles.freeNotes} aria-live="polite">
+          {marked.length > 0 && (
+            <p>
+              {t('free.marked', {
+                notes: marked.map(({ pitch }) => formatNote(pitch.note, notation)).join(', '),
+              })}
+            </p>
+          )}
+          {sharesString(marked.map(({ position }) => position)) && <p>{t('free.sameString')}</p>}
+        </div>
+      )}
     </section>
   );
 }
@@ -318,6 +375,17 @@ function chordMarkFunction(
   };
 }
 
+/** Every name in view, and the notes of the user on top (decision 47). */
+function freeMarkFunction(
+  notes: FreeNotes,
+  notation: NotationStyle,
+): (sound: Note, position: FretPosition) => NoteMark {
+  return (sound, position) => ({
+    label: formatNote(sound, notation),
+    role: isMarked(notes, position) ? 'marked' : 'unmarked',
+  });
+}
+
 function centerOf(
   box: ScaleBox | undefined,
   chordNotes: readonly VoicingNote[] | undefined,
@@ -328,15 +396,26 @@ function centerOf(
   return (Math.min(...frets) + Math.max(...frets)) / 2;
 }
 
-function soundOf(
+function chordSound(notes: readonly VoicingNote[] | undefined): Sound {
+  const pitches = notes?.map(({ pitch }) => pitch) ?? [];
+  return { text: t('sound.playChord'), order: 'together', pitches };
+}
+
+function scaleSound(
   instrument: InstrumentDefinition,
   scale: Scale | undefined,
   box: ScaleBox | undefined,
-  chordNotes: readonly VoicingNote[] | undefined,
-): Sound | undefined {
-  if (chordNotes) return { kind: 'chord', pitches: chordNotes.map(({ pitch }) => pitch) };
-  if (scale === undefined) return undefined;
-  return { kind: 'scale', pitches: scaleUpAndDown(scale, lowestPitch(instrument, box?.firstFret)) };
+): Sound {
+  const pitches = scale ? scaleUpAndDown(scale, lowestPitch(instrument, box?.firstFret)) : [];
+  return { text: t('sound.playScale'), order: 'one-by-one', pitches };
+}
+
+function freeSounds(notes: readonly FreeNote[]): readonly Sound[] {
+  const pitches = notes.map(({ pitch }) => pitch);
+  return [
+    { text: t('sound.playTogether'), order: 'together', pitches },
+    { text: t('sound.playOneByOne'), order: 'one-by-one', pitches },
+  ];
 }
 
 function isInBox(box: ScaleBox, { string, fret }: FretPosition): boolean {

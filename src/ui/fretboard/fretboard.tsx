@@ -12,8 +12,11 @@ import styles from './fretboard.module.css';
 export interface NoteMark {
   /** Empty to show the position without giving the answer. */
   readonly label: string;
-  /** "plain" is a note shown with no scale or chord chosen. */
-  readonly role: 'root' | 'scale' | 'chord' | 'plain';
+  /**
+   * "plain" is a note shown with no scale or chord chosen. "marked" and "unmarked" are for a
+   * neck where the user marks notes: each place is then a button that stays pressed.
+   */
+  readonly role: 'root' | 'scale' | 'chord' | 'plain' | 'marked' | 'unmarked';
 }
 
 interface FretboardProps {
@@ -111,6 +114,7 @@ export function Fretboard(props: FretboardProps) {
                           tabIndex={cell === tabStop ? 0 : -1}
                           data-string={position.string}
                           data-fret={fret}
+                          aria-pressed={isPressed(mark)}
                           onFocus={() => setLastFocused(position)}
                           onClick={() => onPlay(pitch, position)}
                         >
@@ -126,6 +130,12 @@ export function Fretboard(props: FretboardProps) {
       </table>
     </div>
   );
+}
+
+/** Undefined where a press only plays the note. */
+function isPressed({ role }: NoteMark): boolean | undefined {
+  if (role === 'marked') return true;
+  return role === 'unmarked' ? false : undefined;
 }
 
 function isSamePosition(a: FretPosition, b: FretPosition | undefined): boolean {
@@ -183,20 +193,22 @@ function sizeClass(label: string): string | undefined {
 }
 
 function NoteLabel({ label, role }: NoteMark) {
+  const hint = HINTS[role]?.();
   return (
     <span className={`${styles.note} ${noteClass(label, role)}`}>
       <span className={sizeClass(label)}>{label}</span>
-      {role !== 'plain' && (
+      {hint && (
         <>
           {' '}
-          <span className="visually-hidden">({HINTS[role]()})</span>
+          <span className="visually-hidden">({hint})</span>
         </>
       )}
     </span>
   );
 }
 
-const HINTS: Readonly<Record<Exclude<NoteMark['role'], 'plain'>, () => string>> = {
+/** A mark needs no words: the button says that it is pressed. */
+const HINTS: Readonly<Partial<Record<NoteMark['role'], () => string>>> = {
   root: () => t('root.label'),
   scale: () => t('fretboard.inScale'),
   chord: () => t('fretboard.inChord'),

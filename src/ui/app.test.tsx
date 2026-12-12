@@ -48,6 +48,19 @@ describe('App', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(APP_NAME);
   });
 
+  it('keeps the free notes when the area or the look changes (US-309)', () => {
+    renderApp();
+    const marks = () => screen.queryAllByRole('button', { pressed: true });
+    fireEvent.click(screen.getByRole('radio', { name: 'Livre' }));
+    fireEvent.click(screen.getAllByRole('button', { pressed: false })[5]!);
+    expect(marks()).toHaveLength(1);
+    fireEvent.click(screen.getByRole('switch', { name: 'Visual Madeira' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Lições' }));
+    expect(marks()).toHaveLength(0);
+    fireEvent.click(screen.getByRole('tab', { name: 'Explorar' }));
+    expect(marks()).toHaveLength(1);
+  });
+
   it('shows the tagline from the strings file', () => {
     renderApp();
     expect(
