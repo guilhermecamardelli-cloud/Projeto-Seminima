@@ -17,8 +17,10 @@ function renderPractice(notation: NotationStyle = 'letters') {
     setVolume: vi.fn(),
   };
   const guitar = loadInstruments().find(({ id }) => id === 'guitar-6-standard')!;
+  const onAnswer = vi.fn<(exerciseType: string, correct: boolean) => void>();
   render(
     <PracticeView
+      onAnswer={onAnswer}
       exercises={loadPracticeExercises()}
       instrument={guitar}
       notation={notation}
@@ -26,7 +28,7 @@ function renderPractice(notation: NotationStyle = 'letters') {
       random={() => 0}
     />,
   );
-  return { audio };
+  return { audio, onAnswer };
 }
 
 function start(title: string) {

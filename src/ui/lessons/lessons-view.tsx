@@ -12,9 +12,10 @@ import styles from './lessons.module.css';
 
 interface LessonsViewProps {
   readonly curriculum: Curriculum;
-  /** Ids of the lessons concluded. Kept by the App; saved from US-901 on. */
+  /** Ids of the lessons concluded. Kept and saved by the App. */
   readonly completed: ReadonlySet<string>;
   readonly onComplete: (id: string) => void;
+  readonly onAnswer: (exerciseType: string, correct: boolean) => void;
   readonly instrument: InstrumentDefinition;
   readonly voicings: readonly ChordVoicing[];
   readonly notation: NotationStyle;
@@ -25,7 +26,7 @@ interface LessonsViewProps {
 
 /** The Lessons tab (US-501): the curriculum in order, a lesson, or one of its exercises. */
 export function LessonsView(props: LessonsViewProps) {
-  const { curriculum, completed, onComplete, random = Math.random, ...shared } = props;
+  const { curriculum, completed, onComplete, onAnswer, random = Math.random, ...shared } = props;
   const [lessonId, setLessonId] = useState<string>();
   const [exerciseIndex, setExerciseIndex] = useState<number>();
   const index = curriculum.lessons.findIndex(({ id }) => id === lessonId);
@@ -44,6 +45,7 @@ export function LessonsView(props: LessonsViewProps) {
         title={exercise.title}
         exercise={exercise}
         random={random}
+        onAnswer={onAnswer}
         onBack={() => setExerciseIndex(undefined)}
         backText={t('lesson.backToLesson')}
         {...shared}

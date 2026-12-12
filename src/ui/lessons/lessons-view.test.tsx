@@ -118,6 +118,7 @@ function renderLessons(notation: NotationStyle = 'letters', completed = new Set<
   const onComplete = vi.fn<(id: string) => void>();
   render(
     <LessonsView
+      onAnswer={vi.fn()}
       curriculum={curriculum}
       completed={completed}
       onComplete={onComplete}
@@ -151,6 +152,7 @@ describe('LessonsView', () => {
   it('says so when there are no lessons', () => {
     render(
       <LessonsView
+        onAnswer={vi.fn()}
         curriculum={{ modules: [], lessons: [] }}
         completed={new Set()}
         onComplete={vi.fn()}

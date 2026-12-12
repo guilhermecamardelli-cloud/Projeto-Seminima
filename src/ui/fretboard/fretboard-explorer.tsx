@@ -69,6 +69,8 @@ interface FretboardExplorerProps {
   readonly onInstrumentChange?: ((id: string) => void) | undefined;
   readonly notation: NotationStyle;
   readonly audio: AudioEngine;
+  readonly volume: number;
+  readonly onVolumeChange: (volume: number) => void;
 }
 
 /**
@@ -77,6 +79,7 @@ interface FretboardExplorerProps {
  */
 export function FretboardExplorer(props: FretboardExplorerProps) {
   const { instruments, voicings, initialInstrumentId, onInstrumentChange, notation, audio } = props;
+  const { volume, onVolumeChange } = props;
   const [instrumentId, setInstrumentId] = useState(initialInstrumentId);
   const [show, setShow] = useState<Show>('scale');
   const [chosenLabelMode, setLabelMode] = useState<LabelMode>('name');
@@ -260,6 +263,8 @@ export function FretboardExplorer(props: FretboardExplorerProps) {
 
       <SoundBar
         audio={audio}
+        volume={volume}
+        onVolumeChange={onVolumeChange}
         kind={isChord ? 'chord' : 'scale'}
         sound={soundOf(instrument, scale, shownBox, chordNotes)}
       />

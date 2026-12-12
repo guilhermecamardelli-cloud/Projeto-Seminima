@@ -1,11 +1,19 @@
 import { useEffect, useState } from 'react';
-import type { AudioEngine } from '../audio/index.ts';
+import { DEFAULT_VOLUME, type AudioEngine } from '../audio/index.ts';
 import { APP_NAME, DEFAULT_INSTRUMENT_ID } from '../config/app.ts';
 import type { ChordVoicing } from '../core/fretboard/index.ts';
 import type { InstrumentDefinition } from '../core/instrument/index.ts';
-import { DEFAULT_NOTATION_STYLE, type NotationStyle } from '../core/notation/index.ts';
+import { DEFAULT_NOTATION_STYLE } from '../core/notation/index.ts';
 import type { Curriculum } from '../lessons/lessons.ts';
 import type { PracticeExercise } from '../lessons/practice.ts';
+import {
+  changeSettings,
+  completeLesson,
+  recordAnswer,
+  type ProgressRepository,
+  type ProgressStart,
+  type UserSettings,
+} from '../progress/index.ts';
 import styles from './app.module.css';
 import { FretboardExplorer } from './fretboard/fretboard-explorer.tsx';
 import { LessonsView } from './lessons/lessons-view.tsx';
@@ -13,9 +21,10 @@ import { MetronomePanel } from './metronome/metronome-panel.tsx';
 import { PracticeView } from './practice/practice-view.tsx';
 import { t } from './strings.ts';
 import { ThemeArt } from './theme/theme-art.tsx';
-import { DEFAULT_THEME, type Theme } from './theme/theme.ts';
+import { DEFAULT_THEME } from './theme/theme.ts';
 import { Tabs } from './tabs.tsx';
 import { TwoWaySwitch } from './two-way-switch.tsx';
+import { useProgress } from './use-progress.ts';
 
 type Area = 'explore' | 'practice' | 'lessons';
 
@@ -25,19 +34,31 @@ interface AppProps {
   readonly practice: readonly PracticeExercise[];
   readonly curriculum: Curriculum;
   readonly audio: AudioEngine;
+  readonly repository: ProgressRepository;
+  /** What was saved when the app opened. */
+  readonly start: ProgressStart;
 }
 
-export function App({ instruments, voicings, practice, curriculum, audio }: AppProps) {
-  const [theme, setTheme] = useState<Theme>(DEFAULT_THEME);
-  const [notation, setNotation] = useState<NotationStyle>(DEFAULT_NOTATION_STYLE);
+export function App(props: AppProps) {
+  const { instruments, voicings, practice, curriculum, audio, repository, start } = props;
+  const { progress, problem, update } = useProgress(repository, start);
+  const { settings } = progress;
+  const theme = settings.theme ?? DEFAULT_THEME;
+  const notation = settings.notationStyle ?? DEFAULT_NOTATION_STYLE;
+  const volume = settings.volume ?? DEFAULT_VOLUME;
   const [area, setArea] = useState<Area>('explore');
-  const [instrumentId, setInstrumentId] = useState(DEFAULT_INSTRUMENT_ID);
-  const instrument = instruments.find(({ id }) => id === instrumentId);
-  // Only while the app is open; saving it comes with US-901.
-  const [completed, setCompleted] = useState<ReadonlySet<string>>(new Set());
+  // The saved instrument may have left content/instruments.
+  const instrument =
+    instruments.find(({ id }) => id === settings.instrumentId) ??
+    instruments.find(({ id }) => id === DEFAULT_INSTRUMENT_ID);
+
+  const set = (changes: UserSettings) => update((saved) => changeSettings(saved, changes));
+  const answer = (type: string, correct: boolean) =>
+    update((saved) => recordAnswer(saved, type, correct));
 
   // The notes of one area do not go on playing in the other.
   useEffect(() => audio.stop(), [audio, area]);
+  useEffect(() => audio.setVolume(volume), [audio, volume]);
 
   return (
     <div className={styles.page} data-theme={theme}>
@@ -47,14 +68,14 @@ export function App({ instruments, voicings, practice, curriculum, audio }: AppP
           left={{ value: 'letters', text: t('notation.letters') }}
           right={{ value: 'solfege', text: t('notation.solfege') }}
           value={notation}
-          onChange={setNotation}
+          onChange={(notationStyle) => set({ notationStyle })}
         />
         <TwoWaySwitch
           label={t('theme.label')}
           left={{ value: 'measure', text: t('theme.measure') }}
           right={{ value: 'wood', text: t('theme.wood') }}
           value={theme}
-          onChange={setTheme}
+          onChange={(value) => set({ theme: value })}
         />
       </div>
       <header className={styles.header}>
@@ -64,6 +85,11 @@ export function App({ instruments, voicings, practice, curriculum, audio }: AppP
         </div>
         <ThemeArt theme={theme} />
       </header>
+      {problem && (
+        <p className={styles.notice} role="status">
+          {t(`progress.${problem}`)}
+        </p>
+      )}
       <main>
         <Tabs
           label={t('tabs.label')}
@@ -77,8 +103,10 @@ export function App({ instruments, voicings, practice, curriculum, audio }: AppP
                 <FretboardExplorer
                   instruments={instruments}
                   voicings={voicings}
-                  initialInstrumentId={DEFAULT_INSTRUMENT_ID}
-                  onInstrumentChange={setInstrumentId}
+                  initialInstrumentId={instrument?.id ?? DEFAULT_INSTRUMENT_ID}
+                  onInstrumentChange={(instrumentId) => set({ instrumentId })}
+                  volume={volume}
+                  onVolumeChange={(value) => set({ volume: value })}
                   notation={notation}
                   audio={audio}
                 />
@@ -90,6 +118,7 @@ export function App({ instruments, voicings, practice, curriculum, audio }: AppP
               panel: instrument && (
                 <PracticeView
                   exercises={practice}
+                  onAnswer={answer}
                   instrument={instrument}
                   notation={notation}
                   audio={audio}
@@ -102,8 +131,9 @@ export function App({ instruments, voicings, practice, curriculum, audio }: AppP
               panel: instrument && (
                 <LessonsView
                   curriculum={curriculum}
-                  completed={completed}
-                  onComplete={(id) => setCompleted((previous) => new Set([...previous, id]))}
+                  completed={new Set(progress.completedLessons)}
+                  onComplete={(id) => update((saved) => completeLesson(saved, id))}
+                  onAnswer={answer}
                   instrument={instrument}
                   voicings={voicings}
                   notation={notation}

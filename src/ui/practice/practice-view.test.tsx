@@ -18,8 +18,10 @@ function renderPractice(notation: NotationStyle = 'letters', chance = 0) {
     setVolume: vi.fn(),
   };
   const guitar = loadInstruments().find(({ id }) => id === 'guitar-6-standard')!;
+  const onAnswer = vi.fn<(exerciseType: string, correct: boolean) => void>();
   render(
     <PracticeView
+      onAnswer={onAnswer}
       exercises={loadPracticeExercises()}
       instrument={guitar}
       notation={notation}
@@ -27,7 +29,7 @@ function renderPractice(notation: NotationStyle = 'letters', chance = 0) {
       random={() => chance}
     />,
   );
-  return { audio };
+  return { audio, onAnswer };
 }
 
 /** The spots of one string, from the open string up. */
@@ -65,12 +67,14 @@ describe('PracticeView', () => {
   });
 
   it('says right away when the answer is right, plays it and counts it', () => {
-    const { audio } = renderPractice();
+    const { audio, onAnswer } = renderPractice();
     start('Notas naturais nas cordas 6 e 5');
     fireEvent.click(spots(6)[8]!);
     expect(pitchToString(audio.playTogether.mock.lastCall![0][0]!)).toBe('C3');
     expect(screen.getByText('Certo! C na corda 6 fica na casa 8.')).toBeInTheDocument();
     expect(screen.getByText('Acertos: 1 de 1')).toBeInTheDocument();
+    fireEvent.click(spots(6)[1]!); // already answered: it does not count
+    expect(onAnswer.mock.calls).toEqual([['find-note', true]]);
   });
 
   it('shows where the note was after a mistake, and goes on to another question', () => {

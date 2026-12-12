@@ -1,73 +1,67 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { AudioEngine } from '../audio/index.ts';
 import { APP_NAME } from '../config/app.ts';
 import { loadInstruments } from '../lessons/instruments.ts';
 import { loadCurriculum } from '../lessons/lessons.ts';
 import { loadPracticeExercises } from '../lessons/practice.ts';
+import { StorageError, type KeyValueStore } from '../platform/index.ts';
+import { createInMemoryPlatform } from '../platform/memory/index.ts';
+import {
+  createProgressRepository,
+  EMPTY_PROGRESS,
+  startProgress,
+  type ProgressStart,
+} from '../progress/index.ts';
 import { App } from './app.tsx';
 
+const setVolume = vi.fn<AudioEngine['setVolume']>();
 const audio: AudioEngine = {
   playTogether: vi.fn(),
   playSequence: vi.fn(() => Promise.resolve()),
   stop: vi.fn(),
   startMetronome: vi.fn(),
   stopMetronome: vi.fn(),
-  setVolume: vi.fn(),
+  setVolume,
 };
+
+function renderApp(
+  repository = createProgressRepository(createInMemoryPlatform().storage),
+  start: ProgressStart = { progress: EMPTY_PROGRESS },
+) {
+  return render(
+    <App
+      instruments={loadInstruments()}
+      voicings={[]}
+      practice={loadPracticeExercises()}
+      curriculum={loadCurriculum()}
+      audio={audio}
+      repository={repository}
+      start={start}
+    />,
+  );
+}
 
 describe('App', () => {
   it('shows the app name as the main heading', () => {
-    render(
-      <App
-        instruments={loadInstruments()}
-        voicings={[]}
-        practice={loadPracticeExercises()}
-        curriculum={loadCurriculum()}
-        audio={audio}
-      />,
-    );
+    renderApp();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(APP_NAME);
   });
 
   it('shows the tagline from the strings file', () => {
-    render(
-      <App
-        instruments={loadInstruments()}
-        voicings={[]}
-        practice={loadPracticeExercises()}
-        curriculum={loadCurriculum()}
-        audio={audio}
-      />,
-    );
+    renderApp();
     expect(
       screen.getByText('Teoria musical aplicada ao braço do instrumento.'),
     ).toBeInTheDocument();
   });
 
   it('opens on the guitar', () => {
-    render(
-      <App
-        instruments={loadInstruments()}
-        voicings={[]}
-        practice={loadPracticeExercises()}
-        curriculum={loadCurriculum()}
-        audio={audio}
-      />,
-    );
+    renderApp();
     expect(screen.getByRole('table', { name: /Guitarra/ })).toBeInTheDocument();
   });
 
   it('starts in the Compasso look and the switch changes to Madeira and back', () => {
-    const { container } = render(
-      <App
-        instruments={loadInstruments()}
-        voicings={[]}
-        practice={loadPracticeExercises()}
-        curriculum={loadCurriculum()}
-        audio={audio}
-      />,
-    );
+    const { container } = renderApp();
     const page = container.firstElementChild;
     const themeSwitch = screen.getByRole('switch', { name: 'Visual Madeira' });
     expect(page).toHaveAttribute('data-theme', 'measure');
@@ -82,15 +76,7 @@ describe('App', () => {
   });
 
   it('starts in letters and the switch changes to solfège and back, keeping the choices', () => {
-    render(
-      <App
-        instruments={loadInstruments()}
-        voicings={[]}
-        practice={loadPracticeExercises()}
-        curriculum={loadCurriculum()}
-        audio={audio}
-      />,
-    );
+    renderApp();
     const root = screen.getByLabelText<HTMLSelectElement>('Tônica');
     const notationSwitch = screen.getByRole('switch', { name: /solfejo/ });
     const rootText = () => root.selectedOptions[0]?.textContent;
@@ -107,30 +93,14 @@ describe('App', () => {
   });
 
   it('keeps the choices on the fretboard when the look changes', () => {
-    render(
-      <App
-        instruments={loadInstruments()}
-        voicings={[]}
-        practice={loadPracticeExercises()}
-        curriculum={loadCurriculum()}
-        audio={audio}
-      />,
-    );
+    renderApp();
     fireEvent.click(screen.getByRole('radio', { name: 'Grau' }));
     fireEvent.click(screen.getByRole('switch', { name: 'Visual Madeira' }));
     expect(screen.getByRole('radio', { name: 'Grau' })).toBeChecked();
   });
 
   it('has the Explore and Practice tabs, and each one keeps its choices', () => {
-    render(
-      <App
-        instruments={loadInstruments()}
-        voicings={[]}
-        practice={loadPracticeExercises()}
-        curriculum={loadCurriculum()}
-        audio={audio}
-      />,
-    );
+    renderApp();
     const explore = screen.getByRole('tab', { name: 'Explorar' });
     const practice = screen.getByRole('tab', { name: 'Praticar' });
     expect(explore).toHaveAttribute('aria-selected', 'true');
@@ -147,15 +117,7 @@ describe('App', () => {
   });
 
   it('practices on the instrument chosen in Explore', () => {
-    render(
-      <App
-        instruments={loadInstruments()}
-        voicings={[]}
-        practice={loadPracticeExercises()}
-        curriculum={loadCurriculum()}
-        audio={audio}
-      />,
-    );
+    renderApp();
     const select = screen.getByRole('combobox', { name: 'Instrumento' });
     fireEvent.change(select, { target: { value: 'classical-nylon-standard' } });
     fireEvent.click(screen.getByRole('tab', { name: 'Praticar' }));
@@ -166,15 +128,7 @@ describe('App', () => {
   });
 
   it('has a Lessons tab, and a concluded lesson keeps its mark while the app is open', () => {
-    render(
-      <App
-        instruments={loadInstruments()}
-        voicings={[]}
-        practice={loadPracticeExercises()}
-        curriculum={loadCurriculum()}
-        audio={audio}
-      />,
-    );
+    renderApp();
     fireEvent.click(screen.getByRole('tab', { name: 'Lições' }));
     fireEvent.click(screen.getByRole('button', { name: 'O alfabeto musical' }));
     fireEvent.click(screen.getByRole('button', { name: 'Concluir lição' }));
@@ -186,5 +140,96 @@ describe('App', () => {
     expect(
       screen.getByRole('button', { name: /O alfabeto musical.*concluída/ }),
     ).toBeInTheDocument();
+  });
+});
+
+describe('App, closed and opened again (US-901)', () => {
+  /** Opens the app on the same storage, as a new visit does. */
+  async function open(storage: KeyValueStore) {
+    cleanup();
+    const repository = createProgressRepository(storage);
+    const { container } = renderApp(repository, await startProgress(repository));
+    return container.firstElementChild;
+  }
+  const saved = (storage: KeyValueStore) => createProgressRepository(storage).load();
+
+  it('keeps the notation, the look, the instrument and the volume', async () => {
+    const { storage } = createInMemoryPlatform();
+    await open(storage);
+    fireEvent.click(screen.getByRole('switch', { name: /solfejo/ }));
+    fireEvent.click(screen.getByRole('switch', { name: 'Visual Madeira' }));
+    fireEvent.change(screen.getByRole('combobox', { name: 'Instrumento' }), {
+      target: { value: 'classical-nylon-standard' },
+    });
+    fireEvent.change(screen.getByRole('slider', { name: 'Volume' }), { target: { value: '25' } });
+    await waitFor(async () => expect((await saved(storage)).settings.volume).toBe(0.25));
+
+    setVolume.mockClear();
+    expect(await open(storage)).toHaveAttribute('data-theme', 'wood');
+    expect(screen.getByRole('switch', { name: /solfejo/ })).toBeChecked();
+    expect(screen.getByRole('combobox', { name: 'Instrumento' })).toHaveValue(
+      'classical-nylon-standard',
+    );
+    expect(screen.getByRole('slider', { name: 'Volume' })).toHaveValue('25');
+    expect(setVolume).toHaveBeenLastCalledWith(0.25);
+  });
+
+  it('keeps the concluded lessons and the answers', async () => {
+    const { storage } = createInMemoryPlatform();
+    await open(storage);
+    fireEvent.click(screen.getByRole('tab', { name: 'Lições' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Intervalos: número, qualidade e semitons' }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Concluir lição' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Terças, quarta e quinta' }));
+    fireEvent.click(screen.getByRole('button', { name: '3ª maior' }));
+    await waitFor(async () =>
+      expect((await saved(storage)).exerciseStats['identify-interval']?.attempts).toBe(1),
+    );
+
+    await open(storage);
+    fireEvent.click(screen.getByRole('tab', { name: 'Lições' }));
+    expect(
+      screen.getByRole('button', { name: /^Intervalos: número.*concluída/ }),
+    ).toBeInTheDocument();
+  });
+
+  it('does not erase what another tab saved', async () => {
+    const { storage } = createInMemoryPlatform();
+    await open(storage);
+    const otherTab = createProgressRepository(storage);
+    await otherTab.save({ ...EMPTY_PROGRESS, completedLessons: ['beginner-intervals'] });
+
+    fireEvent.click(screen.getByRole('switch', { name: 'Visual Madeira' }));
+    await waitFor(async () => expect((await saved(storage)).settings.theme).toBe('wood'));
+    expect((await saved(storage)).completedLessons).toEqual(['beginner-intervals']);
+  });
+
+  it('goes back to the guitar when the saved instrument no longer exists', async () => {
+    const { storage } = createInMemoryPlatform();
+    await createProgressRepository(storage).save({
+      ...EMPTY_PROGRESS,
+      settings: { instrumentId: 'lute' },
+    });
+    await open(storage);
+    expect(screen.getByRole('table', { name: /Guitarra/ })).toBeInTheDocument();
+  });
+
+  it('says so, and goes on working, when the browser refuses to save', async () => {
+    const { storage } = createInMemoryPlatform();
+    const full = { ...storage, set: () => Promise.reject(new StorageError('Full')) };
+    const page = await open(full);
+    expect(screen.queryByText(/não deixou salvar/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('switch', { name: 'Visual Madeira' }));
+    expect(page).toHaveAttribute('data-theme', 'wood');
+    expect(await screen.findByText(/não deixou salvar/)).toBeInTheDocument();
+  });
+
+  it('says when the saved progress could not be read', async () => {
+    const { storage } = createInMemoryPlatform();
+    await storage.set('progress', 'oops');
+    await open(storage);
+    expect(screen.getByText(/guardou uma cópia/)).toBeInTheDocument();
   });
 });

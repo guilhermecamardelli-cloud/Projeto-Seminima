@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { DEFAULT_VOLUME, type AudioEngine } from '../../audio/index.ts';
+import type { AudioEngine } from '../../audio/index.ts';
 import type { Pitch } from '../../core/pitch/index.ts';
 import { t } from '../strings.ts';
 import styles from './sound-bar.module.css';
@@ -14,6 +14,9 @@ export type Sound =
 
 interface SoundBarProps {
   readonly audio: AudioEngine;
+  /** From 0 to 1. The App keeps it, saves it and gives it to the audio. */
+  readonly volume: number;
+  readonly onVolumeChange: (volume: number) => void;
   /** What the button plays, or undefined when there is nothing to hear. */
   readonly sound: Sound | undefined;
   /** Says what the button plays when there is nothing to hear. */
@@ -21,9 +24,8 @@ interface SoundBarProps {
 }
 
 /** Under the neck: hear the scale or the chord, and the volume of everything. */
-export function SoundBar({ audio, sound, kind }: SoundBarProps) {
+export function SoundBar({ audio, volume, onVolumeChange, sound, kind }: SoundBarProps) {
   const [isPlaying, setIsPlaying] = useState(false);
-  const [volume, setVolume] = useState(DEFAULT_VOLUME);
   const id = useId();
 
   async function playScale(pitches: readonly Pitch[]) {
@@ -41,11 +43,6 @@ export function SoundBar({ audio, sound, kind }: SoundBarProps) {
     else if (sound?.kind === 'chord') audio.playTogether(sound.pitches);
   }
 
-  function changeVolume(value: number) {
-    setVolume(value);
-    audio.setVolume(value);
-  }
-
   const text = isPlaying ? 'sound.stop' : kind === 'chord' ? 'sound.playChord' : 'sound.playScale';
   return (
     <div className={styles.bar}>
@@ -61,7 +58,7 @@ export function SoundBar({ audio, sound, kind }: SoundBarProps) {
           max={PERCENT}
           step={5}
           value={Math.round(volume * PERCENT)}
-          onChange={(event) => changeVolume(event.target.valueAsNumber / PERCENT)}
+          onChange={(event) => onVolumeChange(event.target.valueAsNumber / PERCENT)}
         />
       </div>
     </div>
