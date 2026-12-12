@@ -51,7 +51,7 @@ O foco está no **núcleo** (RNF-01): muita cobertura, testes rápidos e sem DOM
 - [ ] Decisão arquitetural nova registrada em ADR.
 - [ ] Documentação afetada atualizada (backlog, arquitetura).
 - [ ] Revisado (PR) e mesclado; CI verde; deploy funcionando.
-- [ ] Testado manualmente no desktop e em um celular de verdade (quando envolver UI/áudio). O teste no celular é feito no site publicado, depois do merge; até ele passar, o cartão fica em "Em revisão".
+- [ ] Testado manualmente no desktop e em um celular de verdade (quando envolver UI/áudio). O teste no celular é feito no site publicado, depois do merge, abrindo o app **duas vezes**: a primeira baixa a versão nova e a segunda a mostra (ADR-0011); até ele passar, o cartão fica em "Em revisão".
 
 ## Paridade web e desktop (RNF-15)
 - A mesma suíte unitária, de componentes e de integração roda contra `createInMemoryPlatform()`.
@@ -62,6 +62,7 @@ O foco está no **núcleo** (RNF-01): muita cobertura, testes rápidos e sem DOM
 - Áudio toca após o primeiro clique; volume e mudo funcionam.
 - Metrônomo estável por 2 minutos sem desvio perceptível.
 - Funciona em modo avião após o primeiro acesso.
+- Troca de versão: com o app já aberto uma vez, publicar (ou montar) uma versão com um texto diferente; a abertura seguinte à que baixou a nova mostra o texto novo. Repetir também ao atualizar o `vite-plugin-pwa` (ADR-0011).
 - Layout usável em 360 px.
 - Navegação por teclado nos controles principais.
 - (R3+) No app desktop: instalar/abrir em macOS e Windows, funcionar offline, áudio com latência aceitável, progresso salvo entre execuções.

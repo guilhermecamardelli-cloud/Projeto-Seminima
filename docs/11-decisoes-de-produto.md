@@ -82,6 +82,14 @@ Registro das respostas do PO (Guilherme) à lista de dúvidas, em 04/12/2026. Ca
 | 46 | Rodada do treino | O app **para sozinho**: um compasso de contagem e a escala uma vez, subindo e descendo. Depois o usuário marca "consegui" ou "não consegui". | US-603 |
 | 47 | Braço no modo livre | Os **nomes de todas as notas aparecem apagados**, e as marcadas ganham destaque. | US-309 |
 
+### Instalação como app (12/12/2026, US-1001)
+
+| # | Tema | Decisão | Onde se reflete |
+|---|---|---|---|
+| 48 | Modo offline | **Biblioteca pronta** (`vite-plugin-pwa`), em vez de um service worker escrito no projeto. | ADR-0011 |
+| 49 | Ícone do app | Semínima escura sobre o **laranja do Compasso**, o visual padrão. | US-1001, `public/icons/` |
+| 50 | Versão nova | Entra **na abertura seguinte**: sem aviso e sem recarregar no meio do estudo. | US-1001, ADR-0011 |
+
 ## Consequência no roadmap
 Com o violão no MVP e a leitura antecipada, os releases foram reordenados:
 - **R1** MVP web: guitarra elétrica + violão, nível iniciante.
