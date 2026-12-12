@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import type { AudioEngine } from '../../audio/index.ts';
 import type { Pitch } from '../../core/pitch/index.ts';
 import { t } from '../strings.ts';
@@ -7,28 +7,31 @@ import styles from './sound-bar.module.css';
 const SECONDS_PER_NOTE = 0.4;
 const PERCENT = 100;
 
-/** A scale is heard note by note, and can be stopped; a chord is heard all at once. */
-export type Sound =
-  | { readonly kind: 'scale'; readonly pitches: readonly Pitch[] }
-  | { readonly kind: 'chord'; readonly pitches: readonly Pitch[] };
+/** A button that plays something. Note by note it can be stopped; together it just rings. */
+export interface Sound {
+  readonly text: string;
+  readonly order: 'together' | 'one-by-one';
+  /** Empty when there is nothing to hear. */
+  readonly pitches: readonly Pitch[];
+}
 
 interface SoundBarProps {
   readonly audio: AudioEngine;
   /** From 0 to 1. The App keeps it, saves it and gives it to the audio. */
   readonly volume: number;
   readonly onVolumeChange: (volume: number) => void;
-  /** What the button plays, or undefined when there is nothing to hear. */
-  readonly sound: Sound | undefined;
-  /** Says what the button plays when there is nothing to hear. */
-  readonly kind: Sound['kind'];
+  /** One button for each. At most one of them plays note by note. */
+  readonly sounds: readonly Sound[];
+  /** Another button beside them. */
+  readonly children?: ReactNode;
 }
 
-/** Under the neck: hear the scale or the chord, and the volume of everything. */
-export function SoundBar({ audio, volume, onVolumeChange, sound, kind }: SoundBarProps) {
+/** Under the neck: hear what it shows, and the volume of everything. */
+export function SoundBar({ audio, volume, onVolumeChange, sounds, children }: SoundBarProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const id = useId();
 
-  async function playScale(pitches: readonly Pitch[]) {
+  async function playOneByOne(pitches: readonly Pitch[]) {
     setIsPlaying(true);
     try {
       await audio.playSequence(pitches, SECONDS_PER_NOTE);
@@ -37,18 +40,27 @@ export function SoundBar({ audio, volume, onVolumeChange, sound, kind }: SoundBa
     }
   }
 
-  function play() {
-    if (isPlaying) audio.stop();
-    else if (sound?.kind === 'scale') void playScale(sound.pitches);
-    else if (sound?.kind === 'chord') audio.playTogether(sound.pitches);
-  }
-
-  const text = isPlaying ? 'sound.stop' : kind === 'chord' ? 'sound.playChord' : 'sound.playScale';
   return (
-    <div className={styles.bar}>
-      <button type="button" className={styles.play} disabled={sound === undefined} onClick={play}>
-        {t(text)}
-      </button>
+    <div className={`${styles.bar} ${sounds.length > 1 ? styles.several : ''}`}>
+      {sounds.map(({ text, order, pitches }) => {
+        const stops = order === 'one-by-one' && isPlaying;
+        return (
+          <button
+            key={text}
+            type="button"
+            className={styles.play}
+            disabled={pitches.length === 0}
+            onClick={() => {
+              if (stops) audio.stop();
+              else if (order === 'one-by-one') void playOneByOne(pitches);
+              else audio.playTogether(pitches);
+            }}
+          >
+            {stops ? t('sound.stop') : text}
+          </button>
+        );
+      })}
+      {children}
       <div className={styles.volume}>
         <label htmlFor={`${id}-volume`}>{t('sound.volume')}</label>
         <input

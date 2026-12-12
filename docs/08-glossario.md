@@ -52,6 +52,7 @@ Termo em português (na interface) → **nome no código (inglês)**.
 - **Fórmula do acorde** → `ChordFormula`: os intervalos da raiz até cada nota, começando no uníssono (maior: `P1 M3 P5`).
 - **Tipo de acorde** → `ChordType`: `major`, `minor`, `diminished`, `augmented`, `7`, `maj7`, `m7`, `m7b5`. São os ids usados também em `content/`.
 - **Cifra** → `chord symbol`: nome escrito do acorde (C, Am7, C7M). Ver a convenção de cifras abaixo.
+- **Notas livres** → `FreeNotes`: posições que o usuário marca no braço sem escala, acorde nem exercício, na ordem em que tocou nelas.
 - **Digitação** → `ChordVoicing`: forma concreta de tocar um acorde no braço (traste por corda, cordas mudas, dedos). No app, são dados curados em `content/voicings/`. **Corda muda** (`null` em `frets`, × no braço) não é tocada; **corda solta** (`0`) soa sem apertar traste. **Dedo** → `finger`: 1 é o indicador, 4 o mínimo.
 - **Inversão** → `inversion`: quando a nota mais grave não é a raiz.
 - **Arpejo** → `arpeggio`: notas do acorde tocadas em sequência.
