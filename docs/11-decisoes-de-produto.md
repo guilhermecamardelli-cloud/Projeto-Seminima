@@ -90,6 +90,15 @@ Registro das respostas do PO (Guilherme) à lista de dúvidas, em 04/12/2026. Ca
 | 49 | Ícone do app | Semínima escura sobre o **laranja do Compasso**, o visual padrão. | US-1001, `public/icons/` |
 | 50 | Versão nova | Entra **na abertura seguinte**: sem aviso e sem recarregar no meio do estudo. | US-1001, ADR-0011 |
 
+### Planejamento do Sprint 8 (13/12/2026)
+
+| # | Tema | Decisão | Onde se reflete |
+|---|---|---|---|
+| 51 | Duração dos passos | **Cada passo escolhe a sua figura** (semibreve a semicolcheia) sobre o andamento. Usa o ritmo do núcleo (US-106) e já serve para a tablatura do R2. | US-310 |
+| 52 | Pausa | **Um passo sem notas é uma pausa**, com a sua própria figura, como a música escreve. | US-310 |
+| 53 | Tamanho da US-310 | **Dividida em duas**: montar e tocar (US-310, 5 pontos) e salvar com nome (US-311, 3 pontos), com um teste no celular entre elas. | Backlog, roadmap |
+| 54 | Ajustes do Madeira | Os dois detalhes de layout (issue #68, 1 ponto) **entram no S8**, primeiro, antes da US-308, que mexe no mesmo visual. | Roadmap |
+
 ## Consequência no roadmap
 Com o violão no MVP e a leitura antecipada, os releases foram reordenados:
 - **R1** MVP web: guitarra elétrica + violão, nível iniciante.
