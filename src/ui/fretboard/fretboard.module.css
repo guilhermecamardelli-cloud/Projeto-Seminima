@@ -205,6 +205,11 @@
   width: calc(3.75rem * pow(2, (1 - var(--fret)) / 46));
 }
 
+/* The string numbers keep their width: the room left on a wide screen goes to the frets. */
+[data-theme='wood'] .corner {
+  width: 1.75rem;
+}
+
 [data-theme='wood'] .fretboard thead .markerFret {
   color: var(--text);
   font-size: 1.125rem;
