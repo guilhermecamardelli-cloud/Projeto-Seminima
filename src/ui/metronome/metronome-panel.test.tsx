@@ -10,6 +10,7 @@ function renderPanel() {
     stop: vi.fn(),
     startMetronome: vi.fn<AudioEngine['startMetronome']>(),
     stopMetronome: vi.fn(),
+    playSteps: vi.fn<AudioEngine['playSteps']>(() => Promise.resolve(true)),
     playMeasures: vi.fn<AudioEngine['playMeasures']>(() => Promise.resolve(true)),
     setVolume: vi.fn(),
   };

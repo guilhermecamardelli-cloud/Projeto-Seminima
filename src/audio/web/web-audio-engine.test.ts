@@ -354,3 +354,171 @@ describe('the metronome', () => {
     expect(() => engine.startMetronome(at(0))).toThrow();
   });
 });
+
+describe('the steps of a sequence', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  /** A clock that moves with the timers, as the audio clock does while it plays. */
+  function running() {
+    vi.useFakeTimers();
+    const fake = fakeContext();
+    fake.context.state = 'running';
+    const engine = createWebAudioEngine(fake.create);
+    const advance = (seconds: number) => {
+      for (let step = 0; step < Math.round(seconds / 0.025); step++) {
+        fake.context.currentTime += 0.025;
+        vi.advanceTimersByTime(25);
+      }
+    };
+    const round = (time: number) => Math.round((time - 10) * 1000) / 1000;
+    /** What started, when and how loud. Notes are at 0.4 over the root of their count. */
+    const sounds = () =>
+      fake.sources.map((source, index) => ({
+        time: round(source.start.mock.calls[0]![0]),
+        gain: Math.round(fake.gains[index + 1]!.gain.value * 1000) / 1000,
+      }));
+    const notes = () => sounds().filter(({ gain }) => gain === 0.4 || gain === 0.283);
+    const clicks = () => sounds().filter(({ gain }) => gain === 0.5 || gain === 0.3);
+    return { ...fake, engine, advance, round, notes, clicks };
+  }
+
+  /** A D5 for half a second, a rest for a second, then one note for a quarter of a second. */
+  const riff = [
+    { pitches: pitches('D3 A3'), seconds: 0.5 },
+    { pitches: [], seconds: 1 },
+    { pitches: pitches('G4'), seconds: 0.25 },
+  ];
+
+  const at120: MetronomeSettings = { bpm: 120, timeSignature: '4/4', subdivision: 1 };
+
+  it('plays each step on the clock of the audio, the notes of a step together', () => {
+    const { engine, advance, notes } = running();
+    void engine.playSteps(riff);
+    advance(2);
+    expect(notes()).toEqual([
+      { time: 0.03, gain: 0.283 },
+      { time: 0.03, gain: 0.283 },
+      { time: 1.53, gain: 0.4 },
+    ]);
+  });
+
+  it('holds each note to the end of its step; the last one rings a little longer', () => {
+    const { engine, advance, gains, round } = running();
+    void engine.playSteps(riff);
+    advance(2);
+    const releases = gains
+      .slice(1)
+      .map(({ gain }) => round(gain.setTargetAtTime.mock.calls[0]![1] as number));
+    expect(releases).toEqual([0.53, 0.53, 1.78 + 0.8]);
+  });
+
+  it('tells of each step when it starts, and ends after the last one', async () => {
+    const { engine, advance, context } = running();
+    const steps: string[] = [];
+    let end: { finished: boolean; at: number } | undefined;
+    const done = engine
+      .playSteps(riff, {
+        onStep: (index) => steps.push(`${index}@${Math.round((context.currentTime - 10) * 100)}`),
+      })
+      .then((finished) => (end = { finished, at: context.currentTime - 10 }));
+    advance(1.7);
+    await Promise.resolve();
+    expect(end).toBeUndefined();
+    // Each one on the first wake-up after it starts.
+    expect(steps).toEqual(['0@5', '1@55', '2@155']);
+    advance(0.15);
+    await done;
+    expect(end?.finished).toBe(true);
+    expect(end?.at).toBeGreaterThanOrEqual(1.78);
+  });
+
+  it('starts again after the last step with loop, until stopped', async () => {
+    const { engine, advance, notes } = running();
+    const steps: number[] = [];
+    const done = engine.playSteps(riff, { loop: true, onStep: (index) => steps.push(index) });
+    advance(3.4);
+    expect(steps).toEqual([0, 1, 2, 0, 1, 2]);
+    expect(notes().map(({ time }) => time)).toEqual([0.03, 0.03, 1.53, 1.78, 1.78, 3.28]);
+    engine.stop();
+    await expect(done).resolves.toBe(false);
+    advance(2);
+    expect(steps).toHaveLength(6);
+  });
+
+  it('does not keep the notes of every round of a loop', () => {
+    const { engine, advance, sources } = running();
+    void engine.playSteps(riff, { loop: true });
+    advance(4);
+    for (const source of sources) source.onended?.();
+    engine.stop();
+    // Only the notes still playing are released: none.
+    const releasedTwice = sources.filter(({ stop }) => stop.mock.calls.length > 1);
+    expect(releasedTwice).toEqual([]);
+  });
+
+  it('ends at once when there is nothing to play', async () => {
+    const { engine, create } = running();
+    await expect(engine.playSteps([])).resolves.toBe(true);
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('gives its place to other notes', async () => {
+    const { engine } = running();
+    const done = engine.playSteps(riff);
+    engine.playTogether(pitches('E2'));
+    await expect(done).resolves.toBe(false);
+  });
+
+  it('clicks along from the first step, on the same clock, and stops with the steps', async () => {
+    const { engine, advance, clicks } = running();
+    const done = engine.playSteps(riff, { loop: true, metronome: at120 });
+    advance(2.1);
+    expect(clicks().map(({ time }) => time)).toEqual([0.03, 0.53, 1.03, 1.53, 2.03]);
+    engine.stop();
+    await done;
+    advance(2);
+    expect(clicks()).toHaveLength(5);
+  });
+
+  it('stops its clicks when the steps end', async () => {
+    const { engine, advance, clicks } = running();
+    const done = engine.playSteps(riff, { metronome: at120 });
+    advance(1.85);
+    await expect(done).resolves.toBe(true);
+    const count = clicks().length;
+    advance(2);
+    expect(clicks()).toHaveLength(count);
+  });
+
+  it('takes the place of the metronome, and tells it', () => {
+    const { engine, advance, clicks } = running();
+    const onReplaced = vi.fn();
+    engine.startMetronome({ ...at120, bpm: 60 }, onReplaced);
+    advance(0.2);
+    void engine.playSteps(riff, { metronome: at120 });
+    expect(onReplaced).toHaveBeenCalledOnce();
+    advance(1);
+    expect(clicks().map(({ time }) => time)).toEqual([0.03, 0.23, 0.73, 1.23]);
+  });
+
+  it('leaves the clicks to the metronome started while it plays, and goes on', () => {
+    const { engine, advance, notes, clicks } = running();
+    void engine.playSteps(riff, { loop: true, metronome: at120 });
+    advance(0.6);
+    engine.startMetronome({ ...at120, bpm: 60 });
+    advance(1.5);
+    expect(notes().map(({ time }) => time)).toContain(1.53);
+    // Its own clicks stop: one a second from now on.
+    expect(clicks().filter(({ time }) => time > 0.6)).toHaveLength(2);
+    engine.stop();
+    advance(1.1);
+    expect(clicks().filter(({ time }) => time > 0.6)).toHaveLength(3);
+  });
+
+  it('rejects a tempo that is not one for the clicks', () => {
+    const { engine } = running();
+    expect(() => void engine.playSteps(riff, { metronome: { ...at120, bpm: 0 } })).toThrow();
+  });
+});

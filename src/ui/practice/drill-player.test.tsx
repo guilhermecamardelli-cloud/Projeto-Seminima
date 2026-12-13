@@ -32,6 +32,7 @@ function renderDrill({
     stop: vi.fn(() => end(false)),
     startMetronome: vi.fn(),
     stopMetronome: vi.fn(),
+    playSteps: vi.fn<AudioEngine['playSteps']>(() => Promise.resolve(true)),
     playMeasures: vi.fn<AudioEngine['playMeasures']>(
       () =>
         new Promise((resolve) => {

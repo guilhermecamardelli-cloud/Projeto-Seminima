@@ -148,6 +148,7 @@ function renderLessons(notation: NotationStyle = 'letters', completed = new Set<
     stop: vi.fn(),
     startMetronome: vi.fn(),
     stopMetronome: vi.fn(),
+    playSteps: vi.fn<AudioEngine['playSteps']>(() => Promise.resolve(true)),
     playMeasures: vi.fn<AudioEngine['playMeasures']>(() => Promise.resolve(true)),
     setVolume: vi.fn(),
   };
