@@ -4,13 +4,15 @@ import { InvalidTempoError } from './errors.ts';
 export const MIN_BPM = 30;
 export const MAX_BPM = 240;
 
-/** Ids used in code and in content files. */
-export const NOTE_VALUES = ['quarter', 'eighth', 'sixteenth'] as const;
+/** Ids used in code and in content files, from the longest to the shortest. */
+export const NOTE_VALUES = ['whole', 'half', 'quarter', 'eighth', 'sixteenth'] as const;
 
 export type NoteValue = (typeof NOTE_VALUES)[number];
 
 /** How much of a beat each value lasts. The quarter note is the beat in every x/4 signature. */
 export const NOTE_VALUE_BEATS: Readonly<Record<NoteValue, number>> = {
+  whole: 4,
+  half: 2,
   quarter: 1,
   eighth: 1 / 2,
   sixteenth: 1 / 4,

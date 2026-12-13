@@ -12,12 +12,20 @@ import {
 
 describe('note values', () => {
   it('are fractions of the beat', () => {
-    expect(NOTE_VALUE_BEATS).toEqual({ quarter: 1, eighth: 0.5, sixteenth: 0.25 });
+    expect(NOTE_VALUE_BEATS).toEqual({
+      whole: 4,
+      half: 2,
+      quarter: 1,
+      eighth: 0.5,
+      sixteenth: 0.25,
+    });
   });
 });
 
 describe('noteSeconds', () => {
   it.each([
+    ['whole', 60, 4],
+    ['half', 60, 2],
     ['quarter', 60, 1],
     ['eighth', 60, 0.5],
     ['sixteenth', 60, 0.25],

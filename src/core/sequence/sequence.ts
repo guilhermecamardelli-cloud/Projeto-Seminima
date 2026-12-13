@@ -1,0 +1,89 @@
+import { freeNotesOn, type FreeNotes } from '../fretboard/index.ts';
+import type { InstrumentDefinition } from '../instrument/index.ts';
+import type { Pitch } from '../pitch/index.ts';
+import { NOTE_VALUE_BEATS, noteSeconds, type NoteValue } from '../rhythm/index.ts';
+
+/**
+ * One step of a sequence (US-310): the places marked on the neck, sounding together, for the
+ * length of its figure (decision 51). With no places it is a rest (decision 52). The places are
+ * strings and frets, not sounds, so that a tablature can show them later (US-701).
+ */
+export interface SequenceStep {
+  readonly notes: FreeNotes;
+  readonly value: NoteValue;
+}
+
+/** Steps played one after the other, in order. */
+export type NoteSequence = readonly SequenceStep[];
+
+/** A step ready for the sound: what sounds, and for how long. Empty pitches are a rest. */
+export interface TimedStep {
+  readonly pitches: readonly Pitch[];
+  readonly seconds: number;
+}
+
+export function isRest(step: SequenceStep): boolean {
+  return step.notes.length === 0;
+}
+
+/** Puts the step at the end. */
+export function addStep(sequence: NoteSequence, step: SequenceStep): NoteSequence {
+  return [...sequence, step];
+}
+
+/** Puts this step in place of the one at index. */
+export function replaceStep(
+  sequence: NoteSequence,
+  index: number,
+  step: SequenceStep,
+): NoteSequence {
+  checkIndex(sequence, index);
+  return sequence.map((current, at) => (at === index ? step : current));
+}
+
+/** A copy of the step, right after it. */
+export function duplicateStep(sequence: NoteSequence, index: number): NoteSequence {
+  checkIndex(sequence, index);
+  return [...sequence.slice(0, index + 1), sequence[index]!, ...sequence.slice(index + 1)];
+}
+
+export function removeStep(sequence: NoteSequence, index: number): NoteSequence {
+  checkIndex(sequence, index);
+  return sequence.filter((_, at) => at !== index);
+}
+
+/** Moves the step one place earlier (-1) or later (+1). At either end it stays where it is. */
+export function moveStep(sequence: NoteSequence, index: number, by: -1 | 1): NoteSequence {
+  checkIndex(sequence, index);
+  const target = index + by;
+  if (target < 0 || target >= sequence.length) return sequence;
+  const moved = [...sequence];
+  [moved[index], moved[target]] = [moved[target]!, moved[index]!];
+  return moved;
+}
+
+/** How long the whole sequence lasts, in beats. */
+export function sequenceBeats(sequence: NoteSequence): number {
+  return sequence.reduce((beats, { value }) => beats + NOTE_VALUE_BEATS[value], 0);
+}
+
+/**
+ * The sound of each step on this instrument and at this tempo. Places past the end of a
+ * shorter neck are left out, as with free notes.
+ */
+export function timeSteps(
+  instrument: InstrumentDefinition,
+  sequence: NoteSequence,
+  bpm: number,
+): readonly TimedStep[] {
+  return sequence.map(({ notes, value }) => ({
+    pitches: freeNotesOn(instrument, notes).map(({ pitch }) => pitch),
+    seconds: noteSeconds(value, bpm),
+  }));
+}
+
+function checkIndex(sequence: NoteSequence, index: number): void {
+  if (!Number.isInteger(index) || index < 0 || index >= sequence.length) {
+    throw new RangeError(`No step ${index} in a sequence of ${sequence.length}`);
+  }
+}

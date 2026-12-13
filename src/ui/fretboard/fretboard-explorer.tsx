@@ -44,10 +44,12 @@ import {
   type Scale,
   type ScaleType,
 } from '../../core/scale/index.ts';
+import type { NoteSequence } from '../../core/sequence/index.ts';
 import { t } from '../strings.ts';
 import styles from './fretboard-explorer.module.css';
 import { Fretboard, type NoteMark } from './fretboard.tsx';
 import { Segments } from './segments.tsx';
+import { SequencePanel } from './sequence-panel.tsx';
 import { SoundBar, type Sound } from './sound-bar.tsx';
 
 /** The finger is only written on a chord. */
@@ -95,6 +97,8 @@ export function FretboardExplorer(props: FretboardExplorerProps) {
   const [scaleChoice, setScaleChoice] = useState<ScaleChoice>(ALL_NOTES);
   const [region, setRegion] = useState<Region>('neck');
   const [freeNotes, setFreeNotes] = useState<FreeNotes>([]);
+  const [sequence, setSequence] = useState<NoteSequence>([]);
+  const [playingStep, setPlayingStep] = useState<number | undefined>(undefined);
   const id = useId();
   const root = parseNote(rootName);
 
@@ -125,6 +129,8 @@ export function FretboardExplorer(props: FretboardExplorerProps) {
   const chordNotes = voicing && voicingNotes(instrument, voicing);
 
   const marked = freeNotesOn(instrument, freeNotes);
+  // While a sequence plays, the neck shows its step instead of the marks, which wait.
+  const shownStep = playingStep === undefined ? undefined : sequence[playingStep];
 
   function play(pitch: Pitch, position: FretPosition) {
     // Taking a mark away makes no sound, and silences what had that note in it.
@@ -278,7 +284,7 @@ export function FretboardExplorer(props: FretboardExplorerProps) {
         instrument={instrument}
         markFor={
           isFree
-            ? freeMarkFunction(freeNotes, notation)
+            ? freeMarkFunction(shownStep?.notes ?? freeNotes, notation)
             : isChord
               ? chordMarkFunction(chordNotes ?? [], labelMode, labelOf)
               : markFunction(root, scale, shownBox, labelOf)
@@ -325,6 +331,20 @@ export function FretboardExplorer(props: FretboardExplorerProps) {
           {sharesString(marked.map(({ position }) => position)) && <p>{t('free.sameString')}</p>}
         </div>
       )}
+
+      {/* Hidden, not taken away: the tempo and the other choices stay while the user looks around. */}
+      <div hidden={!isFree}>
+        <SequencePanel
+          instrument={instrument}
+          notation={notation}
+          audio={audio}
+          sequence={sequence}
+          onSequenceChange={setSequence}
+          marks={freeNotes}
+          onMarksChange={setFreeNotes}
+          onPlayingStep={setPlayingStep}
+        />
+      </div>
     </section>
   );
 }

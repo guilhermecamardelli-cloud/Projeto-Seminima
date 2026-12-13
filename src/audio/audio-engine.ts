@@ -1,10 +1,23 @@
 import type { Pitch } from '../core/pitch/index.ts';
 import type { Subdivision, TimeSignature } from '../core/rhythm/index.ts';
+import type { TimedStep } from '../core/sequence/index.ts';
 
 export interface MetronomeSettings {
   readonly bpm: number;
   readonly timeSignature: TimeSignature;
   readonly subdivision: Subdivision;
+}
+
+export interface StepOptions {
+  /** Starts again after the last step, until something stops it. */
+  readonly loop?: boolean | undefined;
+  /**
+   * Clicks along, from the first step and on the same clock. It takes the place of a metronome
+   * that is playing, which is told as with playMeasures, and it stops with the steps.
+   */
+  readonly metronome?: MetronomeSettings | undefined;
+  /** Tells of each step as it sounds, by its index from 0. */
+  readonly onStep?: ((index: number) => void) | undefined;
 }
 
 /**
@@ -18,7 +31,13 @@ export interface AudioEngine {
   playTogether(pitches: readonly Pitch[]): void;
   /** Plays one pitch after the other. Resolves at the end, or when something stops it. */
   playSequence(pitches: readonly Pitch[], secondsPerNote: number): Promise<void>;
-  /** Stops the notes and playMeasures. The metronome goes on. */
+  /**
+   * Plays the steps one after the other (US-310): the pitches of a step together, for its
+   * seconds; a step with no pitches is a rest. Resolves with true after the last step, or with
+   * false when something stops it before. With loop it only ends that way.
+   */
+  playSteps(steps: readonly TimedStep[], options?: StepOptions): Promise<boolean>;
+  /** Stops the notes, the steps and playMeasures. The metronome goes on. */
   stop(): void;
   /**
    * Starts the metronome, or changes the one that is playing from its next click: a new tempo

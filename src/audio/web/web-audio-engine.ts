@@ -1,6 +1,12 @@
 import { pitchToFrequency, pitchToMidi, type Pitch } from '../../core/pitch/index.ts';
 import { clickSeconds, measureClicks, type Click } from '../../core/rhythm/index.ts';
-import { DEFAULT_VOLUME, type AudioEngine, type MetronomeSettings } from '../audio-engine.ts';
+import type { TimedStep } from '../../core/sequence/index.ts';
+import {
+  DEFAULT_VOLUME,
+  type AudioEngine,
+  type MetronomeSettings,
+  type StepOptions,
+} from '../audio-engine.ts';
 import { click } from './click.ts';
 import { pluck } from './pluck.ts';
 
@@ -53,6 +59,24 @@ interface Metronome {
   onReplaced: (() => void) | undefined;
   /** Only for playMeasures: it ends, and tells of its beats. */
   readonly limit: Limit | undefined;
+  /** Clicks along with playSteps, and stops with them. */
+  readonly withSteps: boolean;
+}
+
+/** The steps of playSteps, booked a little ahead as the metronome is. */
+interface Stepper {
+  readonly steps: readonly TimedStep[];
+  readonly loop: boolean;
+  /** The next step to book. */
+  index: number;
+  /** When it starts, on the clock of the audio. After the last step, when they end. */
+  time: number;
+  done: boolean;
+  /** Booked steps that did not start yet. */
+  readonly upcoming: { readonly time: number; readonly index: number }[];
+  readonly timer: ReturnType<typeof setInterval>;
+  readonly onStep: ((index: number) => void) | undefined;
+  readonly end: (finished: boolean) => void;
 }
 
 interface Limit {
@@ -76,6 +100,7 @@ export function createWebAudioEngine(
   const buffers = new Map<number, AudioBuffer>();
   const clickBuffers = new Map<Click['kind'], AudioBuffer>();
   let metronome: Metronome | undefined;
+  let stepper: Stepper | undefined;
 
   function open(): Output {
     if (output === undefined) {
@@ -117,6 +142,50 @@ export function createWebAudioEngine(
     const voice = { source, gain };
     voices.push(voice);
     return voice;
+  }
+
+  function bookSteps(current: Output, playing: Stepper): void {
+    const { context } = current;
+    // Back from a pause (a hidden tab, a call): carry on from now, without a burst of notes.
+    if (!playing.done && playing.time < context.currentTime) {
+      playing.time = context.currentTime + FIRST_CLICK_SECONDS;
+    }
+    const until = context.currentTime + LOOKAHEAD_SECONDS;
+    while (!playing.done && playing.time < until) {
+      const { pitches, seconds } = playing.steps[playing.index]!;
+      const isLast = playing.index === playing.steps.length - 1;
+      const end = playing.time + seconds;
+      const ring = isLast && !playing.loop ? LAST_NOTE_EXTRA_SECONDS : 0;
+      const level = NOTE_GAIN / Math.sqrt(pitches.length);
+      for (const pitch of pitches) {
+        const voice = startVoice(current, bufferOf(context, pitch), playing.time, level);
+        voice.source.onended = () => {
+          voices = voices.filter((other) => other !== voice);
+        };
+        release(voice, end + ring);
+      }
+      playing.upcoming.push({ time: playing.time, index: playing.index });
+      playing.time = end;
+      if (!isLast) playing.index += 1;
+      else if (playing.loop) playing.index = 0;
+      else playing.done = true;
+    }
+    while (playing.upcoming[0] && playing.upcoming[0].time <= context.currentTime) {
+      // Taken out first: with no onStep, onStep?.(…) would not run its argument.
+      const { index } = playing.upcoming.shift()!;
+      playing.onStep?.(index);
+    }
+    // playing.time is now where the last step ends.
+    if (playing.done && playing.time <= context.currentTime) finishSteps(true);
+  }
+
+  function finishSteps(finished: boolean): void {
+    if (stepper === undefined) return;
+    const { timer, end } = stepper;
+    clearInterval(timer);
+    stepper = undefined;
+    if (metronome?.withSteps) stopMetronome();
+    end(finished);
   }
 
   function clickBufferOf(context: AudioContext, kind: Click['kind']): AudioBuffer {
@@ -176,6 +245,7 @@ export function createWebAudioEngine(
     settings: MetronomeSettings,
     onReplaced?: () => void,
     limitOf?: (clicksPerMeasure: number) => Limit,
+    stepsStart?: number,
   ): void {
     const clicks = measureClicks(settings.timeSignature, settings.subdivision);
     const current = open();
@@ -183,12 +253,13 @@ export function createWebAudioEngine(
       settings,
       clicks,
       index: 0,
-      time: current.context.currentTime + FIRST_CLICK_SECONDS,
+      time: stepsStart ?? current.context.currentTime + FIRST_CLICK_SECONDS,
       previous: undefined,
       timer: setInterval(() => bookClicks(current, beat), SCHEDULE_EVERY_MS),
       booked: new Set(),
       onReplaced,
       limit: limitOf?.(clicks.length),
+      withSteps: stepsStart !== undefined,
     };
     metronome = beat;
     bookClicks(current, beat);
@@ -211,6 +282,14 @@ export function createWebAudioEngine(
     voices = [];
     finishSequence?.();
     finishSequence = undefined;
+    finishSteps(false);
+  }
+
+  /** Takes the place of a metronome of the user; tells it, as playMeasures does. */
+  function replaceMetronome(): void {
+    const replaced = metronome?.onReplaced;
+    stopMetronome();
+    replaced?.();
   }
 
   return {
@@ -243,6 +322,38 @@ export function createWebAudioEngine(
       });
     },
 
+    playSteps(steps, options: StepOptions = {}) {
+      const { loop = false, metronome: click, onStep } = options;
+      if (click) clickSeconds(click.subdivision, click.bpm); // rejects a tempo that is not one
+      stopNotes();
+      if (steps.length === 0) return Promise.resolve(true);
+      const current = open();
+      // Made before reading the clock: making the sounds takes time.
+      for (const { pitches } of steps) {
+        for (const pitch of pitches) bufferOf(current.context, pitch);
+      }
+      const start = current.context.currentTime + FIRST_CLICK_SECONDS;
+      if (click) {
+        replaceMetronome();
+        beginMetronome(click, undefined, undefined, start);
+      }
+      return new Promise((end) => {
+        const playing: Stepper = {
+          steps,
+          loop,
+          index: 0,
+          time: start,
+          done: false,
+          upcoming: [],
+          timer: setInterval(() => bookSteps(current, playing), SCHEDULE_EVERY_MS),
+          onStep,
+          end,
+        };
+        stepper = playing;
+        bookSteps(current, playing);
+      });
+    },
+
     stop() {
       stopNotes();
       if (metronome?.limit) stopMetronome();
@@ -250,7 +361,8 @@ export function createWebAudioEngine(
 
     startMetronome(settings, onReplaced) {
       clickSeconds(settings.subdivision, settings.bpm); // rejects a tempo that is not one
-      if (metronome?.limit) stopMetronome();
+      // The user's own metronome takes over the clicks; the steps go on without theirs.
+      if (metronome?.limit || metronome?.withSteps) stopMetronome();
       if (metronome === undefined) {
         beginMetronome(settings, onReplaced);
         return;
@@ -273,9 +385,7 @@ export function createWebAudioEngine(
 
     playMeasures(settings, measures, onBeat) {
       clickSeconds(settings.subdivision, settings.bpm); // rejects a tempo that is not one
-      const replaced = metronome?.onReplaced;
-      stopMetronome();
-      replaced?.();
+      replaceMetronome();
       return new Promise((end) => {
         beginMetronome(settings, undefined, (clicksPerMeasure) => ({
           left: measures * clicksPerMeasure,

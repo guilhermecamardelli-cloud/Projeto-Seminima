@@ -80,7 +80,8 @@ Termo em português (na interface) → **nome no código (inglês)**.
 ## Ritmo
 - **BPM**: batidas por minuto. **Tempo (batida)** → `beat`: a unidade de pulso contada pelo metrônomo.
 - **Compasso** → `TimeSignature`: ex.: 4/4 (4 tempos, a semínima vale 1 tempo); o primeiro tempo é acentuado.
-- **Figura** → `NoteValue`: duração relativa ao tempo. Em x/4: **semínima** = 1 tempo, **colcheia** = 1/2, **semicolcheia** = 1/4; **tercina** fica para depois do R1.
+- **Figura** → `NoteValue`: duração relativa ao tempo. Em x/4: **semibreve** = 4 tempos, **mínima** = 2, **semínima** = 1, **colcheia** = 1/2, **semicolcheia** = 1/4; **tercina** fica para depois do R1.
+- **Sequência** → `NoteSequence`: passos montados pelo usuário no braço e tocados um depois do outro (US-310). **Passo** → `SequenceStep`: uma ou mais notas que soam juntas, com a sua figura. **Pausa** → um passo sem notas: só o tempo da figura, em silêncio.
 - **Subdivisão** → `Subdivision`: quantos cliques do metrônomo por tempo (1, 2 ou 4).
 - **Clique** → `Click`: cada som do metrônomo. Pode ser o acento (`accent`, abre o compasso), um tempo (`beat`) ou uma subdivisão (`subdivision`, cai entre os tempos).
 - **Metrônomo** → `metronome`.

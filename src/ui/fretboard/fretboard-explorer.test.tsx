@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import type { AudioEngine } from '../../audio/index.ts';
+import type { AudioEngine, StepOptions } from '../../audio/index.ts';
 import type { NotationStyle } from '../../core/notation/index.ts';
 import { pitchToString, type Pitch } from '../../core/pitch/index.ts';
 import { loadInstruments } from '../../lessons/instruments.ts';
@@ -15,21 +15,40 @@ const CHORD_HINT = ' (no acorde)';
 /** Makes no sound. A sequence lasts until the test ends it or something stops it. */
 function fakeAudio() {
   let end = () => {};
+  let endSteps: (finished: boolean) => void = () => {};
+  let stepOptions: StepOptions = {};
+  const stopAll = () => {
+    end();
+    endSteps(false);
+  };
   const audio = {
-    playTogether: vi.fn<AudioEngine['playTogether']>(() => end()),
+    playTogether: vi.fn<AudioEngine['playTogether']>(stopAll),
     playSequence: vi.fn<AudioEngine['playSequence']>(
       () =>
         new Promise((resolve) => {
           end = resolve;
         }),
     ),
-    stop: vi.fn(() => end()),
+    playSteps: vi.fn<AudioEngine['playSteps']>(
+      (_steps, options = {}) =>
+        new Promise((resolve) => {
+          stepOptions = options;
+          endSteps = resolve;
+        }),
+    ),
+    stop: vi.fn(stopAll),
     startMetronome: vi.fn<AudioEngine['startMetronome']>(),
     stopMetronome: vi.fn(),
     playMeasures: vi.fn<AudioEngine['playMeasures']>(() => Promise.resolve(true)),
     setVolume: vi.fn<AudioEngine['setVolume']>(),
   };
-  return { audio, endSequence: () => end() };
+  return {
+    audio,
+    endSequence: () => end(),
+    /** As the engine does when a step starts to sound. */
+    reachStep: (index: number) => stepOptions.onStep?.(index),
+    endSteps: () => endSteps(true),
+  };
 }
 
 function names(pitches: readonly Pitch[] | undefined): string | undefined {
@@ -42,7 +61,8 @@ function noteButton(string: number, fret: number): HTMLElement {
 }
 
 function renderExplorer(notation: NotationStyle = 'letters') {
-  const { audio, endSequence } = fakeAudio();
+  const fake = fakeAudio();
+  const { audio } = fake;
   const onVolumeChange = vi.fn<(volume: number) => void>();
   render(
     <FretboardExplorer
@@ -55,7 +75,7 @@ function renderExplorer(notation: NotationStyle = 'letters') {
       audio={audio}
     />,
   );
-  return { audio, endSequence, onVolumeChange };
+  return { ...fake, onVolumeChange };
 }
 
 /** What is written on one string, from the open string up. */
@@ -453,7 +473,11 @@ describe('FretboardExplorer', () => {
       showFree();
       expect(labelsOnString(6).slice(0, 5).join(' ')).toBe('E F F♯ G G♯');
       expect(pressed()).toEqual([]);
-      expect(screen.getAllByRole('combobox')).toHaveLength(1);
+      // The instrument, and the figure of the next step of a sequence.
+      expect(screen.getAllByRole('combobox').map(({ id }) => id.split('-').at(-1))).toEqual([
+        'instrument',
+        'figure',
+      ]);
       expect(screen.queryByRole('radio', { name: 'Grau' })).not.toBeInTheDocument();
       for (const name of ['Ouvir juntas', 'Uma por uma', 'Limpar']) {
         expect(button(name)).toBeDisabled();
@@ -550,5 +574,185 @@ describe('FretboardExplorer', () => {
       ),
     ).toThrow('Unknown instrument: "lute"');
     vi.restoreAllMocks();
+  });
+});
+
+describe('a sequence (US-310)', () => {
+  function showFree(notation: NotationStyle = 'letters') {
+    const rendered = renderExplorer(notation);
+    fireEvent.click(screen.getByRole('radio', { name: 'Livre' }));
+    return rendered;
+  }
+  const press = (string: number, fret: number) => fireEvent.click(noteButton(string, fret));
+  const pressed = () => screen.queryAllByRole('button', { pressed: true });
+  const button = (name: string) => screen.getByRole('button', { name });
+  const steps = () =>
+    within(
+      screen.queryByRole('list', { name: 'Passos da sequência' }) ?? document.createElement('ol'),
+    )
+      .queryAllByRole('listitem')
+      .map((item) => item.textContent.replace(/(Editar|Duplicar|Apagar|↑|↓)/g, '').trim());
+
+  /** D5 for a quarter, E5 for an eighth, then a half rest. */
+  function powerChords() {
+    press(5, 5);
+    press(4, 7);
+    fireEvent.click(button('Acrescentar passo'));
+    choose('Figura do passo', 'colcheia');
+    press(5, 7);
+    press(4, 9);
+    fireEvent.click(button('Acrescentar passo'));
+    choose('Figura do passo', 'mínima');
+    fireEvent.click(button('Acrescentar pausa'));
+  }
+
+  it('puts the marked notes in a step with its figure, and a rest when nothing is marked', () => {
+    showFree();
+    expect(screen.getByText('Ainda não há passos.')).toBeInTheDocument();
+    expect(button('Tocar a sequência')).toBeDisabled();
+    powerChords();
+    expect(steps()).toEqual(['1D + A · semínima', '2E + B · colcheia', '3Pausa · mínima']);
+    // The neck is free again for the next step.
+    expect(pressed()).toEqual([]);
+  });
+
+  it('mixes steps of one and of three notes', () => {
+    showFree();
+    press(3, 0);
+    fireEvent.click(button('Acrescentar passo'));
+    press(5, 3);
+    press(4, 2);
+    press(3, 0);
+    fireEvent.click(button('Acrescentar passo'));
+    expect(steps()).toEqual(['1G · semínima', '2C + E + G · semínima']);
+  });
+
+  it('follows the notation', () => {
+    showFree('solfege');
+    press(5, 5);
+    fireEvent.click(button('Acrescentar passo'));
+    expect(steps()).toEqual(['1Ré · semínima']);
+  });
+
+  it('edits a step on the neck, and saves it in its place', () => {
+    showFree();
+    powerChords();
+    fireEvent.click(button('Editar o passo 2'));
+    expect(pressed()).toEqual([noteButton(4, 9), noteButton(5, 7)]);
+    expect(screen.getByRole('combobox', { name: 'Figura do passo' })).toHaveValue('eighth');
+    press(4, 9);
+    choose('Figura do passo', 'semibreve');
+    fireEvent.click(button('Salvar o passo 2'));
+    expect(steps()).toEqual(['1D + A · semínima', '2E · semibreve', '3Pausa · mínima']);
+    expect(pressed()).toEqual([]);
+    expect(screen.getByRole('button', { name: 'Acrescentar pausa' })).toBeInTheDocument();
+  });
+
+  it('leaves a step as it was when the edit is cancelled', () => {
+    showFree();
+    powerChords();
+    fireEvent.click(button('Editar o passo 1'));
+    press(5, 5);
+    fireEvent.click(button('Cancelar'));
+    expect(steps()[0]).toBe('1D + A · semínima');
+    expect(pressed()).toEqual([]);
+  });
+
+  it('moves, duplicates and removes steps', () => {
+    showFree();
+    powerChords();
+    expect(button('Subir o passo 1')).toBeDisabled();
+    expect(button('Descer o passo 3')).toBeDisabled();
+    fireEvent.click(button('Descer o passo 1'));
+    expect(steps()).toEqual(['1E + B · colcheia', '2D + A · semínima', '3Pausa · mínima']);
+    fireEvent.click(button('Subir o passo 3'));
+    expect(steps()).toEqual(['1E + B · colcheia', '2Pausa · mínima', '3D + A · semínima']);
+    fireEvent.click(button('Duplicar o passo 1'));
+    expect(steps().slice(0, 2)).toEqual(['1E + B · colcheia', '2E + B · colcheia']);
+    fireEvent.click(button('Apagar o passo 3'));
+    expect(steps()).toEqual(['1E + B · colcheia', '2E + B · colcheia', '3D + A · semínima']);
+  });
+
+  it('plays the steps at the tempo chosen, the rest silent', () => {
+    const { audio } = showFree();
+    powerChords();
+    const tempo = screen.getByRole('spinbutton', { name: 'Andamento (BPM)' });
+    fireEvent.change(tempo, { target: { value: '120' } });
+    fireEvent.click(button('Tocar a sequência'));
+    const [timed, options] = audio.playSteps.mock.lastCall!;
+    expect(timed.map(({ pitches }) => names(pitches))).toEqual(['D3 A3', 'E3 B3', '']);
+    expect(timed.map(({ seconds }) => seconds)).toEqual([0.5, 0.25, 1]);
+    expect(options).toMatchObject({ loop: false, metronome: undefined });
+  });
+
+  it('plays again and again, with the metronome at the same tempo', () => {
+    const { audio } = showFree();
+    powerChords();
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Repetir' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Com metrônomo' }));
+    fireEvent.click(button('Tocar a sequência'));
+    expect(audio.playSteps.mock.lastCall![1]).toMatchObject({
+      loop: true,
+      metronome: { bpm: 80, timeSignature: '4/4', subdivision: 1 },
+    });
+  });
+
+  it('keeps a tempo while the user types, and only takes one within the metronome', () => {
+    const { audio } = showFree();
+    powerChords();
+    const tempo = screen.getByRole('spinbutton', { name: 'Andamento (BPM)' });
+    fireEvent.change(tempo, { target: { value: '1' } });
+    expect(tempo).toHaveValue(1);
+    fireEvent.blur(tempo);
+    expect(tempo).toHaveValue(80);
+    fireEvent.change(tempo, { target: { value: '400' } });
+    fireEvent.click(button('Tocar a sequência'));
+    expect(audio.playSteps.mock.lastCall![0][0]!.seconds).toBe(0.75);
+  });
+
+  it('shows the step that sounds on the neck and in the list, and stops', async () => {
+    const { reachStep } = showFree();
+    powerChords();
+    press(1, 0); // a mark for the next step waits while the sequence plays
+    fireEvent.click(button('Tocar a sequência'));
+    for (const choice of ['Andamento (BPM)', 'Repetir', 'Com metrônomo']) {
+      expect(screen.getByLabelText(choice)).toBeDisabled();
+    }
+    expect(pressed()).toEqual([noteButton(4, 7), noteButton(5, 5)]);
+    act(() => reachStep(1));
+    expect(pressed()).toEqual([noteButton(4, 9), noteButton(5, 7)]);
+    const current = screen.getAllByRole('listitem').filter((item) => item.ariaCurrent === 'step');
+    expect(current.map((item) => item.textContent.slice(0, 1))).toEqual(['2']);
+    act(() => reachStep(2));
+    expect(pressed()).toEqual([]);
+    fireEvent.click(button('Parar'));
+    expect(await screen.findByRole('button', { name: 'Tocar a sequência' })).toBeEnabled();
+    expect(pressed()).toEqual([noteButton(1, 0)]);
+  });
+
+  it('is ready to play again when the sequence ends', async () => {
+    const { endSteps } = showFree();
+    powerChords();
+    fireEvent.click(button('Tocar a sequência'));
+    act(() => endSteps());
+    expect(await screen.findByRole('button', { name: 'Tocar a sequência' })).toBeEnabled();
+  });
+
+  it('stops what plays when a step changes', () => {
+    const { audio } = showFree();
+    powerChords();
+    fireEvent.click(button('Tocar a sequência'));
+    audio.stop.mockClear();
+    fireEvent.click(button('Apagar o passo 3'));
+    expect(audio.stop).toHaveBeenCalled();
+  });
+
+  it('keeps the steps while the user looks at a scale or a chord', () => {
+    showFree();
+    powerChords();
+    fireEvent.click(screen.getByRole('radio', { name: 'Escala' }));
+    expect(screen.queryByRole('list', { name: 'Passos da sequência' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('radio', { name: 'Livre' }));
+    expect(steps()).toHaveLength(3);
   });
 });
