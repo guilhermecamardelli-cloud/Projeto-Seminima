@@ -13,17 +13,19 @@ import {
   UnreadableProgressError,
 } from './index.ts';
 
+const TODAY = '2026-12-04';
+
 describe('the changes to the progress', () => {
   it('concludes a lesson once', () => {
-    const once = completeLesson(EMPTY_PROGRESS, 'beginner-intervals');
+    const once = completeLesson(EMPTY_PROGRESS, 'beginner-intervals', TODAY);
     expect(once.completedLessons).toEqual(['beginner-intervals']);
-    expect(completeLesson(once, 'beginner-intervals')).toBe(once);
+    expect(completeLesson(once, 'beginner-intervals', TODAY)).toBe(once);
   });
 
   it('counts the answers of each exercise type', () => {
-    let progress = recordAnswer(EMPTY_PROGRESS, 'find-note', true);
-    progress = recordAnswer(progress, 'find-note', false);
-    progress = recordAnswer(progress, 'identify-scale', false);
+    let progress = recordAnswer(EMPTY_PROGRESS, 'find-note', true, TODAY);
+    progress = recordAnswer(progress, 'find-note', false, TODAY);
+    progress = recordAnswer(progress, 'identify-scale', false, TODAY);
     expect(progress.exerciseStats).toEqual({
       'find-note': { attempts: 2, correct: 1 },
       'identify-scale': { attempts: 1, correct: 0 },
@@ -56,8 +58,8 @@ describe('ProgressRepository', () => {
 
   it('gives back everything that was saved, settings included', async () => {
     const { storage, repository } = setup();
-    let progress = completeLesson(EMPTY_PROGRESS, 'beginner-intervals');
-    progress = recordAnswer(progress, 'find-note', true);
+    let progress = completeLesson(EMPTY_PROGRESS, 'beginner-intervals', TODAY);
+    progress = recordAnswer(progress, 'find-note', true, TODAY);
     progress = recordGoodRound(progress, 'C-major-eighth', 80);
     progress = changeSettings(progress, {
       notationStyle: 'solfege',
@@ -71,10 +73,10 @@ describe('ProgressRepository', () => {
 
   it('keeps the fields that it does not know', async () => {
     const { storage, repository } = setup();
-    const saved = { ...EMPTY_PROGRESS, streak: { current: 4, lastDay: '2026-12-03' } };
+    const saved = { ...EMPTY_PROGRESS, achievements: ['first-week'] };
     await storage.set('progress', JSON.stringify(saved));
-    await repository.save(completeLesson(await repository.load(), 'a'));
-    expect(await repository.load()).toMatchObject({ streak: saved.streak });
+    await repository.save(completeLesson(await repository.load(), 'a', TODAY));
+    expect(await repository.load()).toMatchObject({ achievements: ['first-week'] });
   });
 
   it('drops only a setting with an unknown value', async () => {
@@ -87,6 +89,17 @@ describe('ProgressRepository', () => {
     expect(progress.settings.theme).toBeUndefined();
     expect(progress.settings.volume).toBeUndefined();
     expect(progress.settings.notationStyle).toBe('solfege');
+  });
+
+  it('keeps the lessons when the streak and the score are damaged', async () => {
+    const { storage, repository } = setup();
+    const damaged = { streak: { current: 4, lastDay: 'yesterday' }, score: { total: -1 } };
+    const saved = { ...EMPTY_PROGRESS, completedLessons: ['a'], ...damaged };
+    await storage.set('progress', JSON.stringify(saved));
+    const progress = await repository.load();
+    expect(progress.completedLessons).toEqual(['a']);
+    expect(progress.streak).toBeUndefined();
+    expect(progress.score).toBeUndefined();
   });
 
   it.each(['{"schemaVersion":1', '{"schemaVersion":1}', 'null', '{}'])(
@@ -111,7 +124,7 @@ describe('ProgressRepository', () => {
 describe('startProgress', () => {
   it('opens with what was saved', async () => {
     const { repository } = setup();
-    await repository.save(completeLesson(EMPTY_PROGRESS, 'a'));
+    await repository.save(completeLesson(EMPTY_PROGRESS, 'a', TODAY));
     const start = await startProgress(repository);
     expect(start.problem).toBeUndefined();
     expect(start.progress.completedLessons).toEqual(['a']);
