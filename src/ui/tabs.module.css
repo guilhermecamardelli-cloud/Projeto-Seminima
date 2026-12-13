@@ -58,7 +58,14 @@
     max-width: none;
   }
 
+  /* Three tabs and the pill fit in 360 px only with less room around each word. */
   [data-theme='wood'] .list {
+    gap: 0.25rem;
     width: auto;
+  }
+
+  [data-theme='wood'] .tab {
+    min-width: 0;
+    padding-inline: 0.75rem;
   }
 }
