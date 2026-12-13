@@ -161,6 +161,90 @@
   font-weight: 700;
 }
 
+/* Minhas sequências (US-311). */
+.library {
+  margin-top: 1.5rem;
+}
+
+.subtitle {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+}
+
+.grow {
+  flex: 1 1 14rem;
+  max-width: 26rem;
+}
+
+.text {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.open {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin: 1rem 0 0;
+  font-weight: 500;
+}
+
+.saved {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  padding: 0.375rem 0.375rem 0.375rem 0.75rem;
+  border-radius: var(--control-radius);
+  background: var(--surface);
+}
+
+.inline {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+}
+
+.inline .text {
+  flex: 1 1 12rem;
+  width: auto;
+  background: var(--page);
+}
+
+.count {
+  color: var(--text-soft);
+  white-space: nowrap;
+}
+
+.danger {
+  height: 2.75rem;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: var(--control-radius);
+  background: var(--text);
+  color: var(--page);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+[data-theme='measure'] .saved {
+  border-left: 4px solid var(--strong);
+}
+
 @media (max-width: 47.5rem) {
   /* The text of the step on one line, its buttons on the next. */
   .step {
@@ -193,6 +277,15 @@
   .keep,
   .play {
     flex: 1 1 100%;
+    max-width: none;
+  }
+
+  .saved .actions {
+    flex: 1 1 100%;
+  }
+
+  .actions .danger {
+    flex: 1 1 auto;
   }
 
   .field select {
