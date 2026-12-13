@@ -22,4 +22,6 @@ Usar o **`vite-plugin-pwa`**, com o service worker gerado no build (decisão 48)
 - (−) Na primeira abertura depois de uma publicação, o usuário ainda vê a versão anterior. Os roteiros de teste no celular precisam dizer "abra duas vezes".
 - (−) `skipWaiting` e `clientsClaim` ficam escritos na configuração: o plugin só os liga sozinho em um dos modos de registro. Sem eles, a versão nova espera todas as abas fecharem. Ao atualizar o plugin, repetir o teste de troca de versão (`docs/09-plano-testes.md`).
 - (−) Na data desta decisão, `npm audit` aponta 4 avisos moderados no `glob` usado pelo `workbox-build`. Ele só roda no build, com padrões escritos por nós, e não vai para o site. Rever quando sair uma versão corrigida.
+- (−) **No iPhone, o app instalado e o Safari guardam o progresso separados** (teste do PO em 2026-12-13). O app instalado tem a sequência e os pontos, e o Safari, onde o PO não estudou, continua do zero. Quem estudar pelos dois verá dois progressos. Juntar ou passar de um para o outro depende de exportar e importar (US-903, R5).
+- No mesmo teste, a versão nova apareceu na segunda abertura, como previsto.
 - As letras de alfabetos que o app não usa (cirílico, grego, vietnamita) ficam fora do cache.
