@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { InstrumentDefinition } from '../../core/instrument/index.ts';
 import { sequenceBars, type NoteSequence } from '../../core/sequence/index.ts';
 import { t } from '../strings.ts';
+import type { Theme } from '../theme/theme.ts';
 import type { CreateScoreRenderer, ScoreRenderer, TablatureScore } from './score-renderer.ts';
 import styles from './tablature.module.css';
 
@@ -11,20 +12,29 @@ interface TablatureProps {
   /** The step that sounds; undefined when nothing plays. */
   readonly playingStep: number | undefined;
   readonly createRenderer: CreateScoreRenderer;
+  /** The look: the drawing takes its colors, so it is drawn again when the look changes (#84). */
+  readonly theme: Theme;
 }
 
 /**
  * The sequence as tablature (US-701): in bars of 4/4, a step that crosses the barline tied,
  * and the step that sounds marked, as on the neck.
  */
-export function Tablature({ instrument, sequence, playingStep, createRenderer }: TablatureProps) {
+export function Tablature(props: TablatureProps) {
+  const { instrument, sequence, playingStep, createRenderer, theme } = props;
   const element = useRef<HTMLDivElement>(null);
   const [renderer, setRenderer] = useState<ScoreRenderer | undefined>(undefined);
   // What is on screen, to know when the drawing has caught up with the sequence.
-  const [drawn, setDrawn] = useState<TablatureScore | undefined>(undefined);
+  const [drawn, setDrawn] = useState<{ score: TablatureScore; theme: Theme } | undefined>(
+    undefined,
+  );
   const [failed, setFailed] = useState(false);
   const bars = useMemo(() => sequenceBars(sequence), [sequence]);
-  const ready = !failed && drawn?.bars === bars && drawn.instrument === instrument;
+  const ready =
+    !failed &&
+    drawn?.score.bars === bars &&
+    drawn.score.instrument === instrument &&
+    drawn.theme === theme;
   const id = useId();
 
   useEffect(() => {
@@ -57,7 +67,7 @@ export function Tablature({ instrument, sequence, playingStep, createRenderer }:
     renderer.show(score).then(
       () => {
         if (!alive) return;
-        setDrawn(score);
+        setDrawn({ score, theme });
         setFailed(false);
       },
       () => {
@@ -67,7 +77,7 @@ export function Tablature({ instrument, sequence, playingStep, createRenderer }:
     return () => {
       alive = false;
     };
-  }, [renderer, instrument, bars]);
+  }, [renderer, instrument, bars, theme]);
 
   useEffect(() => {
     if (renderer !== undefined && ready) renderer.highlight(playingStep);

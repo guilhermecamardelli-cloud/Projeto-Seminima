@@ -151,6 +151,7 @@ export function App(props: AppProps) {
                   audio={audio}
                   library={library}
                   createScore={createScore}
+                  theme={theme}
                 />
               ),
             },

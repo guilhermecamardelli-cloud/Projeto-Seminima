@@ -32,6 +32,30 @@ function controlledRenderer() {
 }
 
 describe('Tablature', () => {
+  it('draws again in the new colors when the look changes, keeping the mark (#84)', async () => {
+    const fake = controlledRenderer();
+    const tablature = (theme: 'measure' | 'wood') => (
+      <Tablature
+        instrument={guitar}
+        sequence={sequence}
+        playingStep={0}
+        createRenderer={fake.createRenderer}
+        theme={theme}
+      />
+    );
+    const { rerender } = render(tablature('measure'));
+    await waitFor(() => expect(fake.renderer.show).toHaveBeenCalledTimes(1));
+    fake.finish();
+    await waitFor(() => expect(fake.renderer.highlight).toHaveBeenCalledTimes(1));
+
+    rerender(tablature('wood'));
+    await waitFor(() => expect(fake.renderer.show).toHaveBeenCalledTimes(2));
+    // The new drawing clears the mark, so it goes back once the drawing is on screen.
+    fake.finish();
+    await waitFor(() => expect(fake.renderer.highlight).toHaveBeenCalledTimes(2));
+    expect(fake.renderer.highlight).toHaveBeenLastCalledWith(0);
+  });
+
   it('says it is getting ready until the drawing is on screen', async () => {
     const fake = controlledRenderer();
     render(
@@ -40,6 +64,7 @@ describe('Tablature', () => {
         sequence={sequence}
         playingStep={undefined}
         createRenderer={fake.createRenderer}
+        theme="measure"
       />,
     );
     expect(screen.getByText('Preparando a tablatura…')).toBeInTheDocument();
@@ -58,6 +83,7 @@ describe('Tablature', () => {
         sequence={sequence}
         playingStep={0}
         createRenderer={fake.createRenderer}
+        theme="measure"
       />,
     );
     await waitFor(() => expect(fake.renderer.show).toHaveBeenCalled());
@@ -70,6 +96,7 @@ describe('Tablature', () => {
         sequence={sequence}
         playingStep={undefined}
         createRenderer={fake.createRenderer}
+        theme="measure"
       />,
     );
     expect(fake.renderer.highlight).toHaveBeenLastCalledWith(undefined);
@@ -83,6 +110,7 @@ describe('Tablature', () => {
         sequence={sequence}
         playingStep={undefined}
         createRenderer={fake.createRenderer}
+        theme="measure"
       />,
     );
     await waitFor(() => expect(fake.renderer.show).toHaveBeenCalled());
@@ -99,6 +127,7 @@ describe('Tablature', () => {
         sequence={sequence}
         playingStep={undefined}
         createRenderer={() => Promise.reject(new Error('offline'))}
+        theme="measure"
       />,
     );
     expect(await screen.findByRole('alert')).toBeInTheDocument();
@@ -112,6 +141,7 @@ describe('Tablature', () => {
         sequence={sequence}
         playingStep={undefined}
         createRenderer={fake.createRenderer}
+        theme="measure"
       />,
     );
     await waitFor(() => expect(fake.renderer.show).toHaveBeenCalled());
@@ -127,6 +157,7 @@ describe('Tablature', () => {
         sequence={sequence}
         playingStep={undefined}
         createRenderer={fake.createRenderer}
+        theme="measure"
       />,
     );
     unmount();
