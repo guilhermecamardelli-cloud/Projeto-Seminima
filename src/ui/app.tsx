@@ -7,6 +7,7 @@ import type { InstrumentDefinition } from '../core/instrument/index.ts';
 import { DEFAULT_NOTATION_STYLE } from '../core/notation/index.ts';
 import type { Curriculum } from '../lessons/lessons.ts';
 import type { PracticeExercise } from '../lessons/practice.ts';
+import type { Technique } from '../lessons/techniques.ts';
 import type { FileService } from '../platform/index.ts';
 import {
   changeSettings,
@@ -30,6 +31,7 @@ import { LessonsView } from './lessons/lessons-view.tsx';
 import { MetronomePanel } from './metronome/metronome-panel.tsx';
 import { PracticeView } from './practice/practice-view.tsx';
 import { StatsPanel } from './practice/stats-panel.tsx';
+import { TechniqueLibrary } from './practice/technique-library.tsx';
 import { t } from './strings.ts';
 import { StudyBar } from './study-bar.tsx';
 import { ThemeArt } from './theme/theme-art.tsx';
@@ -50,6 +52,8 @@ interface AppProps {
   readonly audio: AudioEngine;
   /** Draws tablature (US-701, ADR-0005). */
   readonly createScore: CreateScoreRenderer;
+  /** The library of techniques (US-801), from content/techniques. */
+  readonly techniques: readonly Technique[];
   /** Draws a score file the user opens (US-703). */
   readonly createFileScore: CreateFileScoreRenderer;
   /** Opens files from the device (US-703, ADR-0007). */
@@ -62,7 +66,7 @@ interface AppProps {
 export function App(props: AppProps) {
   const { instruments, voicings, practice, curriculum, audio, createScore, repository, start } =
     props;
-  const { createFileScore, files } = props;
+  const { createFileScore, files, techniques } = props;
   const { progress, problem, update } = useProgress(repository, start);
   const { settings } = progress;
   const theme = settings.theme ?? DEFAULT_THEME;
@@ -178,6 +182,12 @@ export function App(props: AppProps) {
                     instrument={instrument}
                     notation={notation}
                     audio={audio}
+                  />
+                  <TechniqueLibrary
+                    techniques={techniques}
+                    instrument={instrument}
+                    createScore={createScore}
+                    theme={theme}
                   />
                   <StatsPanel
                     progress={progress}

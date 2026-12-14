@@ -1,0 +1,97 @@
+{
+  "id": "vibrato",
+  "order": 5,
+  "title": "Vibrato: dando vida à nota",
+  "description": "O vibrato é um bend pequeno, repetido e regular: a nota oscila um pouco acima e volta. A força vem do pulso girando, não só do dedo.\n\nNa tablatura, a linha ondulada sobre a nota mostra o vibrato. Procure um vibrato regular, nem lento demais nem nervoso.",
+  "exercises": [
+    {
+      "title": "Nível 1: uma nota longa",
+      "startBpm": 60,
+      "targetBpm": 80,
+      "steps": [
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 7
+            }
+          ],
+          "value": "whole",
+          "technique": "vibrato"
+        }
+      ]
+    },
+    {
+      "title": "Nível 2: duas notas, duas cordas",
+      "startBpm": 60,
+      "targetBpm": 80,
+      "steps": [
+        {
+          "notes": [
+            {
+              "string": 2,
+              "fret": 8
+            }
+          ],
+          "value": "half",
+          "technique": "vibrato"
+        },
+        {
+          "notes": [
+            {
+              "string": 1,
+              "fret": 5
+            }
+          ],
+          "value": "half",
+          "technique": "vibrato"
+        }
+      ]
+    },
+    {
+      "title": "Nível 3: vibrato no fim da frase",
+      "startBpm": 60,
+      "targetBpm": 90,
+      "steps": [
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 7
+            }
+          ],
+          "value": "quarter"
+        },
+        {
+          "notes": [
+            {
+              "string": 2,
+              "fret": 5
+            }
+          ],
+          "value": "quarter"
+        },
+        {
+          "notes": [
+            {
+              "string": 2,
+              "fret": 8
+            }
+          ],
+          "value": "half",
+          "technique": "vibrato"
+        },
+        {
+          "notes": [
+            {
+              "string": 1,
+              "fret": 5
+            }
+          ],
+          "value": "whole",
+          "technique": "vibrato"
+        }
+      ]
+    }
+  ]
+}

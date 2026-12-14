@@ -5,6 +5,7 @@ import { APP_SLUG } from './config/app.ts';
 import { loadInstruments } from './lessons/instruments.ts';
 import { loadCurriculum } from './lessons/lessons.ts';
 import { loadPracticeExercises } from './lessons/practice.ts';
+import { loadTechniques } from './lessons/techniques.ts';
 import { loadVoicings } from './lessons/voicings.ts';
 import { createWebPlatform } from './platform/web/index.ts';
 import { createProgressRepository, startProgress } from './progress/index.ts';
@@ -32,6 +33,7 @@ createRoot(rootElement).render(
       instruments={instruments}
       voicings={loadVoicings(instruments)}
       practice={loadPracticeExercises()}
+      techniques={loadTechniques()}
       curriculum={loadCurriculum()}
       audio={createWebAudioEngine()}
       createScore={createAlphaTabRenderer}

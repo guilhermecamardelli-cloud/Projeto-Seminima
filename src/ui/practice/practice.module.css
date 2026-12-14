@@ -273,3 +273,9 @@
   padding: 0;
   list-style: none;
 }
+
+/* An open technique (US-801): its text, then each exercise. */
+.technique {
+  margin-top: 1.25rem;
+  max-width: 48rem;
+}

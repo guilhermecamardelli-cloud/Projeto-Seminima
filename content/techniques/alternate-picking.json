@@ -1,0 +1,349 @@
+{
+  "id": "alternate-picking",
+  "order": 1,
+  "title": "Palhetada alternada",
+  "description": "Palhetar alternando para baixo e para cima, sempre na mesma ordem, mesmo quando a nota muda de corda. É a base da velocidade com clareza.\n\nNa tablatura, o sinal de palhetada para baixo e para cima aparece em cada nota. Comece devagar, com o metrônomo, e só suba o andamento quando todas as notas soarem iguais.",
+  "exercises": [
+    {
+      "title": "Nível 1: uma nota, colcheias",
+      "startBpm": 60,
+      "targetBpm": 100,
+      "steps": [
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 5
+            }
+          ],
+          "value": "eighth",
+          "technique": "down"
+        },
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 5
+            }
+          ],
+          "value": "eighth",
+          "technique": "up"
+        },
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 5
+            }
+          ],
+          "value": "eighth",
+          "technique": "down"
+        },
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 5
+            }
+          ],
+          "value": "eighth",
+          "technique": "up"
+        },
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 5
+            }
+          ],
+          "value": "eighth",
+          "technique": "down"
+        },
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 5
+            }
+          ],
+          "value": "eighth",
+          "technique": "up"
+        },
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 5
+            }
+          ],
+          "value": "eighth",
+          "technique": "down"
+        },
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 5
+            }
+          ],
+          "value": "eighth",
+          "technique": "up"
+        }
+      ]
+    },
+    {
+      "title": "Nível 2: trocando de corda",
+      "startBpm": 60,
+      "targetBpm": 100,
+      "steps": [
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 5
+            }
+          ],
+          "value": "eighth",
+          "technique": "down"
+        },
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 7
+            }
+          ],
+          "value": "eighth",
+          "technique": "up"
+        },
+        {
+          "notes": [
+            {
+              "string": 2,
+              "fret": 5
+            }
+          ],
+          "value": "eighth",
+          "technique": "down"
+        },
+        {
+          "notes": [
+            {
+              "string": 2,
+              "fret": 6
+            }
+          ],
+          "value": "eighth",
+          "technique": "up"
+        },
+        {
+          "notes": [
+            {
+              "string": 2,
+              "fret": 8
+            }
+          ],
+          "value": "eighth",
+          "technique": "down"
+        },
+        {
+          "notes": [
+            {
+              "string": 1,
+              "fret": 5
+            }
+          ],
+          "value": "eighth",
+          "technique": "up"
+        },
+        {
+          "notes": [
+            {
+              "string": 1,
+              "fret": 7
+            }
+          ],
+          "value": "eighth",
+          "technique": "down"
+        },
+        {
+          "notes": [
+            {
+              "string": 1,
+              "fret": 8
+            }
+          ],
+          "value": "eighth",
+          "technique": "up"
+        }
+      ]
+    },
+    {
+      "title": "Nível 3: semicolcheias em três cordas",
+      "startBpm": 50,
+      "targetBpm": 90,
+      "steps": [
+        {
+          "notes": [
+            {
+              "string": 4,
+              "fret": 5
+            }
+          ],
+          "value": "sixteenth",
+          "technique": "down"
+        },
+        {
+          "notes": [
+            {
+              "string": 4,
+              "fret": 7
+            }
+          ],
+          "value": "sixteenth",
+          "technique": "up"
+        },
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 4
+            }
+          ],
+          "value": "sixteenth",
+          "technique": "down"
+        },
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 5
+            }
+          ],
+          "value": "sixteenth",
+          "technique": "up"
+        },
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 7
+            }
+          ],
+          "value": "sixteenth",
+          "technique": "down"
+        },
+        {
+          "notes": [
+            {
+              "string": 2,
+              "fret": 5
+            }
+          ],
+          "value": "sixteenth",
+          "technique": "up"
+        },
+        {
+          "notes": [
+            {
+              "string": 2,
+              "fret": 6
+            }
+          ],
+          "value": "sixteenth",
+          "technique": "down"
+        },
+        {
+          "notes": [
+            {
+              "string": 2,
+              "fret": 8
+            }
+          ],
+          "value": "sixteenth",
+          "technique": "up"
+        },
+        {
+          "notes": [
+            {
+              "string": 4,
+              "fret": 5
+            }
+          ],
+          "value": "sixteenth",
+          "technique": "down"
+        },
+        {
+          "notes": [
+            {
+              "string": 4,
+              "fret": 7
+            }
+          ],
+          "value": "sixteenth",
+          "technique": "up"
+        },
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 4
+            }
+          ],
+          "value": "sixteenth",
+          "technique": "down"
+        },
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 5
+            }
+          ],
+          "value": "sixteenth",
+          "technique": "up"
+        },
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 7
+            }
+          ],
+          "value": "sixteenth",
+          "technique": "down"
+        },
+        {
+          "notes": [
+            {
+              "string": 2,
+              "fret": 5
+            }
+          ],
+          "value": "sixteenth",
+          "technique": "up"
+        },
+        {
+          "notes": [
+            {
+              "string": 2,
+              "fret": 6
+            }
+          ],
+          "value": "sixteenth",
+          "technique": "down"
+        },
+        {
+          "notes": [
+            {
+              "string": 2,
+              "fret": 8
+            }
+          ],
+          "value": "sixteenth",
+          "technique": "up"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "id": "bends",
+  "order": 4,
+  "title": "Bends: puxando a corda",
+  "description": "No bend, o dedo empurra ou puxa a corda para o lado, e a nota sobe. Use dois ou três dedos juntos na mesma corda para ter força e controle.\n\nNos exercícios, o bend sobe um tom inteiro. Depois do bend, a nota de chegada aparece tocada na casa duas acima, ou na corda de baixo: compare as duas para o ouvido saber aonde chegar.",
+  "exercises": [
+    {
+      "title": "Nível 1: bend de um tom na corda 3, comparando com a nota alvo",
+      "startBpm": 60,
+      "targetBpm": 80,
+      "steps": [
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 7
+            }
+          ],
+          "value": "half",
+          "technique": "bend"
+        },
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 9
+            }
+          ],
+          "value": "half"
+        }
+      ]
+    },
+    {
+      "title": "Nível 2: bend na corda 2 e resolução na corda 1",
+      "startBpm": 60,
+      "targetBpm": 80,
+      "steps": [
+        {
+          "notes": [
+            {
+              "string": 2,
+              "fret": 8
+            }
+          ],
+          "value": "half",
+          "technique": "bend"
+        },
+        {
+          "notes": [
+            {
+              "string": 1,
+              "fret": 5
+            }
+          ],
+          "value": "half"
+        }
+      ]
+    },
+    {
+      "title": "Nível 3: dois bends numa frase da pentatônica",
+      "startBpm": 60,
+      "targetBpm": 90,
+      "steps": [
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 7
+            }
+          ],
+          "value": "quarter",
+          "technique": "bend"
+        },
+        {
+          "notes": [
+            {
+              "string": 2,
+              "fret": 5
+            }
+          ],
+          "value": "quarter"
+        },
+        {
+          "notes": [
+            {
+              "string": 2,
+              "fret": 8
+            }
+          ],
+          "value": "quarter",
+          "technique": "bend"
+        },
+        {
+          "notes": [
+            {
+              "string": 1,
+              "fret": 5
+            }
+          ],
+          "value": "quarter"
+        }
+      ]
+    }
+  ]
+}

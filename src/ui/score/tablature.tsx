@@ -14,6 +14,8 @@ interface TablatureProps {
   readonly createRenderer: CreateScoreRenderer;
   /** The look: the drawing takes its colors, so it is drawn again when the look changes (#84). */
   readonly theme: Theme;
+  /** The heading over the drawing; "Pauta e tablatura" when not given. */
+  readonly title?: string;
 }
 
 /**
@@ -21,7 +23,7 @@ interface TablatureProps {
  * and the step that sounds marked, as on the neck.
  */
 export function Tablature(props: TablatureProps) {
-  const { instrument, sequence, playingStep, createRenderer, theme } = props;
+  const { instrument, sequence, playingStep, createRenderer, theme, title } = props;
   const element = useRef<HTMLDivElement>(null);
   const [renderer, setRenderer] = useState<ScoreRenderer | undefined>(undefined);
   // What is on screen, to know when the drawing has caught up with the sequence.
@@ -86,7 +88,7 @@ export function Tablature(props: TablatureProps) {
   return (
     <section className={styles.tablature} aria-labelledby={`${id}-title`}>
       <h3 id={`${id}-title`} className={styles.title}>
-        {t('tablature.title')}
+        {title ?? t('tablature.title')}
       </h3>
       {!ready && !failed && <p className={styles.status}>{t('tablature.loading')}</p>}
       {failed && (
@@ -98,7 +100,7 @@ export function Tablature(props: TablatureProps) {
         ref={element}
         className={styles.score}
         role="img"
-        aria-label={t('tablature.label')}
+        aria-label={title ?? t('tablature.label')}
         hidden={failed}
       />
     </section>
