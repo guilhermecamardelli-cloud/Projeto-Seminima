@@ -21,3 +21,28 @@ export interface ScoreRenderer {
 
 /** Makes a renderer for the element. It may load the library first. */
 export type CreateScoreRenderer = (element: HTMLElement) => Promise<ScoreRenderer>;
+
+/** What an opened file holds (US-703): its title, if any, and the names of its tracks. */
+export interface ScoreFile {
+  readonly title: string;
+  readonly tracks: readonly string[];
+}
+
+/** The file is not a score the library reads (US-703). */
+export class InvalidScoreFileError extends Error {
+  override readonly name = 'InvalidScoreFileError';
+}
+
+/** Draws a score file the user opened (US-703, ADR-0005), one track at a time. */
+export interface FileScoreRenderer {
+  /**
+   * Reads the file. Notes without strings and frets are placed on the instrument.
+   * Rejects with InvalidScoreFileError when it is not a score.
+   */
+  load(bytes: Uint8Array, instrument: InstrumentDefinition): Promise<ScoreFile>;
+  /** Draws one track of the file loaded last, as staff and tablature; done when on screen. */
+  showTrack(index: number): Promise<void>;
+  destroy(): void;
+}
+
+export type CreateFileScoreRenderer = (element: HTMLElement) => Promise<FileScoreRenderer>;

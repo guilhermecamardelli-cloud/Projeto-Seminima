@@ -7,6 +7,7 @@ import type { InstrumentDefinition } from '../core/instrument/index.ts';
 import { DEFAULT_NOTATION_STYLE } from '../core/notation/index.ts';
 import type { Curriculum } from '../lessons/lessons.ts';
 import type { PracticeExercise } from '../lessons/practice.ts';
+import type { FileService } from '../platform/index.ts';
 import {
   changeSettings,
   completeLesson,
@@ -34,10 +35,11 @@ import { ThemeArt } from './theme/theme-art.tsx';
 import { DEFAULT_THEME } from './theme/theme.ts';
 import { Tabs } from './tabs.tsx';
 import { TwoWaySwitch } from './two-way-switch.tsx';
-import type { CreateScoreRenderer } from './score/score-renderer.ts';
+import { ScoreFileView } from './score/score-file-view.tsx';
+import type { CreateFileScoreRenderer, CreateScoreRenderer } from './score/score-renderer.ts';
 import { useProgress } from './use-progress.ts';
 
-type Area = 'explore' | 'practice' | 'lessons';
+type Area = 'explore' | 'practice' | 'lessons' | 'read';
 
 interface AppProps {
   readonly instruments: readonly InstrumentDefinition[];
@@ -47,6 +49,10 @@ interface AppProps {
   readonly audio: AudioEngine;
   /** Draws tablature (US-701, ADR-0005). */
   readonly createScore: CreateScoreRenderer;
+  /** Draws a score file the user opens (US-703). */
+  readonly createFileScore: CreateFileScoreRenderer;
+  /** Opens files from the device (US-703, ADR-0007). */
+  readonly files: FileService;
   readonly repository: ProgressRepository;
   /** What was saved when the app opened. */
   readonly start: ProgressStart;
@@ -55,6 +61,7 @@ interface AppProps {
 export function App(props: AppProps) {
   const { instruments, voicings, practice, curriculum, audio, createScore, repository, start } =
     props;
+  const { createFileScore, files } = props;
   const { progress, problem, update } = useProgress(repository, start);
   const { settings } = progress;
   const theme = settings.theme ?? DEFAULT_THEME;
@@ -184,6 +191,18 @@ export function App(props: AppProps) {
                   voicings={voicings}
                   notation={notation}
                   audio={audio}
+                />
+              ),
+            },
+            {
+              id: 'read',
+              text: t('tabs.read'),
+              panel: instrument && (
+                <ScoreFileView
+                  files={files}
+                  instrument={instrument}
+                  createRenderer={createFileScore}
+                  theme={theme}
                 />
               ),
             },

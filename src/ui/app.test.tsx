@@ -7,7 +7,7 @@ import { loadInstruments } from '../lessons/instruments.ts';
 import { loadCurriculum } from '../lessons/lessons.ts';
 import { loadPracticeExercises } from '../lessons/practice.ts';
 import { StorageError, type KeyValueStore } from '../platform/index.ts';
-import { createInMemoryPlatform } from '../platform/memory/index.ts';
+import { createInMemoryFiles, createInMemoryPlatform } from '../platform/memory/index.ts';
 import {
   createProgressRepository,
   EMPTY_PROGRESS,
@@ -16,7 +16,7 @@ import {
   type ProgressStart,
 } from '../progress/index.ts';
 import { App } from './app.tsx';
-import type { CreateScoreRenderer } from './score/score-renderer.ts';
+import type { CreateFileScoreRenderer, CreateScoreRenderer } from './score/score-renderer.ts';
 
 const setVolume = vi.fn<AudioEngine['setVolume']>();
 const audio: AudioEngine = {
@@ -35,6 +35,13 @@ const audio: AudioEngine = {
 const createScore: CreateScoreRenderer = () =>
   Promise.resolve({ show: () => Promise.resolve(), highlight: () => {}, destroy: () => {} });
 
+const createFileScore: CreateFileScoreRenderer = () =>
+  Promise.resolve({
+    load: () => Promise.resolve({ title: '', tracks: [] }),
+    showTrack: () => Promise.resolve(),
+    destroy: () => {},
+  });
+
 function renderApp(
   repository = createProgressRepository(createInMemoryPlatform().storage),
   start: ProgressStart = { progress: EMPTY_PROGRESS },
@@ -47,6 +54,8 @@ function renderApp(
       curriculum={loadCurriculum()}
       audio={audio}
       createScore={createScore}
+      createFileScore={createFileScore}
+      files={createInMemoryFiles([])}
       repository={repository}
       start={start}
     />,

@@ -1,11 +1,30 @@
 /**
  * Everything the app needs from the environment it runs in (ADR-0007).
  * The entry point picks one implementation and hands it to the modules that need it.
- * Files (US-703) and MIDI (US-1105) join when the stories that use them arrive.
+ * MIDI (US-1105) joins when the story that uses it arrives.
  */
 export interface PlatformServices {
   readonly storage: KeyValueStore;
+  readonly files: FileService;
   readonly capabilities: Capabilities;
+}
+
+/** A file the user chose, read whole. It never leaves the device (US-703). */
+export interface PickedFile {
+  readonly name: string;
+  readonly bytes: Uint8Array;
+}
+
+/**
+ * Files the user opens (US-703). On the web it is the browser's file picker; the desktop
+ * implementation (US-1104) will use the system's dialog.
+ */
+export interface FileService {
+  /**
+   * Asks the user for a file. `accept` lists the extensions offered, such as '.gp'.
+   * Resolves to undefined when the user cancels.
+   */
+  open(accept: readonly string[]): Promise<PickedFile | undefined>;
 }
 
 /**

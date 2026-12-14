@@ -137,6 +137,7 @@ Registro das respostas do PO (Guilherme) à lista de dúvidas, em 04/12/2026. Ca
 | 71 | Identificador da versão | O rodapé mostra o **commit curto** do build na mesma linha do texto atual: "Em construção. · versão 9586a08". Vem do build (o commit mesclado na `main`), nunca escrito à mão; o pedido de teste no celular cita esse código. | US-1003 |
 | 72 | Aviso de passos não salvos | Decidido pelo time na reta final do R2 (o PO delegou em 14/12): a pergunta aparece **na linha da sequência**, como a de apagar: "Os passos do painel não estão salvos. Descartar e abrir {nome}?", com **Descartar e abrir** e **Cancelar**. "Não salvos" quer dizer diferente de todas as sequências salvas, sem contar a ordem em que as notas de um passo foram marcadas. | US-312 |
 | 73 | Pauta junto da tablatura | Decidido pelo time (delegado em 14/12): a pauta fica **em cima da tablatura, na mesma imagem**, e o título vira **"Pauta e tablatura"**. Não há opção para esconder uma das duas por enquanto. | US-702 |
+| 74 | Abrir partitura | Decidido pelo time (delegado em 14/12): uma área nova, **Ler**, ao lado de Lições, com **Abrir arquivo**. A partitura aparece com pauta e tablatura, em páginas que quebram na largura da tela, uma faixa por vez, com um seletor **Faixa** quando há mais de uma. Um arquivo sem casas (como a maioria dos MusicXML) ganha a tablatura calculada no instrumento escolhido, o mais perto possível da pestana. | US-703 |
 
 ## Consequência no roadmap
 Com o violão no MVP e a leitura antecipada, os releases foram reordenados:
