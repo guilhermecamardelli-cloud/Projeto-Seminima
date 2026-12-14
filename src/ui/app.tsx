@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { DEFAULT_VOLUME, type AudioEngine } from '../audio/index.ts';
 import { APP_NAME, DEFAULT_INSTRUMENT_ID } from '../config/app.ts';
+import { APP_VERSION } from '../config/version.ts';
 import type { ChordVoicing } from '../core/fretboard/index.ts';
 import type { InstrumentDefinition } from '../core/instrument/index.ts';
 import { DEFAULT_NOTATION_STYLE } from '../core/notation/index.ts';
@@ -190,7 +191,9 @@ export function App(props: AppProps) {
         />
         <MetronomePanel audio={audio} theme={theme} />
       </main>
-      <footer className={styles.footer}>{t('app.status')}</footer>
+      <footer className={styles.footer}>
+        {t('app.status')} · {t('app.version', { version: APP_VERSION })}
+      </footer>
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { describe, expect, it, vi } from 'vitest';
 import type { AudioEngine } from '../audio/index.ts';
 import { APP_NAME } from '../config/app.ts';
+import { APP_VERSION } from '../config/version.ts';
 import { loadInstruments } from '../lessons/instruments.ts';
 import { loadCurriculum } from '../lessons/lessons.ts';
 import { loadPracticeExercises } from '../lessons/practice.ts';
@@ -56,6 +57,14 @@ describe('App', () => {
   it('shows the app name as the main heading', () => {
     renderApp();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(APP_NAME);
+  });
+
+  it('shows the version of the build in the footer (US-1003)', () => {
+    renderApp();
+    expect(APP_VERSION).toMatch(/^([0-9a-f]{7}|dev)$/);
+    expect(screen.getByRole('contentinfo')).toHaveTextContent(
+      `Em construção. · versão ${APP_VERSION}`,
+    );
   });
 
   it('keeps the free notes when the area or the look changes (US-309)', () => {

@@ -1,6 +1,7 @@
 {
   "app.tagline": "Teoria musical aplicada ao braço do instrumento.",
   "app.status": "Em construção.",
+  "app.version": "versão {version}",
   "instrument.label": "Instrumento",
   "labels.legend": "Rótulos",
   "labels.name": "Nome",
