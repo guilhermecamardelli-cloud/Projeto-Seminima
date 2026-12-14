@@ -1,0 +1,60 @@
+/* A metronome of our own design (ADR-0009): the colors of the Madeira look. */
+.pendulum {
+  display: block;
+  width: 100%;
+  max-width: 19rem;
+  height: auto;
+  margin-inline: auto;
+}
+
+.body {
+  fill: var(--strong);
+}
+
+.face {
+  fill: var(--surface);
+}
+
+.mark line {
+  stroke: var(--text-soft);
+  stroke-width: 1.5;
+}
+
+.mark text {
+  fill: var(--text);
+  font-family: var(--font);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.arm {
+  fill: var(--text);
+  transform: rotate(var(--angle, 0deg));
+}
+
+.weight {
+  fill: var(--highlight);
+  stroke: var(--strong);
+  stroke-width: 1.5;
+}
+
+.pivot {
+  fill: var(--highlight);
+}
+
+.lamp {
+  fill: var(--page);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+.pendulum[data-lit] .lamp {
+  fill: var(--highlight);
+}
+
+/* The arm stands still; the lamp alone shows the beat. */
+@media (prefers-reduced-motion: reduce) {
+  .arm {
+    transform: none;
+  }
+}

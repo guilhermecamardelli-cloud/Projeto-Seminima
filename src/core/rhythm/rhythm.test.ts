@@ -7,6 +7,8 @@ import {
   NOTE_VALUE_BEATS,
   noteSeconds,
   SUBDIVISIONS,
+  TEMPO_MARKINGS,
+  tempoMarking,
   TIME_SIGNATURES,
 } from './rhythm.ts';
 
@@ -89,5 +91,36 @@ describe('clickSeconds', () => {
 
   it('rejects a tempo of zero', () => {
     expect(() => clickSeconds(1, 0)).toThrow(InvalidTempoError);
+  });
+});
+
+describe('tempoMarking', () => {
+  it.each([
+    [30, 'largo'],
+    [59, 'largo'],
+    [60, 'larghetto'],
+    [66, 'adagio'],
+    [75.9, 'adagio'],
+    [76, 'andante'],
+    [80, 'andante'],
+    [108, 'moderato'],
+    [120, 'allegro'],
+    [167, 'allegro'],
+    [168, 'presto'],
+    [200, 'prestissimo'],
+    [240, 'prestissimo'],
+    [20, 'largo'],
+  ] as const)('names %d BPM %s', (bpm, name) => {
+    expect(tempoMarking(bpm)).toBe(name);
+  });
+
+  it('starts each name at a faster tempo than the one before', () => {
+    const froms = TEMPO_MARKINGS.map(({ from }) => from);
+    expect(froms).toEqual([...froms].sort((a, b) => a - b));
+    expect(new Set(froms).size).toBe(froms.length);
+  });
+
+  it.each([0, NaN])('rejects %d BPM', (bpm) => {
+    expect(() => tempoMarking(bpm)).toThrow(InvalidTempoError);
   });
 });

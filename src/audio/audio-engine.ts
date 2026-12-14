@@ -56,6 +56,12 @@ export interface AudioEngine {
     onBeat?: (measure: number, beat: number) => void,
   ): Promise<boolean>;
   stopMetronome(): void;
+  /**
+   * Where the metronome is now, in beats from its first click, on the clock of the sound:
+   * 2.5 is halfway from the third beat to the fourth. Below 0 just before the first click.
+   * Undefined when no metronome plays. For drawing, such as a pendulum (US-308).
+   */
+  metronomeBeat(): number | undefined;
   /** From 0 (silent) to 1, for the notes and the metronome. */
   setVolume(volume: number): void;
 }

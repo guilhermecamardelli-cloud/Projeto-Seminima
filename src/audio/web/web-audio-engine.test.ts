@@ -271,6 +271,59 @@ describe('the metronome', () => {
     expect(times).toEqual([0.03, 5.03]);
   });
 
+  describe('where it is, in beats (US-308)', () => {
+    it('is nowhere when no metronome plays', () => {
+      const { engine, advance } = running();
+      expect(engine.metronomeBeat()).toBeUndefined();
+      engine.startMetronome(at(120));
+      advance(1);
+      engine.stopMetronome();
+      expect(engine.metronomeBeat()).toBeUndefined();
+    });
+
+    it('follows the clock of the sound, from the first click', () => {
+      const { engine, advance, context } = running();
+      engine.startMetronome(at(120));
+      // The first click is 30 ms away: a little before beat 0.
+      expect(engine.metronomeBeat()).toBeCloseTo(-0.06, 6);
+      for (const seconds of [0.1, 0.4, 0.5, 1.2]) {
+        advance(seconds);
+        const expected = (context.currentTime - 10.03) * 2;
+        expect(engine.metronomeBeat()).toBeCloseTo(expected, 6);
+      }
+    });
+
+    it('does not drift after minutes of clicks', () => {
+      const { engine, advance, context } = running();
+      engine.startMetronome(at(97));
+      advance(180);
+      const expected = ((context.currentTime - 10.03) * 97) / 60;
+      expect(engine.metronomeBeat()).toBeCloseTo(expected, 6);
+    });
+
+    it('counts beats, not the clicks between them', () => {
+      const { engine, advance } = running();
+      engine.startMetronome(at(60, { subdivision: 4 }));
+      advance(2.53);
+      expect(engine.metronomeBeat()).toBeCloseTo(2.5, 1);
+    });
+
+    it('goes on counting when the tempo changes, at the new tempo', () => {
+      const { engine, advance } = running();
+      engine.startMetronome(at(60));
+      advance(1.5);
+      const before = engine.metronomeBeat()!;
+      engine.startMetronome(at(120));
+      advance(0.1);
+      // The next click comes sooner: the count moves on, by less than a beat.
+      const after = engine.metronomeBeat()!;
+      expect(after).toBeGreaterThan(before);
+      expect(after - before).toBeLessThan(1);
+      advance(1);
+      expect(engine.metronomeBeat()! - after).toBeCloseTo(2, 6);
+    });
+  });
+
   describe('for some measures', () => {
     it('stops by itself, and tells when the last measure is over', async () => {
       const { engine, advance, clicks, context } = running();

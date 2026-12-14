@@ -4,22 +4,27 @@ import {
   MAX_BPM,
   MIN_BPM,
   SUBDIVISIONS,
+  tempoMarking,
   TIME_SIGNATURES,
   type Subdivision,
   type TimeSignature,
 } from '../../core/rhythm/index.ts';
 import { Segments } from '../fretboard/segments.tsx';
 import { t } from '../strings.ts';
+import type { Theme } from '../theme/theme.ts';
 import styles from './metronome-panel.module.css';
+import { Pendulum } from './pendulum.tsx';
 
 const DEFAULT_BPM = 80;
 
 interface MetronomePanelProps {
   readonly audio: AudioEngine;
+  /** Madeira shows a pendulum too (US-308). */
+  readonly theme: Theme;
 }
 
 /** Tempo, time signature and clicks per beat; changes reach the metronome while it plays. */
-export function MetronomePanel({ audio }: MetronomePanelProps) {
+export function MetronomePanel({ audio, theme }: MetronomePanelProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [bpm, setBpm] = useState(DEFAULT_BPM);
   const [timeSignature, setTimeSignature] = useState<TimeSignature>('4/4');
@@ -40,6 +45,9 @@ export function MetronomePanel({ audio }: MetronomePanelProps) {
     setIsPlaying(!isPlaying);
   }
 
+  // The Compasso panel stays as it was; Madeira names the tempo, as the scale of the pendulum.
+  const isWood = theme === 'wood';
+  const marking = t(`tempo.${tempoMarking(bpm)}`);
   const changeBpm = (value: number) => setBpm(Math.min(MAX_BPM, Math.max(MIN_BPM, value)));
 
   return (
@@ -47,6 +55,12 @@ export function MetronomePanel({ audio }: MetronomePanelProps) {
       <h2 id={`${id}-title`} className={styles.title}>
         {t('metronome.title')}
       </h2>
+
+      {isWood && (
+        <div className={styles.pendulum}>
+          <Pendulum audio={audio} bpm={bpm} isPlaying={isPlaying} />
+        </div>
+      )}
 
       <div className={styles.tempo}>
         <label htmlFor={`${id}-bpm`} className={styles.label}>
@@ -83,9 +97,10 @@ export function MetronomePanel({ audio }: MetronomePanelProps) {
           max={MAX_BPM}
           step={1}
           value={bpm}
-          aria-valuetext={`${bpm} ${t('metronome.bpmUnit')}`}
+          aria-valuetext={`${bpm} ${t('metronome.bpmUnit')}${isWood ? `, ${marking}` : ''}`}
           onChange={(event) => changeBpm(event.target.valueAsNumber)}
         />
+        {isWood && <p className={styles.marking}>{marking}</p>}
       </div>
 
       <Segments
