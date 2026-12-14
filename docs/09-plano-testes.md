@@ -6,7 +6,7 @@
 | **Unitário** | Regras musicais, mapeamento de instrumento, geração/validação de exercícios | Vitest | `src/core/**`, `src/exercises/**` |
 | **Componente** | Renderização do braço, lição, exercício | Vitest + Testing Library | `src/ui/**` |
 | **Integração** | Carregar lição → mostrar no braço → exercício → salvar progresso | Vitest | `tests/integration/` |
-| **E2E (leve)** | Fluxo principal no navegador | Playwright | `tests/e2e/` |
+| **E2E (leve)** | Fluxo principal no navegador: hoje, montar uma sequência e conferir a pauta, a tablatura e o destaque desenhados (US-702, decisão 69), no computador e em 360 px | Playwright | `tests/e2e/` |
 | **Manual** | Áudio, latência, uso no celular, offline | Checklist por release | `docs/` |
 
 O foco está no **núcleo** (RNF-01): muita cobertura, testes rápidos e sem DOM.

@@ -805,7 +805,7 @@ describe('a sequence as tablature (US-701)', () => {
 
   it('shows no tablature before the first step', () => {
     showFree();
-    expect(screen.queryByRole('heading', { name: 'Tablatura' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Pauta e tablatura' })).not.toBeInTheDocument();
   });
 
   it('shows the steps in bars, on the chosen instrument', async () => {
@@ -815,8 +815,8 @@ describe('a sequence as tablature (US-701)', () => {
     fireEvent.click(button('Acrescentar passo'));
     choose('Figura do passo', 'mínima');
     fireEvent.click(button('Acrescentar pausa'));
-    expect(screen.getByRole('heading', { name: 'Tablatura' })).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: 'Tablatura da sequência' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Pauta e tablatura' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Pauta e tablatura da sequência' })).toBeInTheDocument();
     await waitFor(() => expect(bars(score.shown.at(-1))).toEqual(['0:quarter 1:half -:quarter']));
     expect(score.shown.at(-1)!.instrument.id).toBe('guitar-6-standard');
     expect(score.shown.at(-1)!.bars[0]![0]!.notes).toEqual([

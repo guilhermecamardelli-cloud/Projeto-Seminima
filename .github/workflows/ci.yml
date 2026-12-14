@@ -1,5 +1,6 @@
 # CI and deploy (US-1002, ADR-0010).
-# Every PR to main: typecheck, lint, format, architecture test, tests with coverage, build.
+# Every PR to main: typecheck, lint, format, architecture test, tests with coverage, build,
+# end-to-end tests in a real browser (decision 69).
 # Every push to main: the same checks, then build and deploy to GitHub Pages.
 name: CI
 
@@ -40,6 +41,10 @@ jobs:
         run: npm run coverage
       - name: Build
         run: npm run build
+      - name: Install the browser for the end-to-end tests
+        run: npx playwright install --with-deps chromium
+      - name: End-to-end tests
+        run: npm run e2e
 
   # The site is built in one job and published in the next. The artifact is final by the time
   # the second job asks for it, and rerunning a failed publish does not upload it twice.

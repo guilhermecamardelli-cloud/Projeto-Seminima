@@ -1,19 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { sequenceBars } from '../../core/sequence/index.ts';
 import { loadInstruments } from '../../lessons/instruments.ts';
-import { tablatureTex } from './alphatex.ts';
+import { scoreTex } from './alphatex.ts';
 
 const guitar = loadInstruments().find((i) => i.id === 'guitar-6-standard')!;
 
-describe('tablatureTex', () => {
-  it('writes the tuning from string 1, tablature only, and the figures of each bar', () => {
+describe('scoreTex', () => {
+  it('writes the tuning from string 1, the staff an octave up over the tablature, and the bars', () => {
     const bars = sequenceBars([
       { notes: [{ string: 6, fret: 5 }], value: 'quarter' },
       { notes: [], value: 'eighth' },
       { notes: [{ string: 1, fret: 12 }], value: 'sixteenth' },
     ]);
-    expect(tablatureTex({ instrument: guitar, bars })).toBe(
-      '\\tuning (E4 B3 G3 D3 A2 E2)\n\\staff {tabs}\n.\n5.6.4 r.8 12.1.16 r.2 r.16',
+    expect(scoreTex({ instrument: guitar, bars })).toBe(
+      '\\tuning (E4 B3 G3 D3 A2 E2)\n\\staff {score tabs}\n\\displaytranspose 12\n.\n5.6.4 r.8 12.1.16 r.2 r.16',
     );
   });
 
@@ -29,9 +29,27 @@ describe('tablatureTex', () => {
         value: 'half',
       },
     ]);
-    expect(tablatureTex({ instrument: guitar, bars }).split('\n').slice(3)).toEqual([
+    expect(scoreTex({ instrument: guitar, bars }).split('\n').slice(4)).toEqual([
       'r.2 r.4 (7.5 9.4).4 |',
       '(7.5{t} 9.4{t}).4 r.2 r.4',
+    ]);
+  });
+
+  it('spells the black keys as the neck does, with sharps (US-702)', () => {
+    const bars = sequenceBars([
+      { notes: [{ string: 1, fret: 2 }], value: 'whole' },
+      { notes: [{ string: 6, fret: 1 }], value: 'half' },
+      {
+        notes: [
+          { string: 6, fret: 1 },
+          { string: 5, fret: 1 },
+        ],
+        value: 'half',
+      },
+    ]);
+    expect(scoreTex({ instrument: guitar, bars }).split('\n').slice(4)).toEqual([
+      '2.1{acc forcesharp}.1 |',
+      '1.6.2 (1.6 1.5{acc forcesharp}).2',
     ]);
   });
 });

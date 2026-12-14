@@ -67,11 +67,11 @@ describe('Tablature', () => {
         theme="measure"
       />,
     );
-    expect(screen.getByText('Preparando a tablatura…')).toBeInTheDocument();
+    expect(screen.getByText('Preparando a pauta e a tablatura…')).toBeInTheDocument();
     await waitFor(() => expect(fake.renderer.show).toHaveBeenCalled());
     fake.finish();
     await waitFor(() =>
-      expect(screen.queryByText('Preparando a tablatura…')).not.toBeInTheDocument(),
+      expect(screen.queryByText('Preparando a pauta e a tablatura…')).not.toBeInTheDocument(),
     );
   });
 
@@ -116,7 +116,7 @@ describe('Tablature', () => {
     await waitFor(() => expect(fake.renderer.show).toHaveBeenCalled());
     fake.fail();
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Não deu para mostrar a tablatura agora.',
+      'Não deu para mostrar a pauta e a tablatura agora.',
     );
   });
 
