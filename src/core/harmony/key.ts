@@ -1,7 +1,7 @@
-import { CHORD_FORMULAS, CHORD_TYPES, type Chord, type ChordType } from '../chord/index.ts';
-import { intervalBetweenNotes, intervalToString } from '../interval/index.ts';
+import type { Chord, ChordType } from '../chord/index.ts';
 import type { Note } from '../pitch/index.ts';
 import { createScale, type Scale } from '../scale/index.ts';
+import { chordOnDegree } from './stack.ts';
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'] as const;
 
@@ -48,30 +48,9 @@ export function romanNumeral(degree: number, type: ChordType): RomanNumeral {
 
 /** Every scale with seven notes has a triad on each degree: the 1st, 3rd and 5th from it. */
 function degreeTriads(scale: Scale): readonly DegreeChord[] {
-  return scale.notes.map((root, index) => {
-    const third = scale.notes[(index + 2) % scale.notes.length]!;
-    const fifth = scale.notes[(index + 4) % scale.notes.length]!;
-    const type = triadType(root, third, fifth);
+  return scale.notes.map((_, index) => {
+    const chord = chordOnDegree(scale.notes, index, 3);
     const degree = index + 1;
-    return {
-      degree,
-      numeral: romanNumeral(degree, type),
-      chord: { root, type, notes: [root, third, fifth] },
-    };
+    return { degree, numeral: romanNumeral(degree, chord.type), chord };
   });
-}
-
-const TRIADS = CHORD_TYPES.filter((type) => CHORD_FORMULAS[type].length === 3);
-
-function triadType(root: Note, third: Note, fifth: Note): ChordType {
-  const shape = [root, third, fifth].map((note) =>
-    intervalToString(intervalBetweenNotes(root, note)),
-  );
-  const type = TRIADS.find((candidate) =>
-    CHORD_FORMULAS[candidate].every(
-      (interval, index) => intervalToString(interval) === shape[index],
-    ),
-  );
-  if (type === undefined) throw new RangeError(`No triad is ${shape.join(' ')}`);
-  return type;
 }

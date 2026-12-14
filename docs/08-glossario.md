@@ -42,12 +42,12 @@ Termo em português (na interface) → **nome no código (inglês)**.
 - **Menor melódica** (ascendente): menor com 6ª e 7ª maiores. O app usa essa forma subindo e descendo.
 - **Pentatônica maior**: 1, 2, 3, 5, 6. **Pentatônica menor**: 1, ♭3, 4, 5, ♭7.
 - **Escala de blues**: pentatônica menor + ♭5 ("blue note").
-- **Modo** → `Mode`: escala obtida começando por outro grau de uma escala-mãe. Modos da escala maior: jônio (I), dórico (II), frígio (III), lídio (IV), mixolídio (V), eólio (VI), lócrio (VII).
+- **Modo** → `Mode`: escala obtida começando por outro grau de uma escala-mãe (`createMode`, US-105; a escala-mãe é `parent`: Ré dórico vem de Dó maior). Modos da escala maior: jônio (I), dórico (II), frígio (III), lídio (IV), mixolídio (V), eólio (VI), lócrio (VII).
 
 ## Acordes
 - **Acorde** → `Chord`: três ou mais notas soando juntas.
 - **Tríade** → `triad`: raiz + 3ª + 5ª. Tipos: **maior** (1-3-5), **menor** (1-♭3-5), **diminuta** (1-♭3-♭5), **aumentada** (1-3-♯5).
-- **Tétrade** → `seventh chord`: tríade + 7ª. Ex.: **dominante 7** (1-3-5-♭7), **maj7** (1-3-5-7, exibido como **7M**), **m7** (1-♭3-5-♭7), **m7(♭5)** (1-♭3-♭5-♭7).
+- **Tétrade** → `seventh chord`: tríade + 7ª. Ex.: **dominante 7** (1-3-5-♭7), **maj7** (1-3-5-7, exibido como **7M**), **m7** (1-♭3-5-♭7), **m7(♭5)** (1-♭3-♭5-♭7), **dim7** (1-♭3-♭5-♭♭7, o vii da menor harmônica: G♯dim7 em Lá menor).
 - **Raiz (fundamental)** → `root`: nota que dá nome ao acorde. Nas escalas, o mesmo campo `root` é a tônica.
 - **Fórmula do acorde** → `ChordFormula`: os intervalos da raiz até cada nota, começando no uníssono (maior: `P1 M3 P5`).
 - **Tipo de acorde** → `ChordType`: `major`, `minor`, `diminished`, `augmented`, `7`, `maj7`, `m7`, `m7b5`. São os ids usados também em `content/`.
@@ -58,10 +58,10 @@ Termo em português (na interface) → **nome no código (inglês)**.
 - **Arpejo** → `arpeggio`: notas do acorde tocadas em sequência.
 - **Tonalidade** → `Key`: tônica + modo (maior ou menor) que organiza as notas e acordes de uma música (ex.: Sol maior).
 - **Grau do acorde / numeral romano** → `RomanNumeral`: posição do acorde na tonalidade (I, ii, iii, IV, V, vi, vii°); maiúsculo = maior, minúsculo = menor, ° = diminuto.
-- **Campo harmônico** → `harmonic field`: acordes formados sobre cada grau de uma escala.
+- **Campo harmônico** → `HarmonicField`: acordes formados sobre cada grau de uma escala, com tríade e tétrade (US-105). No tom menor, a menor natural, mais o V e o vii° emprestados da menor harmônica (`borrowed`, decisão 63). **Numeral da tétrade**: em estilo popular, o grau em maiúscula, um ♭ quando o grau está abaixo do da escala maior e a qualidade do acorde: IMaj7, IIm7, V7, VIIm7(♭5), ♭VII7 (decisão 65). As tríades continuam no estilo clássico (ii, vii°).
 - **Acorde do grau** → `DegreeChord`: o acorde formado sobre um grau da tonalidade, com o grau (1 a 7) e o numeral romano. No R1, só as tríades da tonalidade maior (`majorKeyTriads`). O numeral usa ° para diminuto, mas o símbolo do acorde continua "dim" (Bdim é o vii° de Dó maior).
 - **I–IV–V** → `oneFourFive`: os acordes dos graus I, IV e V, base da primeira progressão (G maior → G, C, D).
-- **Função harmônica**: tônica (I), subdominante (IV), dominante (V).
+- **Função harmônica** → `HarmonicFunction`: tônica (I), subdominante (IV), dominante (V). Os outros graus seguem Chediak (decisão 64). Maior: tônica I, iii, vi; subdominante ii, IV; dominante V, vii°. Menor: tônica i, III; subdominante ii°, iv, VI; dominante v, VII e os emprestados V e vii°.
 - **Progressão** → `progression`: sequência de acordes (ex.: I–V–vi–IV).
 
 ## Instrumento

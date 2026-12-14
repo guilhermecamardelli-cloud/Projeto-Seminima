@@ -11,6 +11,7 @@ const CHORD_SUFFIXES: Readonly<Record<ChordType, string>> = {
   maj7: '7M',
   m7: 'm7',
   m7b5: 'm7(♭5)',
+  dim7: 'dim7',
 };
 
 /** Chord symbol shown to the user: "Am7", "C7M". In solfège only the root changes: "Lám7". */
