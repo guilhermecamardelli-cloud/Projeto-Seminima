@@ -1,7 +1,7 @@
 // The only place that knows alphaTab (ADR-0005). It is loaded when a tablature first shows,
 // so that it does not weigh on opening the app.
 import fontUrl from '@coderline/alphatab/font/Bravura.woff2?url';
-import { tablatureTex } from './alphatex.ts';
+import { scoreTex } from './alphatex.ts';
 import type { CreateScoreRenderer, ScoreRenderer, TablatureScore } from './score-renderer.ts';
 
 /** The theme's colors, read when drawing (both looks are light; product decision 27). */
@@ -23,7 +23,7 @@ export const createAlphaTabRenderer: CreateScoreRenderer = async (element) => {
   settings.core.useWorkers = false;
   // The sound is the app's own (ADR-0006).
   settings.player.enablePlayer = false;
-  // One line that scrolls sideways (US-701).
+  // One line that scrolls sideways (US-701), with the staff over the tablature (US-702).
   settings.display.layoutMode = LayoutMode.Horizontal;
   settings.notation.rhythmMode = TabRhythmMode.ShowWithBars;
   for (const hidden of [
@@ -80,7 +80,7 @@ export const createAlphaTabRenderer: CreateScoreRenderer = async (element) => {
       return new Promise((resolve, reject) => {
         pending?.resolve();
         pending = { resolve, reject };
-        api.tex(tablatureTex(score));
+        api.tex(scoreTex(score));
       });
     },
 
@@ -93,8 +93,11 @@ export const createAlphaTabRenderer: CreateScoreRenderer = async (element) => {
       if (!beats || beats.length !== written.length || !layer) return;
       written.forEach((note, at) => {
         if (note.step !== step) return;
-        const bounds = api.boundsLookup?.findBeat(beats[at]!)?.realBounds;
-        if (!bounds) return;
+        const beat = api.boundsLookup?.findBeat(beats[at]!);
+        if (!beat) return;
+        // The width of the figure, the height of the staff and the tablature together (US-702).
+        const line = beat.barBounds.masterBarBounds.realBounds;
+        const bounds = { x: beat.realBounds.x, w: beat.realBounds.w, y: line.y, h: line.h };
         const mark = document.createElement('div');
         mark.dataset['testid'] = 'tablature-mark';
         Object.assign(mark.style, {
@@ -119,7 +122,8 @@ export const createAlphaTabRenderer: CreateScoreRenderer = async (element) => {
       pending?.resolve();
       pending = undefined;
       api.destroy();
-      element.replaceChildren();
+      // Only its own surface: a renderer made after it may already be drawing in the element.
+      surface.remove();
     },
   };
   return renderer;

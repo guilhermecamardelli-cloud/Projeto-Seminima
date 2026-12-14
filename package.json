@@ -19,7 +19,8 @@
     "test:watch": "vitest",
     "coverage": "vitest run --coverage",
     "arch": "depcruise src --config .dependency-cruiser.cjs",
-    "check": "npm run typecheck && npm run lint && npm run format:check && npm run arch && npm run coverage"
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run arch && npm run coverage && npm run e2e",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@coderline/alphatab": "1.9.0",
@@ -31,6 +32,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",

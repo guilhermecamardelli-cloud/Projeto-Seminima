@@ -68,7 +68,8 @@ O nome **Semínima** é provisório. Em identificadores técnicos (repositório,
 | `npm run lint` / `npm run typecheck` | ESLint e checagem de tipos |
 | `npm run format` / `npm run format:check` | Prettier (código; os `.md` ficam de fora) |
 | `npm run arch` | Teste de arquitetura (dependency-cruiser, regras em `.dependency-cruiser.cjs`) |
-| `npm run check` | Tudo o que o CI checa, menos o build |
+| `npm run e2e` | Testes de ponta a ponta com o Playwright (`tests/e2e/`), contra o build servido pelo `vite preview`; na primeira vez, `npx playwright install chromium` |
+| `npm run check` | Tudo o que o CI checa: tipos, lint, formatação, arquitetura, testes com cobertura e os de ponta a ponta |
 
 ## Regras automáticas de arquitetura
 - **dependency-cruiser** (`npm run arch`): `core` não importa nada de fora (nem pacotes npm; só os testes dele podem importar o Vitest); `exercises`, `lessons` e `audio` só importam `core`; `progress` importa `core` e `platform`; só o ponto de entrada (`src/main.tsx`) e os testes importam uma implementação de `platform/` (`web/`, `desktop/`), e `memory/` é só para testes; módulos do shell (Electron, Tauri) só em `src/platform/desktop/`; nada abaixo da `ui` importa a `ui`; sem ciclos; código da aplicação não importa testes nem `devDependencies`.
