@@ -39,6 +39,7 @@ function fakeAudio() {
     stop: vi.fn(stopAll),
     startMetronome: vi.fn<AudioEngine['startMetronome']>(),
     stopMetronome: vi.fn(),
+    metronomeBeat: vi.fn<AudioEngine['metronomeBeat']>(() => undefined),
     playMeasures: vi.fn<AudioEngine['playMeasures']>(() => Promise.resolve(true)),
     setVolume: vi.fn<AudioEngine['setVolume']>(),
   };

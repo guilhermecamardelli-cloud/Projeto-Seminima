@@ -182,7 +182,7 @@ export function App(props: AppProps) {
             },
           ]}
         />
-        <MetronomePanel audio={audio} />
+        <MetronomePanel audio={audio} theme={theme} />
       </main>
       <footer className={styles.footer}>{t('app.status')}</footer>
     </div>

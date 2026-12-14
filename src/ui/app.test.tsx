@@ -23,6 +23,7 @@ const audio: AudioEngine = {
   stop: vi.fn(),
   startMetronome: vi.fn(),
   stopMetronome: vi.fn(),
+  metronomeBeat: vi.fn<AudioEngine['metronomeBeat']>(() => undefined),
   playSteps: vi.fn<AudioEngine['playSteps']>(() => Promise.resolve(true)),
   playMeasures: vi.fn<AudioEngine['playMeasures']>(() => Promise.resolve(true)),
   setVolume,

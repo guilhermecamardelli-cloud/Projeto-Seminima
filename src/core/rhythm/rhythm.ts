@@ -73,3 +73,28 @@ function beatSeconds(bpm: number): number {
   }
   return 60 / bpm;
 }
+
+/**
+ * The Italian names of tempo, each from its lowest BPM up to the next one (US-308). Books do
+ * not agree on the limits; these follow the common scale of the metronome.
+ */
+export const TEMPO_MARKINGS = [
+  { id: 'largo', from: MIN_BPM },
+  { id: 'larghetto', from: 60 },
+  { id: 'adagio', from: 66 },
+  { id: 'andante', from: 76 },
+  { id: 'moderato', from: 108 },
+  { id: 'allegro', from: 120 },
+  { id: 'presto', from: 168 },
+  { id: 'prestissimo', from: 200 },
+] as const;
+
+export type TempoMarking = (typeof TEMPO_MARKINGS)[number]['id'];
+
+/** The name of a tempo. Below the slowest one it is still Largo. */
+export function tempoMarking(bpm: number): TempoMarking {
+  beatSeconds(bpm); // rejects a tempo that is not one
+  let found: TempoMarking = TEMPO_MARKINGS[0].id;
+  for (const { id, from } of TEMPO_MARKINGS) if (bpm >= from) found = id;
+  return found;
+}

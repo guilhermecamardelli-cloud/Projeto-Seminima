@@ -201,5 +201,13 @@
   "saved.saveName": "Salvar nome",
   "saved.delete": "Apagar",
   "saved.deleteNamed": "Apagar {name}",
-  "saved.confirmDelete": "Apagar {name}? Não dá para desfazer."
+  "saved.confirmDelete": "Apagar {name}? Não dá para desfazer.",
+  "tempo.largo": "Largo",
+  "tempo.larghetto": "Larghetto",
+  "tempo.adagio": "Adagio",
+  "tempo.andante": "Andante",
+  "tempo.moderato": "Moderato",
+  "tempo.allegro": "Allegro",
+  "tempo.presto": "Presto",
+  "tempo.prestissimo": "Prestissimo"
 }

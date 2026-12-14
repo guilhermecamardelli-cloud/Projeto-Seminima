@@ -27,6 +27,8 @@ const SCHEDULE_EVERY_MS = 25;
 const LOOKAHEAD_SECONDS = 0.1;
 /** The first click waits this long, so that it is not late. Too short to be heard as a delay. */
 const FIRST_CLICK_SECONDS = 0.03;
+/** Enough booked beats to know where the metronome is: the last ones that sounded, and the next. */
+const KEPT_BEATS = 4;
 /** Higher and louder on the accent, lower and softer between the beats. */
 const CLICK_SOUNDS: Readonly<Record<Click['kind'], { frequency: number; gain: number }>> = {
   accent: { frequency: 1760, gain: 0.5 },
@@ -61,6 +63,8 @@ interface Metronome {
   readonly limit: Limit | undefined;
   /** Clicks along with playSteps, and stops with them. */
   readonly withSteps: boolean;
+  /** The beats booked lately, counted from 0, for metronomeBeat. */
+  readonly beats: { readonly time: number; readonly count: number }[];
 }
 
 /** The steps of playSteps, booked a little ahead as the metronome is. */
@@ -217,6 +221,11 @@ export function createWebAudioEngine(
       source.onended = () => beat.booked.delete(source);
       source.start(beat.time);
       beat.booked.add(source);
+      if (kind !== 'subdivision') {
+        const count = (beat.beats.at(-1)?.count ?? -1) + 1;
+        beat.beats.push({ time: beat.time, count });
+        if (beat.beats.length > KEPT_BEATS) beat.beats.shift();
+      }
       beat.previous = beat.time;
       beat.time += clickSeconds(beat.settings.subdivision, beat.settings.bpm);
       beat.index = (beat.index + 1) % beat.clicks.length;
@@ -260,6 +269,7 @@ export function createWebAudioEngine(
       onReplaced,
       limit: limitOf?.(clicks.length),
       withSteps: stepsStart !== undefined,
+      beats: [],
     };
     metronome = beat;
     bookClicks(current, beat);
@@ -398,6 +408,22 @@ export function createWebAudioEngine(
     },
 
     stopMetronome,
+
+    metronomeBeat() {
+      if (metronome === undefined || output === undefined) return undefined;
+      const now = output.context.currentTime;
+      const { beats, settings } = metronome;
+      const beatSeconds = 60 / settings.bpm;
+      const last = beats.findLast(({ time }) => time <= now);
+      if (last === undefined) {
+        const first = beats[0];
+        return first && first.count - (first.time - now) / beatSeconds;
+      }
+      // The next beat, when it is booked already, says how long this one lasts, tempo changes included.
+      const next = beats.find(({ count }) => count === last.count + 1);
+      const length = next ? next.time - last.time : beatSeconds;
+      return last.count + Math.min(1, (now - last.time) / length);
+    },
 
     setVolume(value) {
       volume = value;
