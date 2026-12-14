@@ -79,6 +79,16 @@
   white-space: nowrap;
 }
 
+/* Six regions or six forms (US-304): on a narrow screen they go on to a second row. */
+.region .segments {
+  flex-wrap: wrap;
+  row-gap: 0.25rem;
+}
+
+.region .segments span {
+  padding-inline: 0.75rem;
+}
+
 .hint {
   flex: 1;
   margin: 0;

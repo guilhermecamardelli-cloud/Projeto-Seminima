@@ -73,7 +73,8 @@ Termo em português (na interface) → **nome no código (inglês)**.
 - **Traste** → `fret`: 0 = corda solta (`open`); cada traste sobe 1 semitom.
 - **Afinação** → `tuning`: notas das cordas soltas. Guitarra padrão (da 6ª à 1ª): E2 A2 D3 G3 B3 E4. Baixo 4 cordas: E1 A1 D2 G2. Violão: mesma afinação da guitarra.
 - **Posição** → `FretPosition`: par (corda, traste). Cada posição tem uma só altura (`pitchAt`), mas uma altura pode ter várias posições (`positionsOf`).
-- **Caixa/posição de escala** → `ScaleBox`: padrão de digitação da escala numa região do braço (ex.: 5 caixas da pentatônica; sistema CAGED para acordes). A **caixa 1** da pentatônica ocupa 4 trastes a partir da tônica menor na corda mais grossa; a pentatônica maior usa a mesma caixa da sua relativa menor.
+- **Caixa/posição de escala** → `ScaleBox`: padrão de digitação da escala numa região do braço (ex.: 5 caixas da pentatônica; sistema CAGED para acordes). A **caixa 1** da pentatônica ocupa 4 trastes a partir da tônica menor na corda mais grossa; a pentatônica maior usa a mesma caixa da sua relativa menor. As **5 caixas** (`pentatonicBoxes`) começam cada uma numa nota da pentatônica menor, na corda mais grossa, com duas notas por corda (US-304).
+- **CAGED** → `cagedVoicings`: as cinco formas de um acorde maior pelo braço (C, A, G, E, D), cada uma a digitação aberta daquela letra levada até a tônica escolhida (`moveVoicing`); o dedo em pestana faz o papel das cordas soltas (US-304, decisão 75).
 - **Tablatura (tab)**: notação que indica corda e traste em linhas, em vez de alturas.
 - **Partitura / pauta**: notação em cinco linhas com claves; a guitarra soa uma oitava abaixo da escrita (clave de sol transposta).
 

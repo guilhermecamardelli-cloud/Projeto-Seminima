@@ -296,6 +296,43 @@ describe('FretboardExplorer', () => {
     expect(fretsWith(ROOT_HINT, 6)).toEqual([8, 20]);
   });
 
+  it('shows each of the five boxes of the pentatonic (US-304)', () => {
+    renderExplorer();
+    choose('Tônica', 'A');
+    choose('Escala', 'Pentatônica menor');
+    const boxes = ['Caixa 1', 'Caixa 2', 'Caixa 3', 'Caixa 4', 'Caixa 5'];
+    for (const name of boxes) expect(screen.getByRole('radio', { name })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('radio', { name: 'Caixa 2' }));
+    const shown = [6, 5, 4, 3, 2, 1].map((string) => labelsOnString(string).filter(Boolean));
+    expect(shown.map((labels) => labels.join(' '))).toEqual([
+      'C D',
+      'E G',
+      'A C',
+      'D E',
+      'G A',
+      'C D',
+    ]);
+    expect(screen.getByText(/^Trastes 7 a 10\./)).toBeInTheDocument();
+  });
+
+  it('shows the CAGED forms of a major chord, up the neck (US-304)', () => {
+    renderExplorer();
+    fireEvent.click(screen.getByRole('radio', { name: 'Acorde' }));
+    const forms = within(screen.getByRole('group', { name: 'Forma (CAGED)' }))
+      .getAllByRole('radio')
+      .map((radio) => radio.closest('label')!.textContent);
+    expect(forms).toEqual(['Digitação', 'C', 'A', 'G', 'E', 'D']);
+    fireEvent.click(screen.getByRole('radio', { name: 'E' }));
+    expect(
+      screen.getByText('Forma de E, trastes 8 a 10: a digitação aberta de E levada pelo braço.'),
+    ).toBeInTheDocument();
+    // The E form of C: a barre on the 8th fret, root on strings 6, 4 and 1.
+    expect(fretsWith(ROOT_HINT, 6)).toEqual([8]);
+    expect(fretsWith(ROOT_HINT, 4)).toEqual([10]);
+    choose('Acorde', 'Menor');
+    expect(screen.queryByRole('group', { name: 'Forma (CAGED)' })).not.toBeInTheDocument();
+  });
+
   it('writes the notes in solfège on the neck, in the roots and in the box', () => {
     renderExplorer('solfege');
     expect(labelsOnString(6).slice(0, 5).join(' ')).toBe('Mi Fá Fá♯ Sol Sol♯');

@@ -2,7 +2,9 @@ import { useEffect, useId, useState } from 'react';
 import type { AudioEngine } from '../../audio/index.ts';
 import { CHORD_TYPES, createChord, type ChordType } from '../../core/chord/index.ts';
 import {
-  firstPentatonicBox,
+  cagedVoicings,
+  pentatonicBoxes,
+  type CagedForm,
   freeNotesOn,
   isMarked,
   mutedStrings,
@@ -69,9 +71,12 @@ const ALL_NOTES = 'all';
 type ScaleChoice = ScaleType | typeof ALL_NOTES;
 const SCALE_CHOICES: readonly ScaleChoice[] = [ALL_NOTES, ...SCALE_TYPES];
 
-/** The whole neck, or only box 1 of the pentatonic. */
-const REGIONS = ['neck', 'box'] as const;
+/** The whole neck, or one of the five boxes of the pentatonic (US-304). */
+const REGIONS = ['neck', 'box-1', 'box-2', 'box-3', 'box-4', 'box-5'] as const;
 type Region = (typeof REGIONS)[number];
+
+/** The chosen voicing, or a form of the CAGED system (US-304). */
+type ChordForm = 'voicing' | CagedForm;
 
 interface FretboardExplorerProps {
   readonly instruments: readonly InstrumentDefinition[];
@@ -105,6 +110,7 @@ export function FretboardExplorer(props: FretboardExplorerProps) {
   const [rootName, setRootName] = useState('C');
   const [scaleChoice, setScaleChoice] = useState<ScaleChoice>(ALL_NOTES);
   const [region, setRegion] = useState<Region>('neck');
+  const [chordForm, setChordForm] = useState<ChordForm>('voicing');
   const [freeNotes, setFreeNotes] = useState<FreeNotes>([]);
   const [sequence, setSequence] = useState<NoteSequence>([]);
   const [playingStep, setPlayingStep] = useState<number | undefined>(undefined);
@@ -123,18 +129,22 @@ export function FretboardExplorer(props: FretboardExplorerProps) {
 
   const scale =
     show !== 'scale' || scaleChoice === ALL_NOTES ? undefined : createScale(root, scaleChoice);
-  const box = scale && firstPentatonicBox(instrument, scale);
-  const shownBox = region === 'box' ? box : undefined;
+  const boxes = scale ? pentatonicBoxes(instrument, scale) : [];
+  const regions = REGIONS.slice(0, boxes.length + 1);
+  const shownBox = region === 'neck' ? undefined : boxes[Number(region.slice(4)) - 1];
 
   const chord = isChord ? createChord(root, chordType) : undefined;
+  const caged = chord && chordType === 'major' ? cagedVoicings(voicings, instrument, root) : [];
+  const shownForm = caged.find(({ form }) => form === chordForm);
   const voicing =
-    chord &&
-    voicings.find(
-      (candidate) =>
-        candidate.instruments.includes(instrument.id) &&
-        candidate.chord.type === chordType &&
-        noteToString(candidate.chord.root) === rootName,
-    );
+    shownForm?.voicing ??
+    (chord &&
+      voicings.find(
+        (candidate) =>
+          candidate.instruments.includes(instrument.id) &&
+          candidate.chord.type === chordType &&
+          noteToString(candidate.chord.root) === rootName,
+      ));
   const chordNotes = voicing && voicingNotes(instrument, voicing);
 
   const marked = freeNotesOn(instrument, freeNotes);
@@ -259,17 +269,39 @@ export function FretboardExplorer(props: FretboardExplorerProps) {
 
       {isFree && <p className={styles.neckHint}>{t('free.hint')}</p>}
 
-      {scale && box && (
+      {scale && boxes.length > 0 && (
         <div className={styles.region}>
           <Segments
             legend={t('region.legend')}
-            options={REGIONS}
-            textOf={(option) => t(`region.${option}`)}
-            value={region}
+            options={regions}
+            textOf={(option) =>
+              option === 'neck' ? t('region.neck') : t('region.box', { number: option.slice(4) })
+            }
+            value={shownBox ? region : 'neck'}
             onChange={setRegion}
           />
           <p className={styles.hint} aria-live="polite">
             {shownBox && describeBox(shownBox, scale, notation)}
+          </p>
+        </div>
+      )}
+
+      {caged.length > 0 && (
+        <div className={styles.region}>
+          <Segments
+            legend={t('caged.legend')}
+            options={['voicing', ...caged.map(({ form }) => form)] as ChordForm[]}
+            textOf={(option) => (option === 'voicing' ? t('caged.voicing') : option)}
+            value={shownForm ? chordForm : 'voicing'}
+            onChange={setChordForm}
+          />
+          <p className={styles.hint} aria-live="polite">
+            {shownForm &&
+              t('caged.form', {
+                form: shownForm.form,
+                first: shownForm.firstFret,
+                last: shownForm.lastFret,
+              })}
           </p>
         </div>
       )}
