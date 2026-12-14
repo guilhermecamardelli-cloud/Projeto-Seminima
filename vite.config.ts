@@ -1,4 +1,5 @@
 /// <reference types="vitest/config" />
+import { execSync } from 'node:child_process';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -16,6 +17,23 @@ function appNameInHtml(): Plugin {
 // BASE_PATH is set by the deploy workflow to the GitHub Pages subpath (ADR-0010).
 // Locally it is '/'.
 const base = process.env['BASE_PATH'] ?? '/';
+
+/**
+ * The version shown in the footer (US-1003, decision 71): the short hash of the commit that was
+ * built. In the deploy workflow it is GITHUB_SHA, the merge commit on main; locally it is HEAD.
+ * Without Git it says 'dev'.
+ */
+function buildVersion(): string {
+  const sha = process.env['GITHUB_SHA'];
+  if (sha) return sha.slice(0, 7);
+  try {
+    return execSync('git rev-parse --short=7 HEAD', { stdio: ['ignore', 'pipe', 'ignore'] })
+      .toString()
+      .trim();
+  } catch {
+    return 'dev';
+  }
+}
 
 /**
  * Installing and offline use (US-1001, ADR-0011). The service worker keeps every file of the
@@ -39,6 +57,7 @@ const pwa = VitePWA({
 
 export default defineConfig({
   base,
+  define: { 'import.meta.env.VITE_APP_VERSION': JSON.stringify(buildVersion()) },
   plugins: [react(), appNameInHtml(), pwa],
   test: {
     projects: [
