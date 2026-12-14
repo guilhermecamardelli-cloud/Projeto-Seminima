@@ -1,5 +1,5 @@
 import { useId, useState, type FormEvent } from 'react';
-import type { NoteSequence } from '../../core/sequence/index.ts';
+import { sameSequence, type NoteSequence } from '../../core/sequence/index.ts';
 import { MAX_SEQUENCE_NAME, sequenceName, type SavedSequence } from '../../progress/index.ts';
 import { t } from '../strings.ts';
 import styles from './sequence-panel.module.css';
@@ -21,7 +21,7 @@ interface SavedSequencesProps {
 }
 
 /** Only one of these at a time, on one sequence. */
-type Asking = { readonly kind: 'rename' | 'delete'; readonly id: string };
+type Asking = { readonly kind: 'rename' | 'delete' | 'open'; readonly id: string };
 
 /** Save the sequence with a name, and see, open, rename and delete the saved ones (US-311). */
 export function SavedSequences({ library, sequence, onOpen }: SavedSequencesProps) {
@@ -35,6 +35,14 @@ export function SavedSequences({ library, sequence, onOpen }: SavedSequencesProp
   const open = saved.find((candidate) => candidate.id === openId);
   const hasSteps = sequence.length > 0;
   const validName = sequenceName(name);
+  // Steps that are not in any saved sequence would be lost by opening another (US-312).
+  const unsaved = hasSteps && !saved.some((item) => sameSequence(item.steps, sequence));
+
+  function openSaved(target: SavedSequence) {
+    setOpenId(target.id);
+    setAsking(undefined);
+    onOpen(target.steps);
+  }
 
   function saveNew(event: FormEvent) {
     event.preventDefault();
@@ -128,6 +136,28 @@ export function SavedSequences({ library, sequence, onOpen }: SavedSequencesProp
                       </button>
                     </span>
                   </form>
+                ) : isAsked && asking.kind === 'open' ? (
+                  <div className={styles.inline} role="group" aria-label={item.name}>
+                    <span className={styles.what}>
+                      {t('saved.confirmOpen', { name: item.name })}
+                    </span>
+                    <span className={styles.actions}>
+                      <button
+                        type="button"
+                        className={styles.danger}
+                        onClick={() => openSaved(item)}
+                      >
+                        {t('saved.discardAndOpen')}
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.button}
+                        onClick={() => setAsking(undefined)}
+                      >
+                        {t('sequence.cancel')}
+                      </button>
+                    </span>
+                  </div>
                 ) : isAsked && asking.kind === 'delete' ? (
                   <div className={styles.inline} role="group" aria-label={item.name}>
                     <span className={styles.what}>
@@ -168,10 +198,9 @@ export function SavedSequences({ library, sequence, onOpen }: SavedSequencesProp
                         type="button"
                         className={styles.button}
                         aria-label={t('saved.openNamed', { name: item.name })}
-                        onClick={() => {
-                          setOpenId(item.id);
-                          onOpen(item.steps);
-                        }}
+                        onClick={() =>
+                          unsaved ? setAsking({ kind: 'open', id: item.id }) : openSaved(item)
+                        }
                       >
                         {t('saved.openButton')}
                       </button>

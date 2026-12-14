@@ -8,6 +8,7 @@ import {
   moveStep,
   removeStep,
   replaceStep,
+  sameSequence,
   sequenceBeats,
   timeSteps,
   type NoteSequence,
@@ -120,5 +121,22 @@ describe('timeSteps', () => {
   it('leaves out the places that a shorter neck does not have', () => {
     const high: SequenceStep = { notes: [{ string: 1, fret: 15 }, ...d5.notes], value: 'quarter' };
     expect(timeSteps(guitar, [high], 60)[0]!.pitches.map(pitchToString)).toEqual(['D3', 'A3']);
+  });
+});
+
+describe('sameSequence (US-312)', () => {
+  it('is true for the same steps, whatever order the places of a step were marked in', () => {
+    const swapped: SequenceStep = { notes: [...d5.notes].reverse(), value: d5.value };
+    expect(sameSequence(riff, [swapped, e5, rest, g])).toBe(true);
+    expect(sameSequence([], [])).toBe(true);
+  });
+
+  it('is false for another length, figure, place or order of steps', () => {
+    expect(sameSequence(riff, [d5, e5, rest])).toBe(false);
+    expect(sameSequence([rest], [{ notes: [], value: 'quarter' }])).toBe(false);
+    expect(sameSequence([g], [{ notes: [{ string: 1, fret: 5 }], value: 'sixteenth' }])).toBe(
+      false,
+    );
+    expect(sameSequence([d5, g], [g, d5])).toBe(false);
   });
 });

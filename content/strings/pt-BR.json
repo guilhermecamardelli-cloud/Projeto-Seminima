@@ -208,6 +208,8 @@
   "saved.delete": "Apagar",
   "saved.deleteNamed": "Apagar {name}",
   "saved.confirmDelete": "Apagar {name}? Não dá para desfazer.",
+  "saved.confirmOpen": "Os passos do painel não estão salvos. Descartar e abrir {name}?",
+  "saved.discardAndOpen": "Descartar e abrir",
   "tempo.largo": "Largo",
   "tempo.larghetto": "Larghetto",
   "tempo.adagio": "Adagio",
