@@ -109,6 +109,14 @@ Registro das respostas do PO (Guilherme) à lista de dúvidas, em 04/12/2026. Ca
 | 58 | Abrir sequência com passos não salvos | Vira um **cartão no backlog**, sem sprint: a US-312 (1 ponto) pergunta antes de descartar os passos do painel. Até lá, abrir substitui sem perguntar. | US-312 |
 | 59 | Biblioteca de tablatura e partitura | **alphaTab**, depois do SP-01: a única que abre Guitar Pro e a de desenho mais legível no iPhone. | ADR-0005 |
 
+### Durante a US-701 (14/12/2026)
+
+| # | Tema | Decisão | Onde se reflete |
+|---|---|---|---|
+| 60 | Lugar da tablatura | **Abaixo dos passos**, sempre à vista quando há passos, antes do andamento e do botão de tocar. | US-701 |
+| 61 | Sequência longa | **Uma linha que rola para os lados** e acompanha o passo que soa, como no critério de aceite. | US-701 |
+| 62 | Último compasso | **Completado com pausas**, como a música escreve. | US-701, `sequenceBars` |
+
 ## Consequência no roadmap
 Com o violão no MVP e a leitura antecipada, os releases foram reordenados:
 - **R1** MVP web: guitarra elétrica + violão, nível iniciante.

@@ -50,6 +50,7 @@ import styles from './fretboard-explorer.module.css';
 import { Fretboard, type NoteMark } from './fretboard.tsx';
 import { Segments } from './segments.tsx';
 import type { SequenceLibrary } from './saved-sequences.tsx';
+import type { CreateScoreRenderer } from '../score/score-renderer.ts';
 import { SequencePanel } from './sequence-panel.tsx';
 import { SoundBar, type Sound } from './sound-bar.tsx';
 
@@ -83,6 +84,8 @@ interface FretboardExplorerProps {
   readonly onVolumeChange: (volume: number) => void;
   /** The sequences saved in the progress (US-311). */
   readonly library: SequenceLibrary;
+  /** Draws a sequence as tablature (US-701). */
+  readonly createScore: CreateScoreRenderer;
 }
 
 /**
@@ -91,7 +94,7 @@ interface FretboardExplorerProps {
  */
 export function FretboardExplorer(props: FretboardExplorerProps) {
   const { instruments, voicings, initialInstrumentId, onInstrumentChange, notation, audio } = props;
-  const { volume, onVolumeChange, library } = props;
+  const { volume, onVolumeChange, library, createScore } = props;
   const [instrumentId, setInstrumentId] = useState(initialInstrumentId);
   const [show, setShow] = useState<Show>('scale');
   const [chosenLabelMode, setLabelMode] = useState<LabelMode>('name');
@@ -347,6 +350,7 @@ export function FretboardExplorer(props: FretboardExplorerProps) {
           onMarksChange={setFreeNotes}
           onPlayingStep={setPlayingStep}
           library={library}
+          createScore={createScore}
         />
       </div>
     </section>

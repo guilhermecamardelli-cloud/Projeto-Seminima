@@ -1,10 +1,11 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { AudioEngine, StepOptions } from '../../audio/index.ts';
 import type { NotationStyle } from '../../core/notation/index.ts';
 import { pitchToString, type Pitch } from '../../core/pitch/index.ts';
 import { loadInstruments } from '../../lessons/instruments.ts';
 import { loadVoicings } from '../../lessons/voicings.ts';
+import type { CreateScoreRenderer, TablatureScore } from '../score/score-renderer.ts';
 import { FretboardExplorer } from './fretboard-explorer.tsx';
 
 /** Added for screen readers. */
@@ -70,7 +71,24 @@ function noteButton(string: number, fret: number): HTMLElement {
   return within(within(row).getAllByRole('cell')[fret]!).getByRole('button');
 }
 
+/** Records what reaches the tablature: the real renderer needs a browser (ADR-0005). */
+function fakeScore() {
+  const shown: TablatureScore[] = [];
+  const highlighted: (number | undefined)[] = [];
+  const createScore: CreateScoreRenderer = () =>
+    Promise.resolve({
+      show: (score) => {
+        shown.push(score);
+        return Promise.resolve();
+      },
+      highlight: (step) => highlighted.push(step),
+      destroy: () => {},
+    });
+  return { createScore, shown, highlighted };
+}
+
 function renderExplorer(notation: NotationStyle = 'letters') {
+  const score = fakeScore();
   const fake = fakeAudio();
   const { audio } = fake;
   const onVolumeChange = vi.fn<(volume: number) => void>();
@@ -84,9 +102,10 @@ function renderExplorer(notation: NotationStyle = 'letters') {
       notation={notation}
       audio={audio}
       library={library}
+      createScore={score.createScore}
     />,
   );
-  return { ...fake, onVolumeChange };
+  return { ...fake, onVolumeChange, score };
 }
 
 /** What is written on one string, from the open string up. */
@@ -582,6 +601,7 @@ describe('FretboardExplorer', () => {
           notation="letters"
           audio={fakeAudio().audio}
           library={library}
+          createScore={fakeScore().createScore}
         />,
       ),
     ).toThrow('Unknown instrument: "lute"');
@@ -766,5 +786,71 @@ describe('a sequence (US-310)', () => {
     expect(screen.queryByRole('list', { name: 'Passos da sequência' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('radio', { name: 'Livre' }));
     expect(steps()).toHaveLength(3);
+  });
+});
+
+describe('a sequence as tablature (US-701)', () => {
+  function showFree() {
+    const rendered = renderExplorer();
+    fireEvent.click(screen.getByRole('radio', { name: 'Livre' }));
+    return rendered;
+  }
+  const press = (string: number, fret: number) => fireEvent.click(noteButton(string, fret));
+  const button = (name: string) => screen.getByRole('button', { name });
+  /** The figures of each bar, as the core wrote them, with the step they belong to. */
+  const bars = (score: TablatureScore | undefined) =>
+    score?.bars.map((bar) => bar.map((w) => `${w.step ?? '-'}:${w.value}`).join(' '));
+
+  it('shows no tablature before the first step', () => {
+    showFree();
+    expect(screen.queryByRole('heading', { name: 'Tablatura' })).not.toBeInTheDocument();
+  });
+
+  it('shows the steps in bars, on the chosen instrument', async () => {
+    const { score } = showFree();
+    press(5, 5);
+    press(4, 7);
+    fireEvent.click(button('Acrescentar passo'));
+    choose('Figura do passo', 'mínima');
+    fireEvent.click(button('Acrescentar pausa'));
+    expect(screen.getByRole('heading', { name: 'Tablatura' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Tablatura da sequência' })).toBeInTheDocument();
+    await waitFor(() => expect(bars(score.shown.at(-1))).toEqual(['0:quarter 1:half -:quarter']));
+    expect(score.shown.at(-1)!.instrument.id).toBe('guitar-6-standard');
+    expect(score.shown.at(-1)!.bars[0]![0]!.notes).toEqual([
+      { string: 5, fret: 5 },
+      { string: 4, fret: 7 },
+    ]);
+  });
+
+  it('changes with the steps', async () => {
+    const { score } = showFree();
+    press(1, 0);
+    fireEvent.click(button('Acrescentar passo'));
+    choose('Figura do passo', 'semibreve');
+    press(1, 3);
+    fireEvent.click(button('Acrescentar passo'));
+    await waitFor(() =>
+      expect(bars(score.shown.at(-1))).toEqual([
+        '0:quarter 1:half 1:quarter',
+        '1:quarter -:half -:quarter',
+      ]),
+    );
+    fireEvent.click(button('Apagar o passo 1'));
+    await waitFor(() => expect(bars(score.shown.at(-1))).toEqual(['0:whole']));
+  });
+
+  it('marks the step that sounds, and clears the mark at the end', async () => {
+    const { score, reachStep, endSteps } = showFree();
+    press(1, 0);
+    fireEvent.click(button('Acrescentar passo'));
+    press(1, 3);
+    fireEvent.click(button('Acrescentar passo'));
+    await waitFor(() => expect(score.shown).not.toHaveLength(0));
+    fireEvent.click(button('Tocar a sequência'));
+    act(() => reachStep(1));
+    await waitFor(() => expect(score.highlighted.at(-1)).toBe(1));
+    act(() => endSteps());
+    await waitFor(() => expect(score.highlighted.at(-1)).toBeUndefined());
   });
 });

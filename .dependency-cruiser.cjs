@@ -87,6 +87,13 @@ module.exports = {
       to: { path: '(^|/)(electron|@tauri-apps)(/|$)' },
     },
     {
+      name: 'score-library-only-in-ui-score',
+      comment: 'alphaTab stays behind ScoreRenderer, in one file (ADR-0005).',
+      severity: 'error',
+      from: { path: '^src/', pathNot: '^src/ui/score/alphatab-renderer\\.ts$' },
+      to: { path: '(^|/)@coderline/alphatab(/|$)' },
+    },
+    {
       name: 'only-entry-uses-ui',
       comment: 'Nothing below the UI may import it.',
       severity: 'error',

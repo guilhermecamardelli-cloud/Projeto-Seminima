@@ -33,6 +33,7 @@ import { ThemeArt } from './theme/theme-art.tsx';
 import { DEFAULT_THEME } from './theme/theme.ts';
 import { Tabs } from './tabs.tsx';
 import { TwoWaySwitch } from './two-way-switch.tsx';
+import type { CreateScoreRenderer } from './score/score-renderer.ts';
 import { useProgress } from './use-progress.ts';
 
 type Area = 'explore' | 'practice' | 'lessons';
@@ -43,13 +44,16 @@ interface AppProps {
   readonly practice: readonly PracticeExercise[];
   readonly curriculum: Curriculum;
   readonly audio: AudioEngine;
+  /** Draws tablature (US-701, ADR-0005). */
+  readonly createScore: CreateScoreRenderer;
   readonly repository: ProgressRepository;
   /** What was saved when the app opened. */
   readonly start: ProgressStart;
 }
 
 export function App(props: AppProps) {
-  const { instruments, voicings, practice, curriculum, audio, repository, start } = props;
+  const { instruments, voicings, practice, curriculum, audio, createScore, repository, start } =
+    props;
   const { progress, problem, update } = useProgress(repository, start);
   const { settings } = progress;
   const theme = settings.theme ?? DEFAULT_THEME;
@@ -146,6 +150,7 @@ export function App(props: AppProps) {
                   notation={notation}
                   audio={audio}
                   library={library}
+                  createScore={createScore}
                 />
               ),
             },

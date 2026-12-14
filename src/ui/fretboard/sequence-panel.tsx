@@ -15,6 +15,8 @@ import {
   type NoteSequence,
   type SequenceStep,
 } from '../../core/sequence/index.ts';
+import type { CreateScoreRenderer } from '../score/score-renderer.ts';
+import { Tablature } from '../score/tablature.tsx';
 import { t } from '../strings.ts';
 import { SavedSequences, type SequenceLibrary } from './saved-sequences.tsx';
 import styles from './sequence-panel.module.css';
@@ -35,6 +37,8 @@ interface SequencePanelProps {
   readonly onPlayingStep: (index: number | undefined) => void;
   /** The saved sequences (US-311). */
   readonly library: SequenceLibrary;
+  /** Draws the sequence as tablature (US-701). */
+  readonly createScore: CreateScoreRenderer;
 }
 
 /**
@@ -43,7 +47,7 @@ interface SequencePanelProps {
  */
 export function SequencePanel(props: SequencePanelProps) {
   const { instrument, notation, audio, sequence, onSequenceChange } = props;
-  const { marks, onMarksChange, onPlayingStep, library } = props;
+  const { marks, onMarksChange, onPlayingStep, library, createScore } = props;
   const [value, setValue] = useState<NoteValue>('quarter');
   const [editing, setEditing] = useState<number | undefined>(undefined);
   const [bpm, setBpm] = useState(DEFAULT_BPM);
@@ -221,6 +225,15 @@ export function SequencePanel(props: SequencePanelProps) {
             );
           })}
         </ol>
+      )}
+
+      {sequence.length > 0 && (
+        <Tablature
+          instrument={instrument}
+          sequence={sequence}
+          playingStep={playing}
+          createRenderer={createScore}
+        />
       )}
 
       <div className={styles.row}>

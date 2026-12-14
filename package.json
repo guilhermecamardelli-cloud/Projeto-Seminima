@@ -22,6 +22,7 @@
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run arch && npm run coverage"
   },
   "dependencies": {
+    "@coderline/alphatab": "1.9.0",
     "@fontsource-variable/bricolage-grotesque": "^5.3.1",
     "@fontsource-variable/inter-tight": "^5.3.1",
     "react": "^19.3.1",

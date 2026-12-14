@@ -9,6 +9,7 @@ import { loadVoicings } from './lessons/voicings.ts';
 import { createWebPlatform } from './platform/web/index.ts';
 import { createProgressRepository, startProgress } from './progress/index.ts';
 import { App } from './ui/app.tsx';
+import { createAlphaTabRenderer } from './ui/score/alphatab-renderer.ts';
 import './ui/base.css';
 
 const rootElement = document.getElementById('root');
@@ -29,6 +30,7 @@ createRoot(rootElement).render(
       practice={loadPracticeExercises()}
       curriculum={loadCurriculum()}
       audio={createWebAudioEngine()}
+      createScore={createAlphaTabRenderer}
       repository={repository}
       start={start}
     />
