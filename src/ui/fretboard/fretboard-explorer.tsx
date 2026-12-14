@@ -51,6 +51,7 @@ import { Fretboard, type NoteMark } from './fretboard.tsx';
 import { Segments } from './segments.tsx';
 import type { SequenceLibrary } from './saved-sequences.tsx';
 import type { CreateScoreRenderer } from '../score/score-renderer.ts';
+import type { Theme } from '../theme/theme.ts';
 import { SequencePanel } from './sequence-panel.tsx';
 import { SoundBar, type Sound } from './sound-bar.tsx';
 
@@ -86,6 +87,8 @@ interface FretboardExplorerProps {
   readonly library: SequenceLibrary;
   /** Draws a sequence as tablature (US-701). */
   readonly createScore: CreateScoreRenderer;
+  /** The look, for the colors of the tablature (#84). */
+  readonly theme: Theme;
 }
 
 /**
@@ -94,7 +97,7 @@ interface FretboardExplorerProps {
  */
 export function FretboardExplorer(props: FretboardExplorerProps) {
   const { instruments, voicings, initialInstrumentId, onInstrumentChange, notation, audio } = props;
-  const { volume, onVolumeChange, library, createScore } = props;
+  const { volume, onVolumeChange, library, createScore, theme } = props;
   const [instrumentId, setInstrumentId] = useState(initialInstrumentId);
   const [show, setShow] = useState<Show>('scale');
   const [chosenLabelMode, setLabelMode] = useState<LabelMode>('name');
@@ -351,6 +354,7 @@ export function FretboardExplorer(props: FretboardExplorerProps) {
           onPlayingStep={setPlayingStep}
           library={library}
           createScore={createScore}
+          theme={theme}
         />
       </div>
     </section>

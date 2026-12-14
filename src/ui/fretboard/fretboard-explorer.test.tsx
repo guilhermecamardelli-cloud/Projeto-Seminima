@@ -103,6 +103,7 @@ function renderExplorer(notation: NotationStyle = 'letters') {
       audio={audio}
       library={library}
       createScore={score.createScore}
+      theme="measure"
     />,
   );
   return { ...fake, onVolumeChange, score };
@@ -602,6 +603,7 @@ describe('FretboardExplorer', () => {
           audio={fakeAudio().audio}
           library={library}
           createScore={fakeScore().createScore}
+          theme="measure"
         />,
       ),
     ).toThrow('Unknown instrument: "lute"');
