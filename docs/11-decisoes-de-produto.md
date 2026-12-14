@@ -123,7 +123,7 @@ Registro das respostas do PO (Guilherme) à lista de dúvidas, em 04/12/2026. Ca
 |---|---|---|---|
 | 63 | Campo harmônico menor | **Graus da menor natural**, mais o **V e o vii° da menor harmônica**, como a maioria dos métodos ensina (Lá menor: Am, Bdim, C, Dm, Em, F, G, e ainda E7 e G♯dim7). | US-105, `harmonicField` |
 | 64 | Funções dos graus | **Como Chediak.** Maior: tônica I, iii, vi; subdominante ii, IV; dominante V, vii°. Menor: tônica i, III; subdominante ii°, iv, VI; dominante v, VII, V e vii°. | US-105 |
-| 65 | Numerais das tétrades | **Estilo popular:** IMaj7, IIm7, V7, VIIm7(♭5); no menor, ♭IIIMaj7, ♭VII7. As tríades seguem no estilo clássico (ii, vii°). | US-105, glossário |
+| 65 | Numerais das tétrades | **Estilo popular:** IMaj7, IIm7, V7, VIIm7(♭5); no menor, ♭IIIMaj7, ♭VII7 (o "Maj7" virou "7M" na decisão 70). As tríades seguem no estilo clássico (ii, vii°). | US-105, glossário |
 | 66 | Acorde dim7 no Explorar | **Fica na lista de acordes** como os outros tipos. Sem digitação curada ainda, o braço mostra o aviso, como no m7(♭5); a digitação pode vir depois em `content/voicings/`. | US-105 |
 
 ### Planejamento do Sprint 10 (14/12/2026)

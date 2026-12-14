@@ -23,10 +23,10 @@ describe('harmonicField, major keys (US-105)', () => {
       'vii°',
     ]);
     expect(degrees.map(({ seventh }) => seventh.numeral)).toEqual([
-      'IMaj7',
+      'I7M',
       'IIm7',
       'IIIm7',
-      'IVMaj7',
+      'IV7M',
       'V7',
       'VIm7',
       'VIIm7(♭5)',
@@ -80,10 +80,10 @@ describe('harmonicField, minor keys (US-105)', () => {
     expect(degrees.map(({ seventh }) => seventh.numeral)).toEqual([
       'Im7',
       'IIm7(♭5)',
-      '♭IIIMaj7',
+      '♭III7M',
       'IVm7',
       'Vm7',
-      '♭VIMaj7',
+      '♭VI7M',
       '♭VII7',
     ]);
   });
