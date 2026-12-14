@@ -11,6 +11,7 @@ export const CHORD_TYPES = [
   'maj7',
   'm7',
   'm7b5',
+  'dim7',
 ] as const;
 
 export type ChordType = (typeof CHORD_TYPES)[number];
@@ -34,6 +35,8 @@ export const CHORD_FORMULAS: Readonly<Record<ChordType, ChordFormula>> = {
   maj7: parseIntervals('P1 M3 P5 M7'),
   m7: parseIntervals('P1 m3 P5 m7'),
   m7b5: parseIntervals('P1 m3 d5 m7'),
+  // The vii of harmonic minor (US-105): G#° in A minor has F, a diminished 7th from G#.
+  dim7: parseIntervals('P1 m3 d5 d7'),
 };
 
 /**

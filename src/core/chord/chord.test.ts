@@ -17,6 +17,7 @@ const EXPECTED_CHORDS: Readonly<Record<ChordType, readonly string[]>> = {
   maj7: ['C E G B', 'F A C E', 'D F# A C#', 'Eb G Bb D', 'B D# F# A#'],
   m7: ['A C E G', 'D F A C', 'F# A C# E', 'C Eb G Bb', 'G Bb D F'],
   m7b5: ['B D F A', 'F# A C E', 'C Eb Gb Bb', 'E G Bb D', 'C# E G B'],
+  dim7: ['G# B D F', 'B D F Ab', 'C# E G Bb', 'C Eb Gb Bbb', 'F# A C Eb'],
 };
 
 const COMMON_ROOTS = 'C C# Db D D# Eb E F F# Gb G G# Ab A A# Bb B'.split(' ');

@@ -66,6 +66,7 @@
   "chord.maj7": "Com sétima maior (7M)",
   "chord.m7": "Menor com sétima (m7)",
   "chord.m7b5": "Meio diminuto (m7(♭5))",
+  "chord.dim7": "Diminuto com sétima (dim7)",
   "chord.none": "Ainda não há digitação de {chord} para este instrumento.",
   "chord.muted": "Digitação de {chord}. Cordas marcadas com × não são tocadas.",
   "chord.shown": "Digitação de {chord}.",
