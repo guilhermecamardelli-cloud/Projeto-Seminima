@@ -15,6 +15,7 @@ import {
   type ProgressStart,
 } from '../progress/index.ts';
 import { App } from './app.tsx';
+import type { CreateScoreRenderer } from './score/score-renderer.ts';
 
 const setVolume = vi.fn<AudioEngine['setVolume']>();
 const audio: AudioEngine = {
@@ -29,6 +30,10 @@ const audio: AudioEngine = {
   setVolume,
 };
 
+/** Tablature needs a real browser: the tests only check what reaches the renderer. */
+const createScore: CreateScoreRenderer = () =>
+  Promise.resolve({ show: () => Promise.resolve(), highlight: () => {}, destroy: () => {} });
+
 function renderApp(
   repository = createProgressRepository(createInMemoryPlatform().storage),
   start: ProgressStart = { progress: EMPTY_PROGRESS },
@@ -40,6 +45,7 @@ function renderApp(
       practice={loadPracticeExercises()}
       curriculum={loadCurriculum()}
       audio={audio}
+      createScore={createScore}
       repository={repository}
       start={start}
     />,
