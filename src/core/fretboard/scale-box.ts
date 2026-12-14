@@ -1,5 +1,5 @@
 import { pitchAt, type FretPosition, type InstrumentDefinition } from '../instrument/index.ts';
-import { pitchClassOf, SEMITONES_PER_OCTAVE, type Note } from '../pitch/index.ts';
+import { pitchClassOf, pitchToMidi, SEMITONES_PER_OCTAVE, type Note } from '../pitch/index.ts';
 import { findInScale, relativeScale, type Scale } from '../scale/index.ts';
 
 /** The notes of a scale under the hand, in one region of the neck. */
@@ -32,6 +32,49 @@ export function firstPentatonicBox(
   const lastFret = firstFret + BOX_FRETS - 1;
   if (lastFret > instrument.frets) return undefined;
   return { firstFret, lastFret, positions: scalePositions(instrument, scale, firstFret, lastFret) };
+}
+
+/** How many boxes a pentatonic has: one starting on each of its notes. */
+export const PENTATONIC_BOXES = 5;
+
+/**
+ * The five boxes of a pentatonic scale (US-304), from box 1 (the one of firstPentatonicBox) up
+ * the neck. Box n starts at the n-th note of the minor pentatonic on the thickest string and
+ * takes the notes of the scale in order, two on each string, up to the thinnest: on the
+ * guitar's tuning these are the five known shapes. A box that would start below the nut moves
+ * up an octave; one that goes past the last fret is left out. Empty for other scales.
+ */
+export function pentatonicBoxes(
+  instrument: InstrumentDefinition,
+  scale: Scale,
+): readonly ScaleBox[] {
+  const minor = [scale, relativeScale(scale)].find((each) => each?.type === 'minor-pentatonic');
+  if (minor === undefined) return [];
+  const strings = [...instrument.strings].sort((a, b) => b.index - a.index);
+  const thickest = strings[0];
+  if (thickest === undefined) return [];
+  const classes = new Set(minor.notes.map(pitchClassOf));
+  const opens = strings.map(({ open }) => pitchToMidi(open));
+
+  return minor.notes.flatMap((start) => {
+    for (const octave of [0, SEMITONES_PER_OCTAVE]) {
+      let midi = opens[0]! + lowestFretOf(start, thickest.open.note) + octave;
+      const positions: FretPosition[] = [];
+      strings.forEach(({ index }, at) => {
+        for (let taken = 0; taken < 2; taken += 1) {
+          positions.push({ string: index, fret: midi - opens[at]! });
+          do midi += 1;
+          while (!classes.has(midi % SEMITONES_PER_OCTAVE));
+        }
+      });
+      const frets = positions.map(({ fret }) => fret);
+      if (Math.min(...frets) < 0) continue;
+      if (Math.max(...frets) > instrument.frets) return [];
+      const ordered = [...positions].sort((a, b) => a.string - b.string || a.fret - b.fret);
+      return [{ firstFret: Math.min(...frets), lastFret: Math.max(...frets), positions: ordered }];
+    }
+    return [];
+  });
 }
 
 /** Where the notes of the scale are, between two frets, both included. */
