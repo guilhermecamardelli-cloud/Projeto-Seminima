@@ -9,7 +9,10 @@ import { loadVoicings } from './lessons/voicings.ts';
 import { createWebPlatform } from './platform/web/index.ts';
 import { createProgressRepository, startProgress } from './progress/index.ts';
 import { App } from './ui/app.tsx';
-import { createAlphaTabRenderer } from './ui/score/alphatab-renderer.ts';
+import {
+  createAlphaTabFileRenderer,
+  createAlphaTabRenderer,
+} from './ui/score/alphatab-renderer.ts';
 import './ui/base.css';
 
 const rootElement = document.getElementById('root');
@@ -18,7 +21,8 @@ if (!rootElement) {
 }
 
 const instruments = loadInstruments();
-const repository = createProgressRepository(createWebPlatform(APP_SLUG).storage);
+const platform = createWebPlatform(APP_SLUG);
+const repository = createProgressRepository(platform.storage);
 // Before the first paint, so that the app does not open in one look and jump to the saved one.
 const start = await startProgress(repository);
 
@@ -31,6 +35,8 @@ createRoot(rootElement).render(
       curriculum={loadCurriculum()}
       audio={createWebAudioEngine()}
       createScore={createAlphaTabRenderer}
+      createFileScore={createAlphaTabFileRenderer}
+      files={platform.files}
       repository={repository}
       start={start}
     />

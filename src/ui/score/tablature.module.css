@@ -22,3 +22,47 @@
   border-radius: var(--control-radius);
   background: var(--surface);
 }
+
+/* An opened file (US-703): the bars wrap to the width, so nothing scrolls sideways. */
+.page {
+  overflow-x: visible;
+}
+
+.fileBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: end;
+  margin-bottom: 0.75rem;
+}
+
+.track {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.open {
+  height: 2.75rem;
+  min-width: 11rem;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: var(--control-radius);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.track select {
+  height: 2.75rem;
+  min-width: 11rem;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}

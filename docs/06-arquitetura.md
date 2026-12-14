@@ -98,11 +98,11 @@ interface PlatformServices {
     midi: boolean;                   // false até a US-1105 (R3)
     kind: "web" | "desktop";
   };
-  files?: FileService;               // R2 (US-703) — openFile(filters), saveFile(name, data); web: seletor/download; desktop (R3): diálogos nativos
+  files: FileService;                // R2 (US-703) — open(extensões) → {name, bytes} ou undefined; web: seletor de arquivo; desktop (US-1104): diálogo nativo. Salvar entra quando alguma história precisar
   midi?: MidiService;                // R3 (US-1105) — listInputs(), onNote(cb); opcional
 }
 ```
-No R1 só existem `storage` e `capabilities` (US-1101). `files` e `midi` são acrescentados pelas histórias que os usam; não se cria interface sem uso.
+No R1 só existiam `storage` e `capabilities` (US-1101). `files` entrou com a US-703, só com `open`; `midi` entra com a US-1105. Não se cria interface sem uso.
 Regras:
 - A interface pergunta `capabilities` para mostrar ou esconder recursos (ex.: botão "Abrir do computador").
 - Nenhum módulo fora de `platform/` acessa `localStorage`, `window.electron` (ou equivalente) ou APIs nativas diretamente.
@@ -125,6 +125,8 @@ O `Fretboard` recebe o instrumento e uma função que, dada a nota e a posição
 **Tablatura (US-701):** a regra de escrever a sequência em compassos fica no núcleo: `sequenceBars` (`core/sequence/bars.ts`) divide os passos em compassos de 4/4. Um passo que atravessa a barra de compasso vira figuras ligadas (`WrittenNote.tied`), da mais longa para a mais curta; uma pausa é dividida do mesmo jeito, sem ligadura; e o último compasso é completado com pausas. Cada figura escrita guarda o passo a que pertence, para o destaque do passo que soa. A `ui/score/` desenha: `Tablature` recebe a sequência, o passo que soa e o visual, e usa um `ScoreRenderer`, a interface que esconde a biblioteca (ADR-0005). A implementação com a alphaTab (`alphatab-renderer.ts`) é o único arquivo que importa a biblioteca, e uma regra do dependency-cruiser garante isso. Ela é criada em `main.tsx` e chega à tela como o `AudioEngine`, e os testes usam um renderizador falso. A biblioteca só é carregada (`import()` dinâmico) quando a primeira tablatura aparece, sem o worker e sem o som dela, e a fonte de notação vem com os arquivos do app. O desenho fica numa linha só, que rola para os lados e acompanha o passo que soa. As cores vêm do visual: trocar entre Compasso e Madeira desenha a tablatura de novo, e o destaque do passo volta em seguida (#84).
 
 **Pauta (US-702):** a mesma `alphatab-renderer.ts` desenha a pauta em cima da tablatura, numa só imagem (`\staff {score tabs}`): clave de sol, escrita uma oitava acima do som, como é costume na guitarra e no violão. Os acidentes vêm do núcleo (`pitchAt`, com sustenidos, como no braço), forçados nota a nota, e o destaque do passo que soa cobre a coluna inteira, da pauta à tablatura. O `destroy` remove só a superfície do próprio renderizador, porque um renderizador novo pode já estar desenhando no mesmo elemento. A alphaTab só desenha a atribuição "♪ alphaTab.net" em partituras com mais de 10 compassos; ela nunca é escondida, coberta nem cortada pelo app.
+
+**Abrir partitura (US-703):** a área **Ler** abre um arquivo Guitar Pro (3 a 8) ou MusicXML (`.musicxml`, `.xml`, `.mxl`) pelo `FileService`. O arquivo é lido na página e nunca sai do aparelho. A alphaTab é carregada só quando o primeiro arquivo é escolhido. `createAlphaTabFileRenderer`, no mesmo `alphatab-renderer.ts`, lê o arquivo (`ScoreLoader`), recusa o que não é partitura com `InvalidScoreFileError` e desenha uma faixa por vez, em páginas que quebram na largura da tela. Toda pauta ganha a tablatura junto. Quando o arquivo não traz cordas e casas, como a maioria dos MusicXML, `placeTogether` (`core/fretboard/place.ts`) põe as notas de cada tempo em cordas diferentes, o mais perto possível da pestana, na afinação do instrumento escolhido (decisão 74).
 
 **Abas:** o app tem três, **Explorar** (o braço, com a escolha entre escala, acorde e notas livres), **Praticar** (exercícios de `content/practice/`, US-601) e **Lições** (US-501). As duas últimas tocam exercícios pelo mesmo `ExercisePlayer`, que escolhe o player pelo `type`. A aba Lições mostra o currículo por nível e módulo; a lição tem objetivo, texto (`LessonText`), braço (`LessonVisual`), exercícios e o botão **Concluir lição** (decisão 36). Pré-requisitos não concluídos aparecem como sugestão, sem bloquear (decisão 37). As lições concluídas ficam no `App` enquanto ele está aberto; salvar é da US-901.
 

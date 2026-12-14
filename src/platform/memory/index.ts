@@ -1,4 +1,10 @@
-import type { Capabilities, KeyValueStore, PlatformServices } from '../platform.ts';
+import type {
+  Capabilities,
+  FileService,
+  KeyValueStore,
+  PickedFile,
+  PlatformServices,
+} from '../platform.ts';
 
 /**
  * PlatformServices for tests: nothing outlives the object.
@@ -7,6 +13,7 @@ import type { Capabilities, KeyValueStore, PlatformServices } from '../platform.
 export function createInMemoryPlatform(capabilities: Partial<Capabilities> = {}): PlatformServices {
   return {
     storage: createInMemoryStore(),
+    files: createInMemoryFiles([]),
     capabilities: { kind: 'web', nativeFileDialogs: false, midi: false, ...capabilities },
   };
 }
@@ -22,6 +29,24 @@ function createInMemoryStore(): KeyValueStore {
     remove: (key) => {
       values.delete(key);
       return Promise.resolve();
+    },
+  };
+}
+
+/**
+ * A FileService for tests: each open() gives the next of `files`, and undefined (the user
+ * cancelled) once they are over. `asked` keeps the extensions of every call.
+ */
+export function createInMemoryFiles(
+  files: readonly PickedFile[],
+): FileService & { readonly asked: (readonly string[])[] } {
+  const queue = [...files];
+  const asked: (readonly string[])[] = [];
+  return {
+    asked,
+    open: (accept) => {
+      asked.push(accept);
+      return Promise.resolve(queue.shift());
     },
   };
 }

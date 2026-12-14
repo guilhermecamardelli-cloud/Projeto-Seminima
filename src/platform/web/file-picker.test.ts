@@ -1,0 +1,44 @@
+// @vitest-environment jsdom
+import { describe, expect, it, vi } from 'vitest';
+import { createFilePicker } from './file-picker.ts';
+
+/** Catches the input the picker makes, instead of opening the browser's dialog. */
+function pickerWith(choose: (input: HTMLInputElement) => void) {
+  const click = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(function (
+    this: HTMLInputElement,
+  ) {
+    choose(this);
+  });
+  return { picker: createFilePicker(document), click };
+}
+
+describe('createFilePicker', () => {
+  it('offers the extensions and reads the chosen file whole', async () => {
+    let accept = '';
+    const { picker, click } = pickerWith((input) => {
+      accept = input.accept;
+      const file = new File([new Uint8Array([1, 2, 3])], 'riff.gp');
+      Object.defineProperty(input, 'files', { value: [file] });
+      input.dispatchEvent(new Event('change'));
+    });
+    await expect(picker.open(['.gp', '.musicxml'])).resolves.toEqual({
+      name: 'riff.gp',
+      bytes: new Uint8Array([1, 2, 3]),
+    });
+    expect(accept).toBe('.gp,.musicxml');
+    click.mockRestore();
+  });
+
+  it('gives nothing when the user cancels or picks no file', async () => {
+    const cancel = pickerWith((input) => input.dispatchEvent(new Event('cancel')));
+    await expect(cancel.picker.open(['.gp'])).resolves.toBeUndefined();
+    cancel.click.mockRestore();
+
+    const none = pickerWith((input) => {
+      Object.defineProperty(input, 'files', { value: [] });
+      input.dispatchEvent(new Event('change'));
+    });
+    await expect(none.picker.open(['.gp'])).resolves.toBeUndefined();
+    none.click.mockRestore();
+  });
+});
