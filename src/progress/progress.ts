@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { sequencesSchema } from './sequences.ts';
 import { countAnswer, countDay, streakSchema } from './streak.ts';
 
 /** Raised only when old data needs a migration. New optional fields do not need one. */
@@ -31,6 +32,8 @@ export const progressSchema = z.looseObject({
   /** Damaged, these two start again instead of taking the lessons with them (US-905). */
   streak: streakSchema.optional().catch(undefined),
   score: z.looseObject({ total: count }).optional().catch(undefined),
+  /** The user's own sequences (US-311); each one is read on its own, in sequences.ts. */
+  sequences: sequencesSchema.optional().catch(undefined),
   settings: settingsSchema,
 });
 

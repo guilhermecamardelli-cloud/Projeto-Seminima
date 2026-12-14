@@ -16,6 +16,7 @@ import {
   type SequenceStep,
 } from '../../core/sequence/index.ts';
 import { t } from '../strings.ts';
+import { SavedSequences, type SequenceLibrary } from './saved-sequences.tsx';
 import styles from './sequence-panel.module.css';
 
 const DEFAULT_BPM = 80;
@@ -32,6 +33,8 @@ interface SequencePanelProps {
   readonly onMarksChange: (marks: FreeNotes) => void;
   /** The step that sounds, to show it on the neck; undefined when nothing plays. */
   readonly onPlayingStep: (index: number | undefined) => void;
+  /** The saved sequences (US-311). */
+  readonly library: SequenceLibrary;
 }
 
 /**
@@ -40,7 +43,7 @@ interface SequencePanelProps {
  */
 export function SequencePanel(props: SequencePanelProps) {
   const { instrument, notation, audio, sequence, onSequenceChange } = props;
-  const { marks, onMarksChange, onPlayingStep } = props;
+  const { marks, onMarksChange, onPlayingStep, library } = props;
   const [value, setValue] = useState<NoteValue>('quarter');
   const [editing, setEditing] = useState<number | undefined>(undefined);
   const [bpm, setBpm] = useState(DEFAULT_BPM);
@@ -263,6 +266,8 @@ export function SequencePanel(props: SequencePanelProps) {
           {t(isPlaying ? 'sequence.stop' : 'sequence.play')}
         </button>
       </div>
+
+      <SavedSequences library={library} sequence={sequence} onOpen={change} />
     </section>
   );
 }

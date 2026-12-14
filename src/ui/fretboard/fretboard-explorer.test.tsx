@@ -51,6 +51,15 @@ function fakeAudio() {
   };
 }
 
+/** No saved sequences: saving them is tested with the App, which keeps them. */
+const library = {
+  saved: [],
+  save: vi.fn(() => 'new'),
+  replace: vi.fn(),
+  rename: vi.fn(),
+  remove: vi.fn(),
+};
+
 function names(pitches: readonly Pitch[] | undefined): string | undefined {
   return pitches?.map(pitchToString).join(' ');
 }
@@ -73,6 +82,7 @@ function renderExplorer(notation: NotationStyle = 'letters') {
       initialInstrumentId="guitar-6-standard"
       notation={notation}
       audio={audio}
+      library={library}
     />,
   );
   return { ...fake, onVolumeChange };
@@ -570,6 +580,7 @@ describe('FretboardExplorer', () => {
           initialInstrumentId="lute"
           notation="letters"
           audio={fakeAudio().audio}
+          library={library}
         />,
       ),
     ).toThrow('Unknown instrument: "lute"');

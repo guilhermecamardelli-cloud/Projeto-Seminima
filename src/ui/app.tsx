@@ -9,15 +9,21 @@ import type { PracticeExercise } from '../lessons/practice.ts';
 import {
   changeSettings,
   completeLesson,
+  deleteSequence,
   localDay,
+  readSequences,
   recordAnswer,
   recordGoodRound,
+  renameSequence,
+  replaceSequenceSteps,
+  saveSequence,
   type ProgressRepository,
   type ProgressStart,
   type UserSettings,
 } from '../progress/index.ts';
 import styles from './app.module.css';
 import { FretboardExplorer } from './fretboard/fretboard-explorer.tsx';
+import type { SequenceLibrary } from './fretboard/saved-sequences.tsx';
 import { LessonsView } from './lessons/lessons-view.tsx';
 import { MetronomePanel } from './metronome/metronome-panel.tsx';
 import { PracticeView } from './practice/practice-view.tsx';
@@ -70,6 +76,19 @@ export function App(props: AppProps) {
     bestBpm: progress.bestBpm ?? {},
     onGoodRound: (drill: string, bpm: number) =>
       update((saved) => recordGoodRound(saved, drill, bpm)),
+  };
+
+  const library: SequenceLibrary = {
+    saved: readSequences(progress),
+    save: (name, steps) => {
+      // Made once, outside the change, which runs twice.
+      const id = crypto.randomUUID();
+      update((saved) => saveSequence(saved, id, name, steps));
+      return id;
+    },
+    replace: (id, steps) => update((saved) => replaceSequenceSteps(saved, id, steps)),
+    rename: (id, name) => update((saved) => renameSequence(saved, id, name)),
+    remove: (id) => update((saved) => deleteSequence(saved, id)),
   };
 
   // The notes of one area, or a round of a drill, do not go on playing in the other.
@@ -126,6 +145,7 @@ export function App(props: AppProps) {
                   onVolumeChange={(value) => set({ volume: value })}
                   notation={notation}
                   audio={audio}
+                  library={library}
                 />
               ),
             },

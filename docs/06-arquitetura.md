@@ -83,6 +83,7 @@ Interface `ProgressRepository` (`load`, `save`). Grava pelo `KeyValueStore` de `
 
 - **Abrir:** o `main.tsx` carrega o progresso (`startProgress`) antes de desenhar a tela, para o app já abrir no visual salvo.
 - **Salvar:** cada mudança (`completeLesson`, `recordAnswer`, `changeSettings`) é uma função pura. O `useProgress`, na `ui/`, aplica a mudança na tela e de novo sobre o que está salvo, uma por vez. Assim, duas abas abertas não apagam o que a outra salvou.
+- **Sequências salvas (US-311):** as regras ficam em `progress/sequences.ts`: salvar com nome, trocar os passos, renomear e apagar, sempre por `id`. O `id` vem de quem chama (`crypto.randomUUID()` na `ui/`), porque a mudança roda duas vezes, na tela e no que está salvo, e precisa dar o mesmo resultado nas duas. O `App` junta essas funções num `SequenceLibrary` e o passa ao painel da sequência.
 - **Dia de estudo (US-905):** as regras estão em `progress/streak.ts` e recebem o dia como texto (`2026-12-04`), sem ler o relógio. Quem lê é a `ui/`, com `localDay`, no fuso do dispositivo, uma vez por resposta ou lição. Um `lastDay` um dia à frente é uma viagem para o oeste, e o dia já vale; mais que isso, o relógio estava errado, e a sequência recomeça.
 - **Problemas:** nenhum impede o app de abrir; a `ui/` mostra um aviso. Com o armazenamento bloqueado ou cheio, o progresso vale só enquanto o app está aberto. Um dado ilegível vai para a chave `progress-backup` e o app recomeça do zero. Um dado salvo por uma versão mais nova fica intacto, e nada é gravado por cima.
 
@@ -117,9 +118,9 @@ React. Componentes de apresentação recebem dados prontos; **não contêm regra
 
 O `Fretboard` recebe o instrumento e uma função que, dada a nota e a posição, diz como marcá-la (`NoteMark`: o texto e o papel, que pode ser tônica, nota da escala, do acorde, nota comum ou, nas notas livres, marcada ou não) ou que não há nada a mostrar; quem o usa decide. É uma **tabela HTML** (cordas × trastes), não um desenho em SVG ou canvas: leitores de tela conseguem percorrê-la, ela rola no celular e cada nota é um botão, que toca o som da posição. A tecla Tab para em uma nota só; as setas levam às outras. O `main.tsx` carrega os instrumentos e os passa para a interface.
 
-**Notas livres (US-309):** as marcas são uma lista de posições na ordem em que o usuário tocou nelas, com as regras em `core/fretboard/free-notes.ts` (marcar e desmarcar, o que soa em cada instrumento, se há duas na mesma corda). Ficam no `FretboardExplorer` enquanto o app está aberto e não são salvas; salvar vem com as sequências (US-310). Uma marca além do fim de um braço mais curto só fica escondida: volta ao trocar para o instrumento que a tem.
+**Notas livres (US-309):** as marcas são uma lista de posições na ordem em que o usuário tocou nelas, com as regras em `core/fretboard/free-notes.ts` (marcar e desmarcar, o que soa em cada instrumento, se há duas na mesma corda). Ficam no `FretboardExplorer` enquanto o app está aberto e não são salvas sozinhas; o que se salva são as sequências (US-311). Uma marca além do fim de um braço mais curto só fica escondida: volta ao trocar para o instrumento que a tem.
 
-**Sequências (US-310):** uma sequência (`NoteSequence` em `core/sequence`) é uma lista de passos. Cada passo (`SequenceStep`) tem as posições marcadas no braço (corda e casa, como as notas livres) e a sua figura (`NoteValue`, de semibreve a semicolcheia; decisão 51). Um passo sem posições é uma pausa (decisão 52). O núcleo acrescenta, troca, duplica, apaga e move passos, sem mudar a lista recebida, e `timeSteps` transforma a sequência em alturas e segundos para um instrumento e um andamento. Guardar posições, e não alturas, deixa a sequência pronta para virar tablatura no R2 (US-701). A sequência fica no `FretboardExplorer` enquanto o app está aberto. O `SequencePanel` (`ui/fretboard/`) usa as marcas do braço como o próximo passo, ou como o passo em edição, e continua montado, só escondido, quando o usuário olha uma escala ou um acorde. Salvar com nome vem na US-311.
+**Sequências (US-310):** uma sequência (`NoteSequence` em `core/sequence`) é uma lista de passos. Cada passo (`SequenceStep`) tem as posições marcadas no braço (corda e casa, como as notas livres) e a sua figura (`NoteValue`, de semibreve a semicolcheia; decisão 51). Um passo sem posições é uma pausa (decisão 52). O núcleo acrescenta, troca, duplica, apaga e move passos, sem mudar a lista recebida, e `timeSteps` transforma a sequência em alturas e segundos para um instrumento e um andamento. Guardar posições, e não alturas, deixa a sequência pronta para virar tablatura no R2 (US-701). A sequência fica no `FretboardExplorer` enquanto o app está aberto. O `SequencePanel` (`ui/fretboard/`) usa as marcas do braço como o próximo passo, ou como o passo em edição, e continua montado, só escondido, quando o usuário olha uma escala ou um acorde. As sequências salvas ficam no progresso (§3.5, §4.3); a lista "Minhas sequências" fica embaixo do painel.
 
 **Abas:** o app tem três, **Explorar** (o braço, com a escolha entre escala, acorde e notas livres), **Praticar** (exercícios de `content/practice/`, US-601) e **Lições** (US-501). As duas últimas tocam exercícios pelo mesmo `ExercisePlayer`, que escolhe o player pelo `type`. A aba Lições mostra o currículo por nível e módulo; a lição tem objetivo, texto (`LessonText`), braço (`LessonVisual`), exercícios e o botão **Concluir lição** (decisão 36). Pré-requisitos não concluídos aparecem como sugestão, sem bloquear (decisão 37). As lições concluídas ficam no `App` enquanto ele está aberto; salvar é da US-901.
 
@@ -183,6 +184,16 @@ O arquivo fica em `content/lessons/<id>.json` e o texto em `content/lessons/mark
   "bestBpm": { "C-major-eighth": 92 },
   "streak": { "current": 4, "lastDay": "2026-12-03", "today": { "day": "2026-12-04", "answers": 6 } },
   "score": { "total": 1240 },
+  "sequences": [
+    {
+      "id": "6f1c…",
+      "name": "Riff em Ré",
+      "steps": [
+        { "notes": [{ "string": 5, "fret": 5 }, { "string": 4, "fret": 7 }], "value": "quarter" },
+        { "notes": [], "value": "half" }
+      ]
+    }
+  ],
   "settings": {
     "notationStyle": "letters",
     "instrumentId": "guitar-6-standard",
@@ -191,7 +202,7 @@ O arquivo fica em `content/lessons/<id>.json` e o texto em `content/lessons/mark
   }
 }
 ```
-O campo `schemaVersion` permite migrar dados no futuro; campo novo e opcional não muda a versão, e um campo que o app não conhece é mantido ao salvar. `exerciseStats` conta as respostas por tipo de exercício, da aba Praticar e das lições (US-901); `bestBpm` (US-603, opcional) guarda o maior BPM com "consegui" por treino, e a chave é formada pela tônica, escala e figura, para o mesmo treino em Praticar e numa lição dividir o recorde; `streak` e `score` (US-905, opcionais) guardam a sequência e os pontos, 10 por acerto. `streak.lastDay` é o último dia que valeu, e `streak.today` conta as respostas do dia até ele valer (decisão 45); depois disso, sai do documento. Zerar a sequência não grava nada: `streakOn` compara `lastDay` com o dia de hoje ao mostrar. Um `streak` ou `score` ilegível recomeça do zero, sem levar as lições junto. `settings` guarda só o que o usuário escolheu (US-306, US-307, volume e seletor de instrumento): um campo ausente ou com valor desconhecido usa o padrão do app.
+O campo `schemaVersion` permite migrar dados no futuro; campo novo e opcional não muda a versão, e um campo que o app não conhece é mantido ao salvar. `exerciseStats` conta as respostas por tipo de exercício, da aba Praticar e das lições (US-901); `bestBpm` (US-603, opcional) guarda o maior BPM com "consegui" por treino, e a chave é formada pela tônica, escala e figura, para o mesmo treino em Praticar e numa lição dividir o recorde; `streak` e `score` (US-905, opcionais) guardam a sequência e os pontos, 10 por acerto. `streak.lastDay` é o último dia que valeu, e `streak.today` conta as respostas do dia até ele valer (decisão 45); depois disso, sai do documento. Zerar a sequência não grava nada: `streakOn` compara `lastDay` com o dia de hoje ao mostrar. Um `streak` ou `score` ilegível recomeça do zero, sem levar as lições junto. `sequences` (US-311, opcional) guarda as sequências salvas, na ordem em que foram salvas: um `id`, criado pela `ui/`, um nome de até 60 caracteres e os passos da US-310 (posições e figura; sem posições é uma pausa). Cada sequência é lida sozinha, por `readSequences`: uma ilegível some da lista, mas fica no documento como estava, para não ser apagada ao salvar de novo. Se a lista inteira estiver ilegível, ela recomeça vazia, e o resto do progresso continua. `settings` guarda só o que o usuário escolheu (US-306, US-307, volume e seletor de instrumento): um campo ausente ou com valor desconhecido usa o padrão do app.
 
 ### 4.4 Digitação de acorde (dado curado)
 Digitações ficam em `content/voicings/`, escritas à mão (decisão do PO), e são validadas contra `core/chord` por teste.

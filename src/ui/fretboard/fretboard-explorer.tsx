@@ -49,6 +49,7 @@ import { t } from '../strings.ts';
 import styles from './fretboard-explorer.module.css';
 import { Fretboard, type NoteMark } from './fretboard.tsx';
 import { Segments } from './segments.tsx';
+import type { SequenceLibrary } from './saved-sequences.tsx';
 import { SequencePanel } from './sequence-panel.tsx';
 import { SoundBar, type Sound } from './sound-bar.tsx';
 
@@ -80,6 +81,8 @@ interface FretboardExplorerProps {
   readonly audio: AudioEngine;
   readonly volume: number;
   readonly onVolumeChange: (volume: number) => void;
+  /** The sequences saved in the progress (US-311). */
+  readonly library: SequenceLibrary;
 }
 
 /**
@@ -88,7 +91,7 @@ interface FretboardExplorerProps {
  */
 export function FretboardExplorer(props: FretboardExplorerProps) {
   const { instruments, voicings, initialInstrumentId, onInstrumentChange, notation, audio } = props;
-  const { volume, onVolumeChange } = props;
+  const { volume, onVolumeChange, library } = props;
   const [instrumentId, setInstrumentId] = useState(initialInstrumentId);
   const [show, setShow] = useState<Show>('scale');
   const [chosenLabelMode, setLabelMode] = useState<LabelMode>('name');
@@ -343,6 +346,7 @@ export function FretboardExplorer(props: FretboardExplorerProps) {
           marks={freeNotes}
           onMarksChange={setFreeNotes}
           onPlayingStep={setPlayingStep}
+          library={library}
         />
       </div>
     </section>
