@@ -87,3 +87,18 @@ function checkIndex(sequence: NoteSequence, index: number): void {
     throw new RangeError(`No step ${index} in a sequence of ${sequence.length}`);
   }
 }
+
+/**
+ * Whether two sequences have the same steps (US-312): the same figures, in the same order, with
+ * the same places marked. The order in which the places of a step were marked does not count.
+ */
+export function sameSequence(a: NoteSequence, b: NoteSequence): boolean {
+  return a.length === b.length && a.every((step, index) => sameStep(step, b[index]!));
+}
+
+function sameStep(a: SequenceStep, b: SequenceStep): boolean {
+  if (a.value !== b.value || a.notes.length !== b.notes.length) return false;
+  return a.notes.every((place) =>
+    b.notes.some((other) => other.string === place.string && other.fret === place.fret),
+  );
+}

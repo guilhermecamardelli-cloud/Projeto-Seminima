@@ -135,6 +135,7 @@ Registro das respostas do PO (Guilherme) à lista de dúvidas, em 04/12/2026. Ca
 | 69 | Playwright | Entra **com a US-702**: um teste num navegador de verdade confere a tablatura e a pauta desenhadas, no `npm run check` e na CI. | US-702, plano de testes |
 | 70 | Numerais das tétrades | **Com ♭ e com 7M**, igual à cifra do app: I7M, IIm7, V7, ♭III7M, ♭VII7. Substitui o "Maj7" da decisão 65. Ajuste no cartão #86. | US-105, glossário |
 | 71 | Identificador da versão | O rodapé mostra o **commit curto** do build na mesma linha do texto atual: "Em construção. · versão 9586a08". Vem do build (o commit mesclado na `main`), nunca escrito à mão; o pedido de teste no celular cita esse código. | US-1003 |
+| 72 | Aviso de passos não salvos | Decidido pelo time na reta final do R2 (o PO delegou em 14/12): a pergunta aparece **na linha da sequência**, como a de apagar: "Os passos do painel não estão salvos. Descartar e abrir {nome}?", com **Descartar e abrir** e **Cancelar**. "Não salvos" quer dizer diferente de todas as sequências salvas, sem contar a ordem em que as notas de um passo foram marcadas. | US-312 |
 
 ## Consequência no roadmap
 Com o violão no MVP e a leitura antecipada, os releases foram reordenados:

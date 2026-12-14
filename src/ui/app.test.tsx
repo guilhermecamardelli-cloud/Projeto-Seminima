@@ -323,6 +323,46 @@ describe('App, closed and opened again (US-901)', () => {
     await waitFor(async () => expect(readSequences(await saved(storage))).toEqual([]));
   });
 
+  it('asks before opening a saved sequence over steps that are not saved (US-312)', async () => {
+    const { storage } = createInMemoryPlatform();
+    await open(storage);
+    const button = (name: string) => screen.getByRole('button', { name });
+    const note = (string: number, fret: number) => {
+      const row = screen.getByRole('rowheader', { name: `Corda ${string}` }).closest('tr')!;
+      fireEvent.click(within(within(row).getAllByRole('cell')[fret]!).getByRole('button'));
+    };
+    const stepsText = () =>
+      screen.queryByRole('list', { name: 'Passos da sequência' })?.textContent ?? '';
+    const question = /não estão salvos\. Descartar e abrir Riff\?/;
+
+    fireEvent.click(screen.getByRole('radio', { name: 'Livre' }));
+    note(5, 5);
+    fireEvent.click(button('Acrescentar passo'));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Nome da sequência' }), {
+      target: { value: 'Riff' },
+    });
+    fireEvent.click(button('Salvar como nova'));
+
+    // Equal to a saved one: opens without asking.
+    fireEvent.click(button('Abrir Riff'));
+    expect(screen.queryByText(question)).not.toBeInTheDocument();
+
+    // A step more, not saved: asks, and cancelling keeps the panel as it was.
+    fireEvent.click(button('Acrescentar pausa'));
+    const before = stepsText();
+    fireEvent.click(button('Abrir Riff'));
+    expect(screen.getByText(question)).toBeInTheDocument();
+    fireEvent.click(button('Cancelar'));
+    expect(screen.queryByText(question)).not.toBeInTheDocument();
+    expect(stepsText()).toBe(before);
+
+    // Discarding opens the saved one.
+    fireEvent.click(button('Abrir Riff'));
+    fireEvent.click(button('Descartar e abrir'));
+    expect(stepsText()).not.toContain('Pausa');
+    expect(stepsText()).not.toBe('');
+  });
+
   it('keeps the streak and the points (US-905)', async () => {
     const { storage } = createInMemoryPlatform();
     await open(storage);
