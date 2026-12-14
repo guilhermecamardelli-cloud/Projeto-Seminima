@@ -246,7 +246,7 @@ Ver `docs/10-convencoes.md`.
 ## 8. Evolução prevista
 - **R1:** `platform/` com `storage` e `capabilities` (web e em memória para testes), `core/notation`, `core/rhythm`, `core/harmony` básico (graus e I–IV–V), primeira caixa da pentatônica, digitações curadas, instrumentos guitarra e violão.
 - **R1.1:** sequências do usuário (`AudioEngine` toca uma sequência de grupos de notas) e metrônomo de pêndulo no visual Madeira.
-- **R2:** `harmony` completo, 5 caixas e CAGED, `ScoreView`/`TabView` (via biblioteca; abre Guitar Pro e MusicXML), `FileService` web, conteúdo intermediário, afinador com detecção de altura em `audio/` (`PitchDetector`).
+- **R2:** `harmony` completo, 5 caixas e CAGED, `ScoreView`/`TabView` (com a alphaTab, ADR-0005, só em `ui/score/` e atrás de `ScoreRenderer`; abre Guitar Pro e MusicXML), `FileService` web, conteúdo intermediário, afinador com detecção de altura em `audio/` (`PitchDetector`).
 - **R3:** shell desktop para macOS e Windows (ADR-0007), exportar/importar progresso, `FileService` desktop e `MidiService`.
 - **R4:** baixo e afinações (só dados), detecção de nota nos exercícios (com o `PitchDetector` do afinador), exercícios de ouvido.
 - **R5:** `Keyboard` (piano), possível backend opcional.
