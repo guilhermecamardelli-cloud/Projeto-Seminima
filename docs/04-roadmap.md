@@ -35,6 +35,8 @@ A **US-1101** (camada `platform/`) fica no S2 para existir bem antes de `progres
 
 **Marco do R1.1:** fim do S8 — o autor monta, toca e salva sequências no braço, e o visual Madeira tem o metrônomo de pêndulo. **Alcançado em 13/12/2026**, com os 12 pontos do S8 entregues (retrospectiva do Sprint 8).
 
+**Primeiro sprint do R2:** o S9 entregou os 16 pontos em 14/12/2026: a alphaTab escolhida (ADR-0005), a tablatura das sequências e o campo harmônico completo (retrospectiva do Sprint 9).
+
 ## Releases seguintes
 - **R2 (leitura):** começar pelo **SP-01** (alphaTab, VexFlow, OSMD) e fechar o ADR-0005 antes de US-701/702/703. **Fechado em 13/12/2026: alphaTab** (decisão 59). As sequências da US-310 são um bom primeiro conteúdo para a tablatura. O **SP-03** vem antes do afinador (US-405).
 - **R3 (desktop):** começar pelo **SP-04** (Electron vs Tauri) e fechar o ADR-0007 antes de US-1102.
