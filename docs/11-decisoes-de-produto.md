@@ -99,6 +99,15 @@ Registro das respostas do PO (Guilherme) à lista de dúvidas, em 04/12/2026. Ca
 | 53 | Tamanho da US-310 | **Dividida em duas**: montar e tocar (US-310, 5 pontos) e salvar com nome (US-311, 3 pontos), com um teste no celular entre elas. | Backlog, roadmap |
 | 54 | Ajustes do Madeira | Os dois detalhes de layout (issue #68, 1 ponto) **entram no S8**, primeiro, antes da US-308, que mexe no mesmo visual. | Roadmap |
 
+### Planejamento do Sprint 9 (13/12/2026)
+
+| # | Tema | Decisão | Onde se reflete |
+|---|---|---|---|
+| 55 | Meta do S9 | **Leitura primeiro**: SP-01 (3 pontos, com prazo fixo) → US-701 (8) → US-105 (5), 16 pontos. A tablatura aparece já no primeiro sprint do R2. | Roadmap, backlog |
+| 56 | Primeira tablatura | A US-701 mostra **as sequências do usuário** (US-310 e US-311), que já guardam corda, casa e figura. Exercícios e lições em tablatura ficam para depois. | US-701 |
+| 57 | Código do SP-01 | O protótipo fica numa **branch descartável**, sem mesclar. O que entra na `main` é o ADR-0005 com a comparação; o app não ganha dependência no spike. | SP-01, ADR-0005 |
+| 58 | Abrir sequência com passos não salvos | Vira um **cartão no backlog**, sem sprint: a US-312 (1 ponto) pergunta antes de descartar os passos do painel. Até lá, abrir substitui sem perguntar. | US-312 |
+
 ## Consequência no roadmap
 Com o violão no MVP e a leitura antecipada, os releases foram reordenados:
 - **R1** MVP web: guitarra elétrica + violão, nível iniciante.
