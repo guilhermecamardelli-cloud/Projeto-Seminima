@@ -126,6 +126,15 @@ Registro das respostas do PO (Guilherme) à lista de dúvidas, em 04/12/2026. Ca
 | 65 | Numerais das tétrades | **Estilo popular:** IMaj7, IIm7, V7, VIIm7(♭5); no menor, ♭IIIMaj7, ♭VII7. As tríades seguem no estilo clássico (ii, vii°). | US-105, glossário |
 | 66 | Acorde dim7 no Explorar | **Fica na lista de acordes** como os outros tipos. Sem digitação curada ainda, o braço mostra o aviso, como no m7(♭5); a digitação pode vir depois em `content/voicings/`. | US-105 |
 
+### Planejamento do Sprint 10 (14/12/2026)
+
+| # | Tema | Decisão | Onde se reflete |
+|---|---|---|---|
+| 67 | Meta do S10 | **Fechar a leitura:** #86 (sem pontos) → #84 (1) → US-1003 (1) → US-312 (1) → US-702 (8) → US-703 (5), 16 pontos. O épico E7 termina. | Roadmap, backlog |
+| 68 | Versão na tela | Vira a **US-1003** (1 ponto), no S10: o rodapé mostra a versão, e o pedido de teste no celular diz qual procurar. | US-1003, retrospectiva do Sprint 9 |
+| 69 | Playwright | Entra **com a US-702**: um teste num navegador de verdade confere a tablatura e a pauta desenhadas, no `npm run check` e na CI. | US-702, plano de testes |
+| 70 | Numerais das tétrades | **Com ♭ e com 7M**, igual à cifra do app: I7M, IIm7, V7, ♭III7M, ♭VII7. Substitui o "Maj7" da decisão 65. Ajuste no cartão #86. | US-105, glossário |
+
 ## Consequência no roadmap
 Com o violão no MVP e a leitura antecipada, os releases foram reordenados:
 - **R1** MVP web: guitarra elétrica + violão, nível iniciante.

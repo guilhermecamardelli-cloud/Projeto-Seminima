@@ -76,7 +76,7 @@ Base de tudo. Sem interface.
 - Dividida no planejamento do Sprint 8 (decisão 53): salvar vem na US-311.
 
 **US-312 (R2, 1)** — Como Guilherme, quero ser **avisado antes de perder passos não salvos** ao abrir uma sequência salva.
-- CA: abrir uma sequência salva com passos no painel que não estão salvos pergunta antes se pode descartá-los; com o painel vazio, ou igual a uma sequência salva, abre sem perguntar; cancelar deixa o painel como estava. Cartão sem sprint (decisão 58).
+- CA: abrir uma sequência salva com passos no painel que não estão salvos pergunta antes se pode descartá-los; com o painel vazio, ou igual a uma sequência salva, abre sem perguntar; cancelar deixa o painel como estava. Ficou sem sprint (decisão 58) até entrar no S10 (decisão 67).
 
 **US-311 (R1.1, 3)** — Como Guilherme, quero **salvar as minhas sequências** com um nome, para voltar a elas em outro dia.
 - CA: salvo a sequência montada com um nome; vejo a lista das salvas, abro, renomeio e apago (com confirmação); as sequências continuam no dispositivo ao fechar o navegador, no mesmo documento do progresso (`progress/`, pelo `KeyValueStore`); uma sequência ilegível não apaga as outras nem o progresso.
@@ -130,10 +130,11 @@ Base de tudo. Sem interface.
 **US-701 (R2, 8)** — Como Guilherme, quero **ver como tablatura** a sequência que montei ou abri, sincronizada com o som, para ler o que criei no braço.
 - CA: em Explorar > Livre, a sequência do painel aparece também como tablatura (decisão 56); uma linha por corda do instrumento, da mais fina em cima, com o número da casa de cada nota; as notas de um passo ficam na mesma coluna; uma pausa aparece com a sua figura; a figura de cada passo aparece junto da tablatura; ao tocar, o passo que soa fica destacado na tablatura ao mesmo tempo que no braço; mudar, mover ou apagar um passo muda a tablatura na hora; funciona na guitarra e no violão; usável a partir de 360 px, com rolagem para os lados numa sequência longa; usa a biblioteca escolhida no SP-01, atrás de uma camada própria (`ScoreRenderer`, ADR-0005); a partitura fica na US-702.
 - Depende do SP-01.
-**US-702 (R2, 8)** — Quero **ver partitura** (pauta) do mesmo exercício.
+**US-702 (R2, 8)** — Como Guilherme, quero **ver como partitura** (pauta) a mesma sequência da tablatura, para ler as notas também na pauta.
+- CA: em Explorar > Livre, a sequência aparece na pauta junto da tablatura, com as mesmas figuras e pausas; clave de sol com a guitarra e o violão escritos uma oitava acima do som, como é o costume; as notas levam a grafia do núcleo (acidentes como no braço); ao tocar, o passo que soa fica destacado na pauta e na tablatura; mudar um passo muda as duas na hora; usável a partir de 360 px; usa a alphaTab atrás do `ScoreRenderer` (ADR-0005). Traz o **Playwright** (decisão 69): um teste num navegador de verdade abre o app, monta uma sequência e confere a tablatura e a pauta desenhadas, e roda no `npm run check` e na CI.
 **US-703 (R2, 5)** — Quero **abrir arquivos Guitar Pro e MusicXML** pelo seletor de arquivos, para ver e estudar tabs e partituras.
 - CA: arquivo escolhido aparece como tablatura e pauta; erro claro para arquivo inválido; nenhum arquivo é enviado para fora do dispositivo; cria a interface `FileService` em `platform/` com a implementação web (seletor de arquivo).
-- Nota: antes de implementar, fazer um **spike** (ADR-0005) para escolher a biblioteca.
+- Usa a alphaTab, escolhida no SP-01 (ADR-0005). Depende da US-702.
 
 ---
 
@@ -159,6 +160,9 @@ Base de tudo. Sem interface.
 ## Épico E10 — Plataforma e qualidade
 **US-1001 (M, 3)** — Quero **instalar como PWA** e usar offline.
 - CA: manifest com nome (vindo da configuração central do nome), ícones e `start_url`/`scope` corretos no subcaminho do GitHub Pages (ADR-0010); service worker guarda o app e o `content/`; depois do primeiro acesso, abre e funciona em modo avião, com áudio; instalável no Chrome/Edge e adicionável à tela inicial no Safari (iOS); ao publicar versão nova, o app a baixa por trás e passa a usá-la na abertura seguinte, sem precisar limpar o cache e sem recarregar sozinho (decisão 50).
+
+**US-1003 (R2, 1)** — Como Guilherme, quero **ver a versão do app** na tela, para saber no celular se a versão nova já chegou antes de testar.
+- CA: um identificador discreto da versão aparece no rodapé; ele muda a cada publicação na `main` e vem do build, sem ser escrito à mão; o pedido de teste no celular cita o identificador a procurar (retrospectiva do Sprint 9, decisão 68).
 
 **US-1002 (M, 3)** — Quero **deploy automático** (CI) a cada merge na branch principal, com testes rodando.
 - CA: workflow do GitHub Actions; a cada PR: instalar, checar tipos, lint e testes com cobertura (falha se `src/core/` ficar abaixo de 90%); a cada merge na `main`: build e deploy no **GitHub Pages** (ADR-0010) com o `base` do subcaminho; a `main` é protegida e só recebe PR com CI verde; o site publicado abre sem erro no console.
