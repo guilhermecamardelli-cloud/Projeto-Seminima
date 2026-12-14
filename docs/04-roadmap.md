@@ -32,6 +32,8 @@ A **US-1101** (camada `platform/`) fica no S2 para existir bem antes de `progres
 
 **Marco do MVP:** fim do S7 — o autor consegue estudar o nível iniciante de ponta a ponta, na web. **Alcançado em 13/12/2026**, com os 14 pontos do S7 entregues (retrospectiva do Sprint 7).
 
+**Marco do R1.1:** fim do S8 — o autor monta, toca e salva sequências no braço, e o visual Madeira tem o metrônomo de pêndulo. **Alcançado em 13/12/2026**, com os 12 pontos do S8 entregues (retrospectiva do Sprint 8).
+
 ## Releases seguintes
 - **R2 (leitura):** começar pelo **SP-01** (alphaTab, VexFlow, OSMD) e fechar o ADR-0005 antes de US-701/702/703. As sequências da US-310 são um bom primeiro conteúdo para a tablatura. O **SP-03** vem antes do afinador (US-405).
 - **R3 (desktop):** começar pelo **SP-04** (Electron vs Tauri) e fechar o ADR-0007 antes de US-1102.
