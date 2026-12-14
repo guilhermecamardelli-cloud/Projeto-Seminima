@@ -20,7 +20,7 @@ export interface FieldDegree {
   readonly degree: number;
   /** Numeral in the classical style, as in the R1 lessons: ii, vii°. */
   readonly triad: FieldChord;
-  /** Numeral in the popular style (decision 65): IIm7, V7, ♭VII7. */
+  /** Numeral in the popular style (decisions 65 and 70): I7M, IIm7, V7, ♭VII7. */
   readonly seventh: FieldChord;
   readonly function: HarmonicFunction;
 }
@@ -82,7 +82,7 @@ const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'] as const;
 
 /** The quality written after the numeral, as in the chord symbols. */
 const SEVENTH_SUFFIXES: Partial<Record<ChordType, string>> = {
-  maj7: 'Maj7',
+  maj7: '7M',
   '7': '7',
   m7: 'm7',
   m7b5: 'm7(♭5)',
