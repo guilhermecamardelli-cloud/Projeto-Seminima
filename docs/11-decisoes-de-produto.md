@@ -107,6 +107,7 @@ Registro das respostas do PO (Guilherme) à lista de dúvidas, em 04/12/2026. Ca
 | 56 | Primeira tablatura | A US-701 mostra **as sequências do usuário** (US-310 e US-311), que já guardam corda, casa e figura. Exercícios e lições em tablatura ficam para depois. | US-701 |
 | 57 | Código do SP-01 | O protótipo fica numa **branch descartável**, sem mesclar. O que entra na `main` é o ADR-0005 com a comparação; o app não ganha dependência no spike. | SP-01, ADR-0005 |
 | 58 | Abrir sequência com passos não salvos | Vira um **cartão no backlog**, sem sprint: a US-312 (1 ponto) pergunta antes de descartar os passos do painel. Até lá, abrir substitui sem perguntar. | US-312 |
+| 59 | Biblioteca de tablatura e partitura | **alphaTab**, depois do SP-01: a única que abre Guitar Pro e a de desenho mais legível no iPhone. | ADR-0005 |
 
 ## Consequência no roadmap
 Com o violão no MVP e a leitura antecipada, os releases foram reordenados:
