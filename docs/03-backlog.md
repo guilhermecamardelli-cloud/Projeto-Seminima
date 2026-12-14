@@ -75,6 +75,9 @@ Base de tudo. Sem interface.
 - CA: cada passo tem **uma, duas ou mais notas** marcadas livremente no braço, e a mesma sequência pode misturar passos de tamanhos diferentes; cada passo tem a sua **figura** (semibreve, mínima, semínima, colcheia ou semicolcheia), que dá a duração sobre o andamento (decisão 51); um passo **sem notas** é uma pausa, também com figura (decisão 52); acrescento, edito, troco de ordem, duplico e apago passos; toco a sequência inteira num andamento escolhido, uma vez ou em repetição, com o passo atual destacado no braço; posso tocar junto com o metrônomo, no mesmo tempo; o `AudioEngine` passa a tocar uma sequência de grupos de notas com durações; os dados da sequência não dependem da tela, para aparecerem como tablatura no R2 (US-701); a sequência em montagem continua ao trocar de aba ou de visual, enquanto o app está aberto.
 - Dividida no planejamento do Sprint 8 (decisão 53): salvar vem na US-311.
 
+**US-312 (R2, 1)** — Como Guilherme, quero ser **avisado antes de perder passos não salvos** ao abrir uma sequência salva.
+- CA: abrir uma sequência salva com passos no painel que não estão salvos pergunta antes se pode descartá-los; com o painel vazio, ou igual a uma sequência salva, abre sem perguntar; cancelar deixa o painel como estava. Cartão sem sprint (decisão 58).
+
 **US-311 (R1.1, 3)** — Como Guilherme, quero **salvar as minhas sequências** com um nome, para voltar a elas em outro dia.
 - CA: salvo a sequência montada com um nome; vejo a lista das salvas, abro, renomeio e apago (com confirmação); as sequências continuam no dispositivo ao fechar o navegador, no mesmo documento do progresso (`progress/`, pelo `KeyValueStore`); uma sequência ilegível não apaga as outras nem o progresso.
 
@@ -124,7 +127,9 @@ Base de tudo. Sem interface.
 ---
 
 ## Épico E7 — Tablatura e partitura
-**US-701 (R2, 8)** — Quero **ver tablatura** de um exercício sincronizada com o áudio.
+**US-701 (R2, 8)** — Como Guilherme, quero **ver como tablatura** a sequência que montei ou abri, sincronizada com o som, para ler o que criei no braço.
+- CA: em Explorar > Livre, a sequência do painel aparece também como tablatura (decisão 56); uma linha por corda do instrumento, da mais fina em cima, com o número da casa de cada nota; as notas de um passo ficam na mesma coluna; uma pausa aparece com a sua figura; a figura de cada passo aparece junto da tablatura; ao tocar, o passo que soa fica destacado na tablatura ao mesmo tempo que no braço; mudar, mover ou apagar um passo muda a tablatura na hora; funciona na guitarra e no violão; usável a partir de 360 px, com rolagem para os lados numa sequência longa; usa a biblioteca escolhida no SP-01, atrás de uma camada própria (`ScoreRenderer`, ADR-0005); a partitura fica na US-702.
+- Depende do SP-01.
 **US-702 (R2, 8)** — Quero **ver partitura** (pauta) do mesmo exercício.
 **US-703 (R2, 5)** — Quero **abrir arquivos Guitar Pro e MusicXML** pelo seletor de arquivos, para ver e estudar tabs e partituras.
 - CA: arquivo escolhido aparece como tablatura e pauta; erro claro para arquivo inválido; nenhum arquivo é enviado para fora do dispositivo; cria a interface `FileService` em `platform/` com a implementação web (seletor de arquivo).
@@ -179,7 +184,8 @@ Base de tudo. Sem interface.
 ---
 
 ## Itens técnicos (spikes)
-- **SP-01:** protótipo comparando alphaTab, VexFlow e OSMD para tab/partitura (tempo: 1 sprint curto).
+- **SP-01 (R2, 3):** protótipo comparando alphaTab, VexFlow e OSMD para tab/partitura, com prazo fixo de 3 pontos.
+  - CA: o protótipo fica numa branch descartável, sem mesclar (decisão 57); as três candidatas desenham a mesma sequência de exemplo, própria, como tablatura e como pauta; a comparação cobre os 7 critérios do ADR-0005, mais o tamanho que cada uma soma ao app (comprimido) e o tempo para desenhar no iPhone; os arquivos Guitar Pro e MusicXML do teste são criados pelo time (ADR-0009); o resultado fecha o ADR-0005 com a escolha e as consequências.
 - **SP-02:** medir latência de áudio em celular e desktop com Web Audio.
 - **SP-03:** avaliar detecção de altura (YIN/autocorrelação) para o afinador (US-405), antes dele, no R2.
 - **SP-04:** protótipo de empacotamento desktop comparando Electron e Tauri (suporte a Web Audio e Web MIDI, latência, tamanho, assinatura/instalador, esforço de manutenção). Define o ADR-0007.
