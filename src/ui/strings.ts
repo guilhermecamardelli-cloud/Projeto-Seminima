@@ -9,3 +9,8 @@ export type StringKey = keyof typeof ptBR;
 export function t(key: StringKey, values: Readonly<Record<string, string | number>> = {}): string {
   return ptBR[key].replace(/\{(\w+)\}/g, (gap, name: string) => String(values[name] ?? gap));
 }
+
+/** Whether a key built at run time, such as `stats.type.${type}`, has a text. */
+export function hasString(key: string): key is StringKey {
+  return Object.hasOwn(ptBR, key);
+}

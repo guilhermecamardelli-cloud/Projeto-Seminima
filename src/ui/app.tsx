@@ -29,6 +29,7 @@ import type { SequenceLibrary } from './fretboard/saved-sequences.tsx';
 import { LessonsView } from './lessons/lessons-view.tsx';
 import { MetronomePanel } from './metronome/metronome-panel.tsx';
 import { PracticeView } from './practice/practice-view.tsx';
+import { StatsPanel } from './practice/stats-panel.tsx';
 import { t } from './strings.ts';
 import { StudyBar } from './study-bar.tsx';
 import { ThemeArt } from './theme/theme-art.tsx';
@@ -86,8 +87,10 @@ export function App(props: AppProps) {
 
   const records = {
     bestBpm: progress.bestBpm ?? {},
-    onGoodRound: (drill: string, bpm: number) =>
-      update((saved) => recordGoodRound(saved, drill, bpm)),
+    onGoodRound: (drill: string, bpm: number) => {
+      const today = localDay(new Date());
+      update((saved) => recordGoodRound(saved, drill, bpm, today));
+    },
   };
 
   const library: SequenceLibrary = {
@@ -167,14 +170,21 @@ export function App(props: AppProps) {
               id: 'practice',
               text: t('tabs.practice'),
               panel: instrument && (
-                <PracticeView
-                  exercises={practice}
-                  onAnswer={answer}
-                  {...records}
-                  instrument={instrument}
-                  notation={notation}
-                  audio={audio}
-                />
+                <>
+                  <PracticeView
+                    exercises={practice}
+                    onAnswer={answer}
+                    {...records}
+                    instrument={instrument}
+                    notation={notation}
+                    audio={audio}
+                  />
+                  <StatsPanel
+                    progress={progress}
+                    today={localDay(new Date())}
+                    notation={notation}
+                  />
+                </>
               ),
             },
             {
