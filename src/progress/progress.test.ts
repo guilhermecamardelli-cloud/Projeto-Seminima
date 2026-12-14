@@ -7,6 +7,7 @@ import {
   createProgressRepository,
   EMPTY_PROGRESS,
   NewerProgressError,
+  DAYS_KEPT,
   recordAnswer,
   recordGoodRound,
   startProgress,
@@ -38,6 +39,36 @@ describe('the changes to the progress', () => {
     progress = recordGoodRound(progress, 'A-blues-eighth', 60);
     expect(progress.bestBpm).toEqual({ 'C-major-eighth': 80, 'A-blues-eighth': 60 });
     expect(recordGoodRound(progress, 'C-major-eighth', 85).bestBpm?.['C-major-eighth']).toBe(85);
+  });
+
+  it('keeps the answers of each day, for the last days only (US-902)', () => {
+    let progress = recordAnswer(EMPTY_PROGRESS, 'find-note', true, '2026-12-03');
+    progress = recordAnswer(progress, 'find-note', false, TODAY);
+    progress = recordAnswer(progress, 'identify-interval', true, TODAY);
+    expect(progress.answersByDay).toEqual({
+      '2026-12-03': { attempts: 1, correct: 1 },
+      [TODAY]: { attempts: 2, correct: 1 },
+    });
+    let long = EMPTY_PROGRESS;
+    for (let day = 1; day <= DAYS_KEPT + 5; day += 1) {
+      const date = new Date(Date.UTC(2026, 0, day)).toISOString().slice(0, 10);
+      long = recordAnswer(long, 'find-note', true, date);
+    }
+    const days = Object.keys(long.answersByDay ?? {});
+    expect(days).toHaveLength(DAYS_KEPT);
+    expect(days[0]).toBe('2026-01-06');
+  });
+
+  it('keeps each new record of a drill with its day (US-902)', () => {
+    let progress = recordGoodRound(EMPTY_PROGRESS, 'C-major-eighth', 60, '2026-12-01');
+    progress = recordGoodRound(progress, 'C-major-eighth', 55, '2026-12-02');
+    progress = recordGoodRound(progress, 'C-major-eighth', 72, TODAY);
+    expect(progress.bpmHistory).toEqual({
+      'C-major-eighth': [
+        { day: '2026-12-01', bpm: 60 },
+        { day: TODAY, bpm: 72 },
+      ],
+    });
   });
 
   it('changes one setting and keeps the others', () => {
