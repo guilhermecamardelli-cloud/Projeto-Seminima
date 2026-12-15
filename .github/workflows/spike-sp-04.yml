@@ -32,7 +32,7 @@ jobs:
       - name: Build the web app for the shell
         run: |
           OUT=spike/sp-04/${{ matrix.shell }}/app
-          BASE_PATH=/ npx vite build --outDir "$OUT" --emptyOutDir
+          MSYS_NO_PATHCONV=1 BASE_PATH=/ npx vite build --outDir "$OUT" --emptyOutDir
           cp spike/sp-04/measure.js "$OUT/measure.js"
           node -e "const f=process.argv[1],fs=require('fs');fs.writeFileSync(f,fs.readFileSync(f,'utf8').replace('<head>','<head><script>window.__errors=[];addEventListener(\"error\",e=>__errors.push(String(e.message)+\" \"+(e.filename||\"\")));addEventListener(\"unhandledrejection\",e=>__errors.push(\"rejection \"+String(e.reason)))</script>').replace('</head>','<script src=\"/measure.js\" defer></script></head>'))" "$OUT/index.html"
       - if: matrix.shell == 'tauri'
