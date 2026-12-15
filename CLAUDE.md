@@ -18,7 +18,7 @@ App de aulas de guitarra, **web (PWA) e desktop** (mesma base de código), que e
 - Web: PWA (ADR-0001) publicada no GitHub Pages (ADR-0010), instalável e offline com `vite-plugin-pwa` (ADR-0011).
 - Ferramentas de apoio: Testing Library, Playwright, Zod e dependency-cruiser (ADR-0002).
 - Licença: código MIT; conteúdo de `content/` ainda sem licença (ADR-0009).
-- Desktop: a mesma aplicação web empacotada em um shell desktop (proposta: Electron; ver ADR-0007, decisão final após o spike SP-04). Alvos macOS e Windows, a partir do Release 3.
+- Desktop: a mesma aplicação web empacotada em **Electron** (ADR-0007, escolhido após o SP-04). Alvos macOS e Windows, a partir do Release 3.
 
 ## Regras de arquitetura (inegociáveis)
 1. **O núcleo de teoria musical (`src/core/`) é TypeScript puro**: sem React, sem DOM, sem Web Audio. Tudo nele deve ser testável com testes unitários.

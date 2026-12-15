@@ -1,6 +1,6 @@
 # ADR-0007 — Desktop como shell sobre a mesma base web
 
-- **Status:** Aceita (estratégia). **Proposta** (escolha do shell: Electron ou Tauri). O SP-04 foi feito em 14/12/2026, e a escolha aguarda o PO.
+- **Status:** Aceita. Estratégia em 2026-12-03; shell **Electron**, escolhido pelo PO em 2026-12-15, depois do SP-04.
 - **Data:** 2026-12-03
 - **Relacionada:** ADR-0001 (PWA)
 
@@ -51,17 +51,17 @@ Achados:
 - **Service worker:** nos dois shells, o registro falha por causa do protocolo próprio. O build do desktop deve deixá-lo de fora, como o ADR-0011 já previa.
 - **Erro do CI, não dos shells:** no Windows, o Bash do runner troca o caminho `/` por `C:/Program Files/Git/`. É preciso usar `MSYS_NO_PATHCONV=1` no build.
 
-## Decisão proposta para o shell
-*Aguarda o PO, depois do teste do afinador nos dois instaladores.*
-
-**Electron**, pela opção que tem menos risco no que o app tem de central, que é o som:
+## Decisão do shell
+**Electron** (escolhido pelo PO em 15/12/2026, decisão 85). É a opção de menos risco no que o app tem de central, que é o som:
 - usa o mesmo Chromium em que os testes rodam;
 - tem Web MIDI para o R5;
 - é todo em TypeScript, sem Rust na máquina.
 
 O custo é o tamanho de ~116 MB, que não pesa para uso pessoal, e trocar a versão do Electron com frequência.
 
-**Alternativa forte: Tauri.** Ela vale se o PO preferir um app 40 vezes menor e aceitar o Rust no CI e os riscos no Mac: o WebKit, um plugin para o MIDI no R5 e o microfone.
+**Tauri ficou como alternativa descartada.** Ele seria 40 vezes menor, mas traria o Rust no CI e os riscos no Mac: o WebKit, um plugin para o MIDI no R5 e o microfone.
+
+**Teste do PO (15/12/2026):** o computador do PO não tem microfone embutido, só o de um fone conectado. No iPhone, o afinador ficou em "Toque uma corda solta": o áudio do microfone era criado fora do toque no botão, e o WebKit o deixa pausado. É o mesmo comportamento que o SP-04 mediu no Tauri do Mac, e reforça a escolha de um Chromium no desktop. O defeito vira cartão próprio, e o afinador ganha notas de referência para quem não tem microfone (decisão 86, US-406).
 
 ## Segurança (RNF-16)
 - Interface sem acesso direto a Node/sistema; isolamento de contexto ativo.

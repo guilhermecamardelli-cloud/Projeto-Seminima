@@ -96,6 +96,9 @@ Base de tudo. Sem interface.
 **US-405 (R2, 5)** — Como Guilherme, quero um **afinador** simples pelo microfone, para afinar o instrumento antes de estudar.
 - CA: mostra a nota ouvida e se está baixa, afinada ou alta, para as cordas do instrumento escolhido; pede o microfone só quando abro o afinador e o desliga ao sair; nenhum áudio é gravado nem enviado; sem microfone ou sem permissão, um aviso explica. Depende do SP-03.
 
+**US-406 (R3, 2)** — Como Guilherme, quero **ouvir a nota de cada corda solta** no afinador, para afinar de ouvido quando não tenho microfone.
+- CA: um botão por corda do instrumento escolhido (dos dados do instrumento, ADR-0004), com o nome da nota na notação escolhida; tocar um botão faz a nota soar contínua até tocar de novo ou escolher outra corda; usa o volume do app; funciona sem microfone e sem pedir permissão (decisão 86).
+
 **US-403 (R4, 3)** — Quero que os **exercícios reconheçam a nota** que eu toco, pelo microfone. Usa a detecção da US-405.
 **US-404 (R4, 5)** — Quero **base de acompanhamento** (progressões) para tocar junto.
 
