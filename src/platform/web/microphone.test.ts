@@ -7,8 +7,10 @@ function fakeContext() {
     fftSize: 0,
     getFloatTimeDomainData: vi.fn((frame: Float32Array) => frame.fill(0.5)),
   };
-  const connect = vi.fn();
+  const lowPass = { type: '', frequency: { value: 0 }, connect: vi.fn(() => analyser) };
+  const connect = vi.fn(() => lowPass);
   const context = {
+    createBiquadFilter: () => lowPass,
     sampleRate: 44_100,
     state: 'suspended',
     resume: vi.fn(() => Promise.resolve()),
@@ -16,7 +18,7 @@ function fakeContext() {
     createMediaStreamSource: vi.fn(() => ({ connect })),
     close: vi.fn(() => Promise.resolve()),
   };
-  return { context: context as unknown as AudioContext, raw: context, analyser, connect };
+  return { context: context as unknown as AudioContext, raw: context, analyser, connect, lowPass };
 }
 
 describe('createWebMicrophone (US-405)', () => {
@@ -24,7 +26,7 @@ describe('createWebMicrophone (US-405)', () => {
     const stop = vi.fn();
     const stream = { getTracks: () => [{ stop }] } as unknown as MediaStream;
     const getUserMedia = vi.fn(() => Promise.resolve(stream));
-    const { context, raw, analyser, connect } = fakeContext();
+    const { context, raw, analyser, connect, lowPass } = fakeContext();
     const opening = createWebMicrophone({ getUserMedia }, () => context).open();
     // In the same call as the tap, before waiting for the permission (#119).
     expect(raw.resume).toHaveBeenCalled();
@@ -33,7 +35,10 @@ describe('createWebMicrophone (US-405)', () => {
       audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
     });
     expect(raw.createMediaStreamSource).toHaveBeenCalledWith(stream);
-    expect(connect).toHaveBeenCalledWith(analyser);
+    // Through a low-pass at 1.5 kHz, which helps hear a quiet string (#122).
+    expect(connect).toHaveBeenCalledWith(lowPass);
+    expect([lowPass.type, lowPass.frequency.value]).toEqual(['lowpass', 1500]);
+    expect(lowPass.connect).toHaveBeenCalledWith(analyser);
     expect(analyser.fftSize).toBe(4096);
     expect(input.sampleRate).toBe(44_100);
     const frame = new Float32Array(4);

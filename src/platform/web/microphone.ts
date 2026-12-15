@@ -3,6 +3,8 @@ import type { Microphone, MicrophoneInput } from '../platform.ts';
 
 /** Enough samples for the lowest guitar string (ADR-0012). */
 const FRAME_SIZE = 4096;
+/** Above the highest fundamental the tuner looks for. */
+const LOW_PASS_HZ = 1500;
 
 /**
  * The browser's microphone (US-405): getUserMedia and an AnalyserNode that keeps only the last
@@ -31,9 +33,13 @@ export function createWebMicrophone(
         throw new MicrophoneError(denied ? 'denied' : 'unavailable', { cause });
       }
       if (context.state !== 'running') void context.resume();
+      // Strings sound below ~1.4 kHz: cutting the hiss above helps hear a quiet string (#122).
+      const lowPass = context.createBiquadFilter();
+      lowPass.type = 'lowpass';
+      lowPass.frequency.value = LOW_PASS_HZ;
       const analyser = context.createAnalyser();
       analyser.fftSize = FRAME_SIZE;
-      context.createMediaStreamSource(stream).connect(analyser);
+      context.createMediaStreamSource(stream).connect(lowPass).connect(analyser);
       let open = true;
       return {
         sampleRate: context.sampleRate,
