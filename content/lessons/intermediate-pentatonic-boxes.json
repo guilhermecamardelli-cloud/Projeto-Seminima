@@ -1,0 +1,26 @@
+{
+  "id": "intermediate-pentatonic-boxes",
+  "level": "intermediate",
+  "module": 1,
+  "order": 22,
+  "title": "As cinco caixas da pentatônica",
+  "goal": "Tocar as cinco caixas da pentatônica menor de uma tônica e saber onde começa cada uma.",
+  "prerequisites": ["beginner-pentatonic-box"],
+  "body": "markdown/intermediate-pentatonic-boxes.md",
+  "visualization": {
+    "type": "scale",
+    "root": "A",
+    "scale": "minor-pentatonic",
+    "labels": "degree",
+    "box": 2
+  },
+  "exercises": [
+    {
+      "title": "Qual escala?",
+      "type": "identify-scale",
+      "params": {
+        "pool": ["major-pentatonic", "minor-pentatonic", "blues", "natural-minor"]
+      }
+    }
+  ]
+}

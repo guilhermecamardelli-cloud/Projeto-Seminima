@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { CHORD_TYPES } from '../core/chord/index.ts';
-import { SCALE_TYPES } from '../core/scale/index.ts';
+import { MODES, SCALE_TYPES } from '../core/scale/index.ts';
 import { InvalidContentError } from './errors.ts';
 import { exerciseSchema, fretRange, intervalName, kebabId, noteName } from './exercise-spec.ts';
 import { InvalidLessonTextError, parseLessonText, type Block } from './lesson-text.ts';
@@ -20,8 +20,24 @@ const visualizationSchema = z.discriminatedUnion('type', [
     labels: labels.default('name'),
     /** Only between these frets, both included: the scale in one position. */
     frets: fretRange.optional(),
-    /** Only box 1 of a pentatonic scale (US-305). */
-    box: z.literal(true).optional(),
+    /** Only one box of a pentatonic scale: true is box 1 (US-305), or 1 to 5 (US-304). */
+    box: z.union([z.literal(true), z.int().min(1).max(5)]).optional(),
+  }),
+  /** A mode (US-105), as a scale of its own root (US-503). */
+  z.strictObject({
+    type: z.literal('mode'),
+    root: noteName,
+    mode: z.enum(MODES),
+    labels: labels.default('degree'),
+    frets: fretRange.optional(),
+  }),
+  /** The notes of a chord over the neck, one after the other (US-503). */
+  z.strictObject({
+    type: z.literal('arpeggio'),
+    root: noteName,
+    chord: z.enum(CHORD_TYPES),
+    labels: labels.default('degree'),
+    frets: fretRange.optional(),
   }),
   z.strictObject({
     type: z.literal('chords'),

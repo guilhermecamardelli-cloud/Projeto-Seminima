@@ -1,0 +1,24 @@
+{
+  "id": "intermediate-modes-intro",
+  "level": "intermediate",
+  "module": 2,
+  "order": 24,
+  "title": "Modos: a mesma escala, outro centro",
+  "goal": "Entender que cada modo é a escala maior começando em outro grau.",
+  "prerequisites": ["beginner-major-scale", "beginner-scale-degrees"],
+  "body": "markdown/intermediate-modes-intro.md",
+  "visualization": {
+    "type": "mode",
+    "root": "D",
+    "mode": "dorian"
+  },
+  "exercises": [
+    {
+      "title": "Qual escala?",
+      "type": "identify-scale",
+      "params": {
+        "pool": ["major", "natural-minor", "harmonic-minor", "melodic-minor"]
+      }
+    }
+  ]
+}

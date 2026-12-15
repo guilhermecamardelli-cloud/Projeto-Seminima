@@ -1,14 +1,22 @@
 import type { AudioEngine } from '../../audio/index.ts';
 import {
-  firstPentatonicBox,
   intervalShapeNote,
+  pentatonicBoxes,
   type ChordVoicing,
 } from '../../core/fretboard/index.ts';
 import { lowestPitch, pitchAt, type InstrumentDefinition } from '../../core/instrument/index.ts';
 import { parseInterval, type Interval } from '../../core/interval/index.ts';
 import { formatDegree, formatNote, type NotationStyle } from '../../core/notation/index.ts';
 import type { Note } from '../../core/pitch/index.ts';
-import { createScale, findInScale, scaleUpAndDown } from '../../core/scale/index.ts';
+import { CHORD_FORMULAS, createChord } from '../../core/chord/index.ts';
+import { areEnharmonic } from '../../core/pitch/index.ts';
+import {
+  createMode,
+  createScale,
+  MODE_FORMULAS,
+  SCALE_FORMULAS,
+  scaleUpAndDown,
+} from '../../core/scale/index.ts';
 import type { Visualization } from '../../lessons/lessons.ts';
 import { t } from '../strings.ts';
 import { LessonChords, type ChordsVisualization } from './lesson-chords.tsx';
@@ -49,26 +57,24 @@ function draw(
   switch (visualization.type) {
     case 'scale': {
       const scale = createScale(visualization.root, visualization.scale);
-      const box = visualization.box ? firstPentatonicBox(instrument, scale) : undefined;
-      const [from, to] = box
-        ? [box.firstFret, box.lastFret]
-        : (visualization.frets ?? [0, instrument.frets]);
-      if ((visualization.box && box === undefined) || to > instrument.frets) return undefined;
-      const label = labelFunction(visualization.labels);
-      return {
-        markFor: (sound, position) => {
-          if (position.fret < from || position.fret > to) return undefined;
-          const found = findInScale(scale, sound);
-          return (
-            found && {
-              label: label(found.note, found.interval),
-              role: found.interval.number === 1 ? 'root' : 'scale',
-            }
-          );
-        },
-        sound: { kind: 'scale', pitches: scaleUpAndDown(scale, lowestPitch(instrument, from)) },
-        ...(from > 0 || to < instrument.frets ? { center: (from + to) / 2 } : {}),
-      };
+      const { box: which } = visualization;
+      const box =
+        which === undefined
+          ? undefined
+          : pentatonicBoxes(instrument, scale)[which === true ? 0 : which - 1];
+      if (which !== undefined && box === undefined) return undefined;
+      const frets = box ? ([box.firstFret, box.lastFret] as const) : visualization.frets;
+      return notesOnNeck(scale, SCALE_FORMULAS[scale.type], visualization.labels, frets);
+    }
+    case 'mode': {
+      const mode = createMode(visualization.root, visualization.mode);
+      const formula = MODE_FORMULAS[visualization.mode];
+      return notesOnNeck(mode, formula, visualization.labels, visualization.frets);
+    }
+    case 'arpeggio': {
+      const chord = createChord(visualization.root, visualization.chord);
+      const formula = CHORD_FORMULAS[visualization.chord];
+      return notesOnNeck(chord, formula, visualization.labels, visualization.frets);
     }
     case 'intervals': {
       const { root, intervals } = visualization;
@@ -105,6 +111,32 @@ function draw(
         center: maxFret / 2,
       };
     }
+  }
+
+  /**
+   * Notes with their intervals from the root, over the neck or between two frets: a scale, a
+   * mode or an arpeggio. The sound goes up and down them from the lowest fret shown.
+   */
+  function notesOnNeck(
+    source: { readonly root: Note; readonly notes: readonly Note[] },
+    formula: readonly Interval[],
+    labels: 'name' | 'degree',
+    frets: readonly [number, number] | undefined,
+  ): Drawing | undefined {
+    const [from, to] = frets ?? [0, instrument.frets];
+    if (to > instrument.frets) return undefined;
+    const label = labelFunction(labels);
+    return {
+      markFor: (sound, position) => {
+        if (position.fret < from || position.fret > to) return undefined;
+        const index = source.notes.findIndex((note) => areEnharmonic(note, sound));
+        const [note, interval] = [source.notes[index], formula[index]];
+        if (note === undefined || interval === undefined) return undefined;
+        return { label: label(note, interval), role: interval.number === 1 ? 'root' : 'scale' };
+      },
+      sound: { kind: 'scale', pitches: scaleUpAndDown(source, lowestPitch(instrument, from)) },
+      ...(from > 0 || to < instrument.frets ? { center: (from + to) / 2 } : {}),
+    };
   }
 
   function labelFunction(labels: 'name' | 'degree') {

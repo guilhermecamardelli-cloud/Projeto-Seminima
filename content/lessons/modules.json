@@ -3,5 +3,9 @@
   { "level": "beginner", "number": 2, "title": "Intervalos" },
   { "level": "beginner", "number": 3, "title": "Escalas" },
   { "level": "beginner", "number": 4, "title": "Acordes" },
-  { "level": "beginner", "number": 5, "title": "Ritmo" }
+  { "level": "beginner", "number": 5, "title": "Ritmo" },
+  { "level": "intermediate", "number": 1, "title": "Pentatônica pelo braço" },
+  { "level": "intermediate", "number": 2, "title": "Modos" },
+  { "level": "intermediate", "number": 3, "title": "Campo harmônico" },
+  { "level": "intermediate", "number": 4, "title": "Arpejos" }
 ]
