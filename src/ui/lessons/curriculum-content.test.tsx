@@ -96,10 +96,23 @@ describe.each(instruments.map((instrument) => [instrument.name, instrument] as c
 
 describe('the beginner lessons of US-502', () => {
   it('cover modules 1 to 3 of the curriculum, 12 lessons, each with an exercise', () => {
-    const firstModules = lessons.filter((lesson) => lesson.module <= 3);
+    const firstModules = lessons.filter(
+      (lesson) => lesson.level === 'beginner' && lesson.module <= 3,
+    );
     expect(firstModules).toHaveLength(12);
     expect(firstModules.every((lesson) => lesson.exercises.length > 0)).toBe(true);
     expect(firstModules.every((lesson) => lesson.visualization !== undefined)).toBe(true);
+  });
+});
+
+describe('the intermediate lessons of US-503', () => {
+  it('cover the pentatonic boxes, modes, harmonic field and arpeggios, each drawn and practised', () => {
+    const intermediate = lessons.filter((lesson) => lesson.level === 'intermediate');
+    expect(new Set(intermediate.map((lesson) => lesson.module))).toEqual(new Set([1, 2, 3, 4]));
+    expect(intermediate).toHaveLength(8);
+    expect(intermediate.every((lesson) => lesson.exercises.length > 0)).toBe(true);
+    const types = new Set(intermediate.map((lesson) => lesson.visualization?.type));
+    expect(types).toEqual(new Set(['scale', 'mode', 'chords', 'arpeggio']));
   });
 });
 

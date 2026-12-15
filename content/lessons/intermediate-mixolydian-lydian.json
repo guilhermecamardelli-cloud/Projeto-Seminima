@@ -1,0 +1,24 @@
+{
+  "id": "intermediate-mixolydian-lydian",
+  "level": "intermediate",
+  "module": 2,
+  "order": 25,
+  "title": "Mixolídio e lídio: a maior com uma nota diferente",
+  "goal": "Reconhecer o ♭7 do mixolídio e o ♯4 do lídio em relação à escala maior.",
+  "prerequisites": ["intermediate-modes-intro"],
+  "body": "markdown/intermediate-mixolydian-lydian.md",
+  "visualization": {
+    "type": "mode",
+    "root": "G",
+    "mode": "mixolydian"
+  },
+  "exercises": [
+    {
+      "title": "Que intervalo?",
+      "type": "identify-interval",
+      "params": {
+        "pool": ["M7", "m7", "P4", "A4"]
+      }
+    }
+  ]
+}

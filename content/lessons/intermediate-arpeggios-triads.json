@@ -1,0 +1,25 @@
+{
+  "id": "intermediate-arpeggios-triads",
+  "level": "intermediate",
+  "module": 4,
+  "order": 28,
+  "title": "Arpejos de tríade",
+  "goal": "Tocar as notas de uma tríade uma de cada vez, numa região do braço.",
+  "prerequisites": ["beginner-building-triads"],
+  "body": "markdown/intermediate-arpeggios-triads.md",
+  "visualization": {
+    "type": "arpeggio",
+    "root": "A",
+    "chord": "minor",
+    "frets": [4, 8]
+  },
+  "exercises": [
+    {
+      "title": "Qual acorde?",
+      "type": "identify-chord",
+      "params": {
+        "pool": ["major", "minor", "diminished", "augmented"]
+      }
+    }
+  ]
+}

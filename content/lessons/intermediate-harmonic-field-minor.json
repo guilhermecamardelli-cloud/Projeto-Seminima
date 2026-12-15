@@ -1,0 +1,53 @@
+{
+  "id": "intermediate-harmonic-field-minor",
+  "level": "intermediate",
+  "module": 3,
+  "order": 27,
+  "title": "O campo harmônico menor",
+  "goal": "Montar o campo da menor natural e saber de onde vem o V maior.",
+  "prerequisites": ["intermediate-harmonic-field-major", "beginner-natural-minor"],
+  "body": "markdown/intermediate-harmonic-field-minor.md",
+  "visualization": {
+    "type": "chords",
+    "chords": [
+      {
+        "root": "A",
+        "chord": "minor"
+      },
+      {
+        "root": "C",
+        "chord": "major"
+      },
+      {
+        "root": "D",
+        "chord": "minor"
+      },
+      {
+        "root": "E",
+        "chord": "minor"
+      },
+      {
+        "root": "E",
+        "chord": "major"
+      },
+      {
+        "root": "F",
+        "chord": "major"
+      },
+      {
+        "root": "G",
+        "chord": "major"
+      }
+    ],
+    "labels": "degree"
+  },
+  "exercises": [
+    {
+      "title": "Qual acorde?",
+      "type": "identify-chord",
+      "params": {
+        "pool": ["major", "minor", "diminished", "augmented"]
+      }
+    }
+  ]
+}

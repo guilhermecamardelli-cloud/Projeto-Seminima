@@ -90,7 +90,11 @@ export function relativeScale(scale: Scale): Scale | undefined {
  * The scale as it is played: from the lowest root at or above a pitch, up to the octave and
  * back down with the same notes.
  */
-export function scaleUpAndDown(scale: Scale, lowest: Pitch): readonly Pitch[] {
+/** Also for a mode or a chord's notes: only the root and the notes are read (US-503). */
+export function scaleUpAndDown(
+  scale: Pick<Scale, 'root' | 'notes'>,
+  lowest: Pitch,
+): readonly Pitch[] {
   const up: Pitch[] = [];
   let floor = pitchToMidi(lowest);
   for (const note of [...scale.notes, scale.root]) {

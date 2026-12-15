@@ -1,0 +1,30 @@
+{
+  "id": "intermediate-pentatonic-neck",
+  "level": "intermediate",
+  "module": 1,
+  "order": 23,
+  "title": "Ligando as caixas pelo braço",
+  "goal": "Ir de uma caixa a outra sem parar, usando as notas que as duas têm em comum.",
+  "prerequisites": ["intermediate-pentatonic-boxes"],
+  "body": "markdown/intermediate-pentatonic-neck.md",
+  "visualization": {
+    "type": "scale",
+    "root": "A",
+    "scale": "minor-pentatonic",
+    "labels": "degree"
+  },
+  "exercises": [
+    {
+      "title": "Pentatônica com metrônomo",
+      "type": "metronome-drill",
+      "params": {
+        "root": "A",
+        "scale": "minor-pentatonic",
+        "value": "eighth",
+        "startBpm": 60,
+        "step": 5,
+        "frets": [5, 10]
+      }
+    }
+  ]
+}

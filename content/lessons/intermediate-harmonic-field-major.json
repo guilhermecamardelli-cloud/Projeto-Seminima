@@ -1,0 +1,49 @@
+{
+  "id": "intermediate-harmonic-field-major",
+  "level": "intermediate",
+  "module": 3,
+  "order": 26,
+  "title": "O campo harmônico maior",
+  "goal": "Montar os acordes de cada grau de uma tonalidade maior e reconhecer as funções.",
+  "prerequisites": ["beginner-one-four-five", "beginner-building-triads"],
+  "body": "markdown/intermediate-harmonic-field-major.md",
+  "visualization": {
+    "type": "chords",
+    "chords": [
+      {
+        "root": "C",
+        "chord": "major"
+      },
+      {
+        "root": "D",
+        "chord": "minor"
+      },
+      {
+        "root": "E",
+        "chord": "minor"
+      },
+      {
+        "root": "F",
+        "chord": "major"
+      },
+      {
+        "root": "G",
+        "chord": "major"
+      },
+      {
+        "root": "A",
+        "chord": "minor"
+      }
+    ],
+    "labels": "degree"
+  },
+  "exercises": [
+    {
+      "title": "Qual acorde?",
+      "type": "identify-chord",
+      "params": {
+        "pool": ["major", "minor", "diminished", "augmented"]
+      }
+    }
+  ]
+}
