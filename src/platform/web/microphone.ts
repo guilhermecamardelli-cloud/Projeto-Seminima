@@ -8,6 +8,7 @@ const FRAME_SIZE = 4096;
  * The browser's microphone (US-405): getUserMedia and an AnalyserNode that keeps only the last
  * frame. The browser's voice processing is off, so that it does not bend the sound of the string.
  */
+/** Call open() inside the user's tap, not after an await or in an effect. */
 export function createWebMicrophone(
   devices: Pick<MediaDevices, 'getUserMedia'> | undefined,
   createContext: () => AudioContext,
@@ -15,6 +16,10 @@ export function createWebMicrophone(
   return {
     open: async (): Promise<MicrophoneInput> => {
       if (devices === undefined) throw new MicrophoneError('unavailable');
+      // Before any await, while the tap that called open() still counts as a user gesture:
+      // Safari keeps a context started later paused, and it hears only silence (#119).
+      const context = createContext();
+      void context.resume();
       let stream: MediaStream;
       try {
         stream = await devices.getUserMedia({
@@ -22,9 +27,10 @@ export function createWebMicrophone(
         });
       } catch (cause) {
         const denied = cause instanceof DOMException && cause.name === 'NotAllowedError';
+        void context.close();
         throw new MicrophoneError(denied ? 'denied' : 'unavailable', { cause });
       }
-      const context = createContext();
+      if (context.state !== 'running') void context.resume();
       const analyser = context.createAnalyser();
       analyser.fftSize = FRAME_SIZE;
       context.createMediaStreamSource(stream).connect(analyser);

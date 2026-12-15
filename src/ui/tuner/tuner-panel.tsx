@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { InstrumentDefinition } from '../../core/instrument/index.ts';
 import { formatNote, type NotationStyle } from '../../core/notation/index.ts';
 import {
@@ -39,13 +39,40 @@ export function TunerPanel({ microphone, instrument, notation }: TunerPanelProps
   const [heard, setHeard] = useState<Heard>();
   const id = useId();
 
+  // The instrument can change while listening: the reading follows it without reopening.
+  const instrumentRef = useRef(instrument);
   useEffect(() => {
-    if (!isOn) return;
-    let cancelled = false;
-    let stop = () => {};
+    instrumentRef.current = instrument;
+  }, [instrument]);
+  /** Turns the microphone off; set while it is on or opening. */
+  const stopRef = useRef<() => void>(undefined);
+
+  useEffect(() => () => stopRef.current?.(), []);
+
+  function turnOff() {
+    stopRef.current?.();
+    stopRef.current = undefined;
+    setOn(false);
+    setListening(false);
+    setHeard(undefined);
+  }
+
+  /**
+   * Opens the microphone in the tap itself: Safari only lets sound start inside a user gesture,
+   * and a context started later stays paused, hearing only silence (#119).
+   */
+  function turnOn() {
+    setProblem(undefined);
+    setOn(true);
+    let stopped = false;
+    let stopListening = () => {};
+    stopRef.current = () => {
+      stopped = true;
+      stopListening();
+    };
     microphone.open().then(
       (input) => {
-        if (cancelled) {
+        if (stopped) {
           input.close();
           return;
         }
@@ -55,7 +82,8 @@ export function TunerPanel({ microphone, instrument, notation }: TunerPanelProps
         const timer = setInterval(() => {
           input.read(frame);
           const frequency = detectFrequency(frame, input.sampleRate);
-          const reading = frequency === undefined ? undefined : readString(instrument, frequency);
+          const reading =
+            frequency === undefined ? undefined : readString(instrumentRef.current, frequency);
           const now = Date.now();
           if (frequency !== undefined && reading !== undefined) {
             lastHeard = now;
@@ -64,28 +92,23 @@ export function TunerPanel({ microphone, instrument, notation }: TunerPanelProps
             setHeard(undefined);
           }
         }, READ_EVERY_MS);
-        stop = () => {
+        stopListening = () => {
           clearInterval(timer);
           input.close();
         };
       },
       (error: unknown) => {
-        if (cancelled) return;
+        if (stopped) return;
+        stopRef.current = undefined;
         setOn(false);
         setProblem(error instanceof MicrophoneError ? error.reason : 'unavailable');
       },
     );
-    return () => {
-      cancelled = true;
-      stop();
-      setListening(false);
-      setHeard(undefined);
-    };
-  }, [isOn, microphone, instrument]);
+  }
 
   function toggle() {
-    setProblem(undefined);
-    setOn(!isOn);
+    if (isOn) turnOff();
+    else turnOn();
   }
 
   const cents = heard ? Math.round(heard.reading.cents) : 0;
