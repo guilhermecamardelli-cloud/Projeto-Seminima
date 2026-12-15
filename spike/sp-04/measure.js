@@ -27,6 +27,8 @@
       return false;
     }
   })();
+  out.errors = window.__errors;
+  out.body = document.body.innerText.slice(0, 200);
   out.memoryMB = performance.memory
     ? Math.round(performance.memory.usedJSHeapSize / 1048576)
     : null;
