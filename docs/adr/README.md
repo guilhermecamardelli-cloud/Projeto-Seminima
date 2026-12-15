@@ -16,3 +16,4 @@ Decisões não são apagadas: se mudarem, a antiga recebe status **Substituída 
 | 0009 | Repositório público e licenciamento | Aceita para o código (MIT); licença do conteúdo em aberto |
 | 0010 | Hospedagem da versão web no GitHub Pages | Aceita |
 | 0011 | Instalação e modo offline com vite-plugin-pwa | Aceita |
+| 0012 | Detecção de altura do afinador: YIN no aparelho | Proposta (após o SP-03) |
