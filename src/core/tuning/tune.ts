@@ -51,3 +51,14 @@ export function readString(
   }
   return best;
 }
+
+/**
+ * The median of the latest frequencies heard: one frame of noise or of the pluck's attack does
+ * not move the needle (#119). Undefined when there are none.
+ */
+export function steadyFrequency(recent: readonly number[]): number | undefined {
+  if (recent.length === 0) return undefined;
+  const sorted = [...recent].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1 ? sorted[middle] : (sorted[middle - 1]! + sorted[middle]!) / 2;
+}

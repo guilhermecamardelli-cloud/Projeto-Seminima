@@ -4,10 +4,18 @@
  * than the fundamental, as on a plucked string. Pure: it only reads numbers.
  */
 
-/** Below this, the frame is silence or noise: no note is shown. */
-const MIN_LEVEL = 0.01;
+/**
+ * Below this, the frame is silence: no note is shown. Low, because a phone's microphone hears an
+ * acoustic guitar half a metre away at about 0.005 (#119).
+ */
+const MIN_LEVEL = 0.001;
 /** How far the normalized difference must dip to count as a period. Lower is stricter. */
 const THRESHOLD = 0.12;
+/**
+ * When nothing dips below THRESHOLD, the deepest dip still counts if it is below this: a real
+ * string in a room is less periodic than a clean tone (#119). Noise alone stays above it.
+ */
+const FALLBACK_THRESHOLD = 0.3;
 /** The highest note looked for: above the 24th fret of the thinnest guitar string. */
 const MAX_FREQUENCY_HZ = 1400;
 
@@ -39,14 +47,25 @@ export function detectFrequency(
     difference[tau] = running === 0 ? 1 : (difference[tau]! * tau) / running;
   }
   const shortest = Math.max(2, Math.floor(sampleRate / MAX_FREQUENCY_HZ));
+  let found: number | undefined;
   for (let tau = shortest; tau < half - 1; tau++) {
     if (difference[tau]! >= THRESHOLD) continue;
     while (tau + 1 < half - 1 && difference[tau + 1]! < difference[tau]!) tau++;
-    const [before, at, after] = [difference[tau - 1]!, difference[tau]!, difference[tau + 1]!];
-    const curve = before - 2 * at + after;
-    const shift = curve === 0 ? 0 : (before - after) / (2 * curve);
-    return sampleRate / (tau + shift);
+    found = tau;
+    break;
   }
+  if (found === undefined) {
+    let deepest = shortest;
+    for (let tau = shortest + 1; tau < half - 1; tau++) {
+      if (difference[tau]! < difference[deepest]!) deepest = tau;
+    }
+    if (difference[deepest]! < FALLBACK_THRESHOLD) found = deepest;
+  }
+  if (found === undefined) return undefined;
+  const [before, at, after] = [difference[found - 1]!, difference[found]!, difference[found + 1]!];
+  const curve = before - 2 * at + after;
+  const shift = curve === 0 ? 0 : (before - after) / (2 * curve);
+  return sampleRate / (found + shift);
   return undefined;
 }
 

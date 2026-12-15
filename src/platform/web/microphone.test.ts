@@ -10,6 +10,8 @@ function fakeContext() {
   const connect = vi.fn();
   const context = {
     sampleRate: 44_100,
+    state: 'suspended',
+    resume: vi.fn(() => Promise.resolve()),
     createAnalyser: () => analyser,
     createMediaStreamSource: vi.fn(() => ({ connect })),
     close: vi.fn(() => Promise.resolve()),
@@ -18,12 +20,15 @@ function fakeContext() {
 }
 
 describe('createWebMicrophone (US-405)', () => {
-  it('opens the microphone without voice processing, reads frames and turns it off', async () => {
+  it('starts the sound in the tap, opens the microphone without voice processing, reads and turns it off', async () => {
     const stop = vi.fn();
     const stream = { getTracks: () => [{ stop }] } as unknown as MediaStream;
     const getUserMedia = vi.fn(() => Promise.resolve(stream));
     const { context, raw, analyser, connect } = fakeContext();
-    const input = await createWebMicrophone({ getUserMedia }, () => context).open();
+    const opening = createWebMicrophone({ getUserMedia }, () => context).open();
+    // In the same call as the tap, before waiting for the permission (#119).
+    expect(raw.resume).toHaveBeenCalled();
+    const input = await opening;
     expect(getUserMedia).toHaveBeenCalledWith({
       audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
     });
@@ -43,11 +48,12 @@ describe('createWebMicrophone (US-405)', () => {
   });
 
   it('says denied when refused, and unavailable when there is no microphone', async () => {
-    const { context } = fakeContext();
+    const { context, raw } = fakeContext();
     const refused = () => Promise.reject(new DOMException('no', 'NotAllowedError'));
     await expect(
       createWebMicrophone({ getUserMedia: refused }, () => context).open(),
     ).rejects.toMatchObject({ reason: 'denied' });
+    expect(raw.close).toHaveBeenCalled();
     const missing = () => Promise.reject(new DOMException('no', 'NotFoundError'));
     await expect(
       createWebMicrophone({ getUserMedia: missing }, () => context).open(),

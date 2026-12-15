@@ -15,7 +15,10 @@ export interface PlatformServices {
  * and the sound only passes through memory: nothing is recorded or sent.
  */
 export interface Microphone {
-  /** Asks for the microphone. Rejects with MicrophoneError when there is none or it is refused. */
+  /**
+   * Asks for the microphone. Rejects with MicrophoneError when there is none or it is refused.
+   * Call it in the handler of the user's tap: browsers only start sound inside a gesture (#119).
+   */
   open(): Promise<MicrophoneInput>;
 }
 

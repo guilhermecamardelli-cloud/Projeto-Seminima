@@ -23,13 +23,26 @@ describe('TunerPanel (US-405)', () => {
   afterEach(() => vi.useRealTimers());
 
   it('opens the microphone only when turned on, shows the string heard and closes it', async () => {
-    const microphone = createInMemoryMicrophone(string(108), { sampleRate: RATE });
+    const inner = createInMemoryMicrophone(string(108), { sampleRate: RATE });
+    // Which event was being handled when the app asked for the microphone.
+    const askedDuring: (string | undefined)[] = [];
+    const microphone = {
+      state: inner.state,
+      open: () => {
+        askedDuring.push(window.event?.type);
+        return inner.open();
+      },
+    };
     const { unmount } = render(
       <TunerPanel microphone={microphone} instrument={guitar} notation="letters" />,
     );
     expect(screen.getByText(/Nada é gravado nem enviado/)).toBeInTheDocument();
     expect(microphone.state.opened).toBe(0);
-    await turnOn();
+    fireEvent.click(screen.getByRole('button', { name: 'Ligar' }));
+    // Inside the tap itself, not in a later effect: Safari only starts sound in a gesture (#119).
+    expect(askedDuring).toEqual(['click']);
+    await act(() => Promise.resolve());
+    await act(() => vi.advanceTimersByTimeAsync(100));
     expect(microphone.state.open).toBe(true);
     expect(screen.getByText('A')).toBeInTheDocument();
     expect(screen.getByText('Corda 5 (A)')).toBeInTheDocument();
