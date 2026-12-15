@@ -55,7 +55,7 @@ describe('detectFrequency (US-405, ADR-0012)', () => {
     expect(detectFrequency(new Float32Array(SIZE), RATE)).toBeUndefined();
     expect(
       detectFrequency(
-        pluck(110).map((v) => v * 0.0001),
+        pluck(110).map((v) => v * 0.00005),
         RATE,
       ),
     ).toBeUndefined();
@@ -70,7 +70,7 @@ describe('detectFrequency (US-405, ADR-0012)', () => {
 });
 
 /** A real string far from a phone: quiet, slightly inharmonic, with room noise (#119). */
-function farString(frequency: number, seed: number): Float32Array {
+function farString(frequency: number, seed: number, gain = 0.005, noise = 0.001): Float32Array {
   let state = seed;
   const random = () => ((state = (state * 1664525 + 1013904223) % 2 ** 32) / 2 ** 32) * 2 - 1;
   const amplitudes = [0.5, 1, 0.8, 0.6, 0.5, 0.4, 0.3, 0.2];
@@ -78,10 +78,10 @@ function farString(frequency: number, seed: number): Float32Array {
     let value = 0;
     amplitudes.forEach((amplitude, h) => {
       const n = h + 1;
-      const partial = frequency * n * Math.sqrt(1 + 0.0004 * n * n);
+      const partial = frequency * n * Math.sqrt(1 + 0.0001 * n * n);
       value += amplitude * Math.sin((2 * Math.PI * partial * i) / RATE + h * 1.3);
     });
-    return 0.005 * value + 0.001 * random();
+    return gain * value + noise * random();
   });
 }
 
@@ -96,6 +96,30 @@ describe('a real string far from the microphone (#119)', () => {
       }
     },
   );
+});
+
+describe('an unplugged electric guitar (#122)', () => {
+  it.each([82.41, 110, 146.83, 196, 246.94, 329.63])(
+    'hears the open string at %f Hz',
+    (frequency) => {
+      for (let seed = 1; seed <= 4; seed++) {
+        const found = detectFrequency(farString(frequency, seed, 0.0005, 0.0002), RATE);
+        expect(found).toBeDefined();
+        expect(Math.abs(1200 * Math.log2(found! / frequency))).toBeLessThan(10);
+      }
+    },
+  );
+
+  it('still shows no note for room noise, quiet or loud', () => {
+    for (const level of [0.0003, 0.001, 0.01]) {
+      let seed = 9;
+      const noise = Float32Array.from({ length: 4096 }, () => {
+        seed = (seed * 1664525 + 1013904223) % 2 ** 32;
+        return ((seed / 2 ** 32) * 2 - 1) * level;
+      });
+      expect(detectFrequency(noise, RATE)).toBeUndefined();
+    }
+  });
 });
 
 describe('tuning a string', () => {

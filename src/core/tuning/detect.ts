@@ -5,10 +5,11 @@
  */
 
 /**
- * Below this, the frame is silence: no note is shown. Low, because a phone's microphone hears an
- * acoustic guitar half a metre away at about 0.005 (#119).
+ * Below this, the frame is silence: no note is shown. Very low, because a phone's microphone
+ * hears an acoustic guitar at about 0.005 and an unplugged electric at about 0.0005 (#119, #122).
+ * Noise is turned away by YIN, not by this gate.
  */
-const MIN_LEVEL = 0.001;
+const MIN_LEVEL = 0.0002;
 /** How far the normalized difference must dip to count as a period. Lower is stricter. */
 const THRESHOLD = 0.12;
 /**
