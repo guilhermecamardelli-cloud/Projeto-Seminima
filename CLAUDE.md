@@ -12,7 +12,7 @@ App de aulas de guitarra, **web (PWA) e desktop** (mesma base de código), que e
 ## Stack (ver ADRs)
 - TypeScript (modo `strict`), Vite, React.
 - Vitest para testes. ESLint + Prettier.
-- Web Audio API para som; Web MIDI (futuro) para teclado.
+- Web Audio API para som; Web MIDI (futuro) para teclado; afinador com YIN no aparelho (ADR-0012).
 - Tablatura e partitura: alphaTab, isolada em `ui/score/` atrás de `ScoreRenderer` (ADR-0005).
 - Persistência inicial: `localStorage`/IndexedDB. Sem backend no MVP.
 - Web: PWA (ADR-0001) publicada no GitHub Pages (ADR-0010), instalável e offline com `vite-plugin-pwa` (ADR-0011).
