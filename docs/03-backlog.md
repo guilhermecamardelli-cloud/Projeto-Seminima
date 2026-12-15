@@ -81,6 +81,9 @@ Base de tudo. Sem interface.
 **US-311 (R1.1, 3)** — Como Guilherme, quero **salvar as minhas sequências** com um nome, para voltar a elas em outro dia.
 - CA: salvo a sequência montada com um nome; vejo a lista das salvas, abro, renomeio e apago (com confirmação); as sequências continuam no dispositivo ao fechar o navegador, no mesmo documento do progresso (`progress/`, pelo `KeyValueStore`); uma sequência ilegível não apaga as outras nem o progresso.
 
+**US-313 (R2.1, 3)** — Quero as **formas CAGED também nos acordes menores**, como já existem nos maiores (US-304).
+- CA: as digitações abertas de Cm e Gm entram em `content/voicings/`, com as notas conferidas pelo núcleo; o seletor "Forma (CAGED)" aparece também para acordes menores, com as formas C, A, G, E e D movidas para a tônica escolhida; acordes de outros tipos continuam sem o seletor.
+
 ---
 
 ## Épico E4 — Áudio
@@ -141,6 +144,9 @@ Base de tudo. Sem interface.
 ## Épico E8 — Técnicas
 **US-801 (R2, 5)** — Quero uma **biblioteca de técnicas** (palhetada alternada, legato, bends, slides, vibrato) com descrição, tablatura e exercícios graduais.
 
+**US-802 (R2.1, 3)** — Quero **ouvir cada exercício de técnica** e tocá-lo junto, no andamento que escolher.
+- CA: um botão toca o exercício no andamento inicial, com a marcação do passo atual na pauta e na tablatura (como nas sequências da US-310); posso subir o andamento até o alvo; o bend e o slide soam como uma subida de altura, não como duas notas separadas.
+
 ---
 
 ## Épico E9 — Progresso e persistência
@@ -175,6 +181,7 @@ Base de tudo. Sem interface.
 
 **US-1102 (R3, 8)** — Como Guilherme, quero **instalar o app no desktop** (macOS e Windows), para estudar sem abrir o navegador.
 - CA: o app abre numa janela própria com a mesma interface; funciona offline; instaladores para **macOS e Windows** gerados pelo CI (matriz de sistemas); atualizações de conteúdo vêm junto com a versão.
+- Instaladores **sem assinatura digital** (decisão 81): a primeira abertura mostra o aviso do sistema, e o README explica como abrir. O Windows é conferido por um teste de fumaça no CI (o app abre e mostra a tela inicial); o teste à mão é só no macOS (decisão 82).
 
 **US-1103 (R3, 3)** — Quero que o **progresso seja o mesmo formato** na web e no desktop (exportar/importar), para migrar entre eles.
 - CA: arquivo JSON versionado exportado de um e importado no outro sem perda.
@@ -182,8 +189,9 @@ Base de tudo. Sem interface.
 **US-1104 (R3, 5)** — Como Guilherme, quero **abrir arquivos de tablatura/partitura do meu computador** no app desktop.
 - CA: diálogo "Abrir arquivo" via implementação desktop do `FileService` (a interface nasce na US-703); formatos suportados definidos após SP-01; na web, continua o seletor de arquivo.
 
-**US-1105 (R3, 5)** — Quero **conectar um teclado MIDI** (principalmente no desktop) para tocar e responder exercícios.
+**US-1105 (R5, 5)** — Quero **conectar um teclado MIDI** (principalmente no desktop) para tocar e responder exercícios.
 - CA: cria a interface `MidiService` em `platform/` e suas implementações; lista dispositivos; notas recebidas acionam o exercício; na web, mostrar aviso se o navegador não suportar.
+- Movida do R3 para o R5, junto do piano (US-204), pela decisão 83.
 
 ---
 
@@ -192,4 +200,4 @@ Base de tudo. Sem interface.
   - CA: o protótipo fica numa branch descartável, sem mesclar (decisão 57); as três candidatas desenham a mesma sequência de exemplo, própria, como tablatura e como pauta; a comparação cobre os 7 critérios do ADR-0005, mais o tamanho que cada uma soma ao app (comprimido) e o tempo para desenhar no iPhone; os arquivos Guitar Pro e MusicXML do teste são criados pelo time (ADR-0009); o resultado fecha o ADR-0005 com a escolha e as consequências.
 - **SP-02:** medir latência de áudio em celular e desktop com Web Audio.
 - **SP-03:** avaliar detecção de altura (YIN/autocorrelação) para o afinador (US-405), antes dele, no R2.
-- **SP-04:** protótipo de empacotamento desktop comparando Electron e Tauri (suporte a Web Audio e Web MIDI, latência, tamanho, assinatura/instalador, esforço de manutenção). Define o ADR-0007.
+- **SP-04 (R3, 3):** protótipo de empacotamento desktop comparando Electron e Tauri (suporte a Web Audio e Web MIDI, latência, tamanho, assinatura/instalador, esforço de manutenção). Define o ADR-0007. Prazo fixo de 3 pontos; o protótipo fica numa branch descartável, como no SP-01 (decisão 57), e só o ADR e o relatório são mesclados.
