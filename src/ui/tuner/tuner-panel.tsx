@@ -1,0 +1,144 @@
+import { useEffect, useId, useState } from 'react';
+import type { InstrumentDefinition } from '../../core/instrument/index.ts';
+import { formatNote, type NotationStyle } from '../../core/notation/index.ts';
+import {
+  detectFrequency,
+  nearestPitch,
+  readString,
+  type StringReading,
+} from '../../core/tuning/index.ts';
+import { MicrophoneError, type Microphone } from '../../platform/index.ts';
+import { t } from '../strings.ts';
+import styles from './tuner-panel.module.css';
+
+/** How often the sound is read: about 12 times a second. */
+const READ_EVERY_MS = 80;
+/** A reading stays on screen this long after the string stops sounding. */
+const HOLD_MS = 1500;
+const FRAME_SIZE = 4096;
+
+interface TunerPanelProps {
+  readonly microphone: Microphone;
+  readonly instrument: InstrumentDefinition;
+  readonly notation: NotationStyle;
+}
+
+interface Heard {
+  readonly pitch: ReturnType<typeof nearestPitch>['pitch'];
+  readonly reading: StringReading;
+}
+
+/**
+ * The tuner (US-405): the microphone is on only while the tuner is, and the sound only passes
+ * through memory (ADR-0012). It shows the note heard, the nearest open string and how far.
+ */
+export function TunerPanel({ microphone, instrument, notation }: TunerPanelProps) {
+  const [isOn, setOn] = useState(false);
+  const [isListening, setListening] = useState(false);
+  const [problem, setProblem] = useState<MicrophoneError['reason']>();
+  const [heard, setHeard] = useState<Heard>();
+  const id = useId();
+
+  useEffect(() => {
+    if (!isOn) return;
+    let cancelled = false;
+    let stop = () => {};
+    microphone.open().then(
+      (input) => {
+        if (cancelled) {
+          input.close();
+          return;
+        }
+        setListening(true);
+        const frame = new Float32Array(FRAME_SIZE);
+        let lastHeard = 0;
+        const timer = setInterval(() => {
+          input.read(frame);
+          const frequency = detectFrequency(frame, input.sampleRate);
+          const reading = frequency === undefined ? undefined : readString(instrument, frequency);
+          const now = Date.now();
+          if (frequency !== undefined && reading !== undefined) {
+            lastHeard = now;
+            setHeard({ pitch: nearestPitch(frequency).pitch, reading });
+          } else if (now - lastHeard > HOLD_MS) {
+            setHeard(undefined);
+          }
+        }, READ_EVERY_MS);
+        stop = () => {
+          clearInterval(timer);
+          input.close();
+        };
+      },
+      (error: unknown) => {
+        if (cancelled) return;
+        setOn(false);
+        setProblem(error instanceof MicrophoneError ? error.reason : 'unavailable');
+      },
+    );
+    return () => {
+      cancelled = true;
+      stop();
+      setListening(false);
+      setHeard(undefined);
+    };
+  }, [isOn, microphone, instrument]);
+
+  function toggle() {
+    setProblem(undefined);
+    setOn(!isOn);
+  }
+
+  const cents = heard ? Math.round(heard.reading.cents) : 0;
+  const needle = Math.min(50, Math.max(-50, cents));
+
+  return (
+    <section className={styles.panel} aria-labelledby={`${id}-title`}>
+      <h2 id={`${id}-title`} className={styles.title}>
+        {t('tuner.title')}
+      </h2>
+      <p className={styles.hint}>{t('tuner.privacy')}</p>
+      <button type="button" className={styles.play} aria-pressed={isOn} onClick={toggle}>
+        {t(isOn ? 'tuner.stop' : 'tuner.start')}
+      </button>
+
+      {problem && (
+        <p className={styles.notice} role="alert">
+          {t(`tuner.${problem}`)}
+        </p>
+      )}
+
+      {isOn && (
+        <div className={styles.reading} aria-live="polite">
+          {heard ? (
+            <>
+              <p className={styles.note}>{formatNote(heard.pitch.note, notation)}</p>
+              <p className={styles.string}>
+                {t('tuner.string', {
+                  number: heard.reading.string.index,
+                  note: formatNote(heard.reading.string.open.note, notation),
+                })}
+              </p>
+              <div
+                className={styles.meter}
+                role="img"
+                aria-label={t('tuner.cents', { cents: cents > 0 ? `+${cents}` : `${cents}` })}
+              >
+                <span className={styles.center} />
+                <span
+                  className={styles.needle}
+                  data-state={heard.reading.state}
+                  style={{ left: `${50 + needle}%` }}
+                />
+              </div>
+              <p className={styles.state} data-state={heard.reading.state}>
+                {t(`tuner.${heard.reading.state}`)}
+              </p>
+            </>
+          ) : (
+            <p className={styles.hint}>{t(isListening ? 'tuner.listening' : 'tuner.opening')}</p>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}

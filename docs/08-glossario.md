@@ -8,6 +8,8 @@ Termo em português (na interface) → **nome no código (inglês)**.
 - **Semitom** → `semitone`: menor distância entre duas notas na afinação ocidental (1 traste na guitarra).
 - **Tom** → `whole tone`: 2 semitons.
 - **Oitava** → `octave`: intervalo de 12 semitons; mesma nota, mais aguda/grave.
+- **Cent** → `cents`: centésimo de semitom. O afinador diz quantos cents a corda está abaixo ou acima da nota (US-405).
+- **Afinador** → `TunerPanel`, `core/tuning`: ouve a corda pelo microfone e diz se ela está baixa, afinada ou alta (ADR-0012).
 - **Letra** → `Letter`: o nome natural da nota, sem acidente (C D E F G A B).
 - **Acidente** → `Accidental`: sustenido (♯, +1 semitom), bemol (♭, −1), dobrado sustenido (+2) e dobrado bemol (−2). No código é o número de semitons (−2 a +2); em texto, `#`, `b`, `##`, `bb`.
 - **Classe de altura** → `PitchClass`: a nota sem oitava nem grafia, de 0 (C) a 11 (B). Duas notas são enarmônicas quando têm a mesma classe de altura.

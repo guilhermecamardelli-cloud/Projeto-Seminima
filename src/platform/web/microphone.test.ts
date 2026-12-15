@@ -1,0 +1,59 @@
+import { describe, expect, it, vi } from 'vitest';
+import { MicrophoneError } from '../errors.ts';
+import { createWebMicrophone } from './microphone.ts';
+
+function fakeContext() {
+  const analyser = {
+    fftSize: 0,
+    getFloatTimeDomainData: vi.fn((frame: Float32Array) => frame.fill(0.5)),
+  };
+  const connect = vi.fn();
+  const context = {
+    sampleRate: 44_100,
+    createAnalyser: () => analyser,
+    createMediaStreamSource: vi.fn(() => ({ connect })),
+    close: vi.fn(() => Promise.resolve()),
+  };
+  return { context: context as unknown as AudioContext, raw: context, analyser, connect };
+}
+
+describe('createWebMicrophone (US-405)', () => {
+  it('opens the microphone without voice processing, reads frames and turns it off', async () => {
+    const stop = vi.fn();
+    const stream = { getTracks: () => [{ stop }] } as unknown as MediaStream;
+    const getUserMedia = vi.fn(() => Promise.resolve(stream));
+    const { context, raw, analyser, connect } = fakeContext();
+    const input = await createWebMicrophone({ getUserMedia }, () => context).open();
+    expect(getUserMedia).toHaveBeenCalledWith({
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+    });
+    expect(raw.createMediaStreamSource).toHaveBeenCalledWith(stream);
+    expect(connect).toHaveBeenCalledWith(analyser);
+    expect(analyser.fftSize).toBe(4096);
+    expect(input.sampleRate).toBe(44_100);
+    const frame = new Float32Array(4);
+    input.read(frame);
+    expect([...frame]).toEqual([0.5, 0.5, 0.5, 0.5]);
+    input.close();
+    input.close();
+    expect(stop).toHaveBeenCalledTimes(1);
+    expect(raw.close).toHaveBeenCalledTimes(1);
+    input.read(new Float32Array(4));
+    expect(analyser.getFloatTimeDomainData).toHaveBeenCalledTimes(1);
+  });
+
+  it('says denied when refused, and unavailable when there is no microphone', async () => {
+    const { context } = fakeContext();
+    const refused = () => Promise.reject(new DOMException('no', 'NotAllowedError'));
+    await expect(
+      createWebMicrophone({ getUserMedia: refused }, () => context).open(),
+    ).rejects.toMatchObject({ reason: 'denied' });
+    const missing = () => Promise.reject(new DOMException('no', 'NotFoundError'));
+    await expect(
+      createWebMicrophone({ getUserMedia: missing }, () => context).open(),
+    ).rejects.toMatchObject({ reason: 'unavailable' });
+    await expect(createWebMicrophone(undefined, () => context).open()).rejects.toBeInstanceOf(
+      MicrophoneError,
+    );
+  });
+});

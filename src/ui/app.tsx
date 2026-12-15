@@ -8,7 +8,7 @@ import { DEFAULT_NOTATION_STYLE } from '../core/notation/index.ts';
 import type { Curriculum } from '../lessons/lessons.ts';
 import type { PracticeExercise } from '../lessons/practice.ts';
 import type { Technique } from '../lessons/techniques.ts';
-import type { FileService } from '../platform/index.ts';
+import type { FileService, Microphone } from '../platform/index.ts';
 import {
   changeSettings,
   completeLesson,
@@ -29,6 +29,7 @@ import { FretboardExplorer } from './fretboard/fretboard-explorer.tsx';
 import type { SequenceLibrary } from './fretboard/saved-sequences.tsx';
 import { LessonsView } from './lessons/lessons-view.tsx';
 import { MetronomePanel } from './metronome/metronome-panel.tsx';
+import { TunerPanel } from './tuner/tuner-panel.tsx';
 import { PracticeView } from './practice/practice-view.tsx';
 import { StatsPanel } from './practice/stats-panel.tsx';
 import { TechniqueLibrary } from './practice/technique-library.tsx';
@@ -58,6 +59,8 @@ interface AppProps {
   readonly createFileScore: CreateFileScoreRenderer;
   /** Opens files from the device (US-703, ADR-0007). */
   readonly files: FileService;
+  /** For the tuner (US-405). */
+  readonly microphone: Microphone;
   readonly repository: ProgressRepository;
   /** What was saved when the app opened. */
   readonly start: ProgressStart;
@@ -66,7 +69,7 @@ interface AppProps {
 export function App(props: AppProps) {
   const { instruments, voicings, practice, curriculum, audio, createScore, repository, start } =
     props;
-  const { createFileScore, files, techniques } = props;
+  const { createFileScore, files, microphone, techniques } = props;
   const { progress, problem, update } = useProgress(repository, start);
   const { settings } = progress;
   const theme = settings.theme ?? DEFAULT_THEME;
@@ -229,6 +232,9 @@ export function App(props: AppProps) {
           ]}
         />
         <MetronomePanel audio={audio} theme={theme} />
+        {instrument && (
+          <TunerPanel microphone={microphone} instrument={instrument} notation={notation} />
+        )}
       </main>
       <footer className={styles.footer}>
         {t('app.status')} · {t('app.version', { version: APP_VERSION })}

@@ -6,7 +6,25 @@
 export interface PlatformServices {
   readonly storage: KeyValueStore;
   readonly files: FileService;
+  readonly microphone: Microphone;
   readonly capabilities: Capabilities;
+}
+
+/**
+ * The microphone, for the tuner (US-405, ADR-0012). It is open only while something reads it,
+ * and the sound only passes through memory: nothing is recorded or sent.
+ */
+export interface Microphone {
+  /** Asks for the microphone. Rejects with MicrophoneError when there is none or it is refused. */
+  open(): Promise<MicrophoneInput>;
+}
+
+export interface MicrophoneInput {
+  readonly sampleRate: number;
+  /** Fills `frame` with the latest samples heard, as many as it holds, from -1 to 1. */
+  read(frame: Float32Array<ArrayBuffer>): void;
+  /** Turns the microphone off. Calling it twice is not an error. */
+  close(): void;
 }
 
 /** A file the user chose, read whole. It never leaves the device (US-703). */
