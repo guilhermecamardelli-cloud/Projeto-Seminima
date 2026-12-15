@@ -6,6 +6,7 @@ import { APP_VERSION } from '../config/version.ts';
 import { loadInstruments } from '../lessons/instruments.ts';
 import { loadCurriculum } from '../lessons/lessons.ts';
 import { loadPracticeExercises } from '../lessons/practice.ts';
+import { loadTechniques } from '../lessons/techniques.ts';
 import { StorageError, type KeyValueStore } from '../platform/index.ts';
 import { createInMemoryFiles, createInMemoryPlatform } from '../platform/memory/index.ts';
 import {
@@ -51,6 +52,7 @@ function renderApp(
       instruments={loadInstruments()}
       voicings={[]}
       practice={loadPracticeExercises()}
+      techniques={loadTechniques()}
       curriculum={loadCurriculum()}
       audio={audio}
       createScore={createScore}

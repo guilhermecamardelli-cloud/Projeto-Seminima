@@ -103,4 +103,20 @@ describe('sequenceBars', () => {
     expect(() => sequenceBars([], 0)).toThrow(RangeError);
     expect(() => sequenceBars([], 2.5)).toThrow(RangeError);
   });
+
+  it('keeps the technique of a step on its first figure only (US-801)', () => {
+    const bars = sequenceBars([
+      { notes: [], value: 'half' },
+      { notes: [], value: 'quarter' },
+      { notes: [{ string: 3, fret: 7 }], value: 'half', technique: 'bend' },
+    ]);
+    expect(bars.flat().map(({ technique }) => technique)).toEqual([
+      undefined,
+      undefined,
+      'bend',
+      undefined,
+      undefined,
+      undefined,
+    ]);
+  });
 });

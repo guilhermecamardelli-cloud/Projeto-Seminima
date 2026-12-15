@@ -1,0 +1,257 @@
+{
+  "id": "legato",
+  "order": 2,
+  "title": "Legato: ligado ascendente e descendente",
+  "description": "No ligado ascendente (hammer-on), a mão que digita bate o dedo na casa seguinte com força suficiente para a nota soar sem palhetar. No descendente (pull-off), o dedo puxa a corda de leve ao sair, e a nota mais grave soa.\n\nNa tablatura, a ligadura com H ou P mostra a nota que não é palhetada. Palhete só a primeira nota de cada par.",
+  "exercises": [
+    {
+      "title": "Nível 1: ligado ascendente na corda 3",
+      "startBpm": 60,
+      "targetBpm": 100,
+      "steps": [
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 5
+            }
+          ],
+          "value": "eighth"
+        },
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 7
+            }
+          ],
+          "value": "eighth",
+          "technique": "legato"
+        },
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 5
+            }
+          ],
+          "value": "eighth"
+        },
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 7
+            }
+          ],
+          "value": "eighth",
+          "technique": "legato"
+        },
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 5
+            }
+          ],
+          "value": "eighth"
+        },
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 7
+            }
+          ],
+          "value": "eighth",
+          "technique": "legato"
+        },
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 5
+            }
+          ],
+          "value": "eighth"
+        },
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 7
+            }
+          ],
+          "value": "eighth",
+          "technique": "legato"
+        }
+      ]
+    },
+    {
+      "title": "Nível 2: ligado descendente na corda 3",
+      "startBpm": 60,
+      "targetBpm": 100,
+      "steps": [
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 7
+            }
+          ],
+          "value": "eighth"
+        },
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 5
+            }
+          ],
+          "value": "eighth",
+          "technique": "legato"
+        },
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 7
+            }
+          ],
+          "value": "eighth"
+        },
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 5
+            }
+          ],
+          "value": "eighth",
+          "technique": "legato"
+        },
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 7
+            }
+          ],
+          "value": "eighth"
+        },
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 5
+            }
+          ],
+          "value": "eighth",
+          "technique": "legato"
+        },
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 7
+            }
+          ],
+          "value": "eighth"
+        },
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 5
+            }
+          ],
+          "value": "eighth",
+          "technique": "legato"
+        }
+      ]
+    },
+    {
+      "title": "Nível 3: subindo e descendo pela pentatônica",
+      "startBpm": 50,
+      "targetBpm": 90,
+      "steps": [
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 5
+            }
+          ],
+          "value": "eighth"
+        },
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 7
+            }
+          ],
+          "value": "eighth",
+          "technique": "legato"
+        },
+        {
+          "notes": [
+            {
+              "string": 2,
+              "fret": 5
+            }
+          ],
+          "value": "eighth"
+        },
+        {
+          "notes": [
+            {
+              "string": 2,
+              "fret": 8
+            }
+          ],
+          "value": "eighth",
+          "technique": "legato"
+        },
+        {
+          "notes": [
+            {
+              "string": 1,
+              "fret": 5
+            }
+          ],
+          "value": "eighth"
+        },
+        {
+          "notes": [
+            {
+              "string": 1,
+              "fret": 8
+            }
+          ],
+          "value": "eighth",
+          "technique": "legato"
+        },
+        {
+          "notes": [
+            {
+              "string": 1,
+              "fret": 8
+            }
+          ],
+          "value": "eighth"
+        },
+        {
+          "notes": [
+            {
+              "string": 1,
+              "fret": 5
+            }
+          ],
+          "value": "eighth",
+          "technique": "legato"
+        }
+      ]
+    }
+  ]
+}

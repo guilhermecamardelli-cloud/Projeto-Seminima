@@ -1,6 +1,6 @@
 import type { FreeNotes } from '../fretboard/index.ts';
 import { NOTE_VALUE_BEATS, NOTE_VALUES, type NoteValue } from '../rhythm/index.ts';
-import type { NoteSequence } from './sequence.ts';
+import type { NoteSequence, Technique } from './sequence.ts';
 
 /**
  * One figure written in a bar: a step, or a piece of one (US-701). A step that does not fit in
@@ -14,6 +14,8 @@ export interface WrittenNote {
   readonly value: NoteValue;
   /** The same notes go on from the figure before: they are not played again. */
   readonly tied: boolean;
+  /** Only on the first figure of its step (US-801). */
+  readonly technique?: Technique;
 }
 
 export type Bar = readonly WrittenNote[];
@@ -53,7 +55,13 @@ export function sequenceBars(sequence: NoteSequence, beatsPerBar = 4): Bar[] {
   function write(note: Omit<WrittenNote, 'value'>, length: number) {
     let first = true;
     for (const value of figures(length)) {
-      current.push({ ...note, value, tied: note.tied || (!first && note.notes.length > 0) });
+      const { technique, ...rest } = note;
+      current.push({
+        ...rest,
+        ...(first && technique !== undefined ? { technique } : {}),
+        value,
+        tied: note.tied || (!first && note.notes.length > 0),
+      });
       first = false;
     }
     used += length;
@@ -69,7 +77,8 @@ export function sequenceBars(sequence: NoteSequence, beatsPerBar = 4): Bar[] {
     let tied = false;
     while (left > 0) {
       const piece = Math.min(left, barLength - used);
-      write({ step: index, notes: step.notes, tied }, piece);
+      const technique = tied ? undefined : step.technique;
+      write({ step: index, notes: step.notes, tied, ...(technique ? { technique } : {}) }, piece);
       left -= piece;
       tied = step.notes.length > 0;
     }

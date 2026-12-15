@@ -11,7 +11,16 @@ import { NOTE_VALUE_BEATS, noteSeconds, type NoteValue } from '../rhythm/index.t
 export interface SequenceStep {
   readonly notes: FreeNotes;
   readonly value: NoteValue;
+  /** How the step is played, written on the tablature (US-801). */
+  readonly technique?: Technique;
 }
+
+/**
+ * The techniques a step can carry (US-801): a pick stroke down or up, a hammer-on or pull-off
+ * from the step before (legato), a slide from it, a bend of a whole tone, or vibrato.
+ */
+export const TECHNIQUES = ['down', 'up', 'legato', 'slide', 'bend', 'vibrato'] as const;
+export type Technique = (typeof TECHNIQUES)[number];
 
 /** Steps played one after the other, in order. */
 export type NoteSequence = readonly SequenceStep[];

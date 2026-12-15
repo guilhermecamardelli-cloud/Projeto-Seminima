@@ -1,0 +1,161 @@
+{
+  "id": "slides",
+  "order": 3,
+  "title": "Slides: deslizando entre casas",
+  "description": "No slide, o dedo desliza pela corda de uma casa a outra sem soltar a pressão, e a nota muda sem nova palhetada. Mantenha a força constante para a nota não morrer no caminho.\n\nNa tablatura, o traço inclinado entre duas notas mostra o slide.",
+  "exercises": [
+    {
+      "title": "Nível 1: um tom acima",
+      "startBpm": 60,
+      "targetBpm": 90,
+      "steps": [
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 5
+            }
+          ],
+          "value": "quarter"
+        },
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 7
+            }
+          ],
+          "value": "quarter",
+          "technique": "slide"
+        },
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 5
+            }
+          ],
+          "value": "quarter"
+        },
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 7
+            }
+          ],
+          "value": "quarter",
+          "technique": "slide"
+        }
+      ]
+    },
+    {
+      "title": "Nível 2: subindo e descendo uma terça",
+      "startBpm": 60,
+      "targetBpm": 90,
+      "steps": [
+        {
+          "notes": [
+            {
+              "string": 2,
+              "fret": 5
+            }
+          ],
+          "value": "quarter"
+        },
+        {
+          "notes": [
+            {
+              "string": 2,
+              "fret": 8
+            }
+          ],
+          "value": "quarter",
+          "technique": "slide"
+        },
+        {
+          "notes": [
+            {
+              "string": 2,
+              "fret": 8
+            }
+          ],
+          "value": "quarter"
+        },
+        {
+          "notes": [
+            {
+              "string": 2,
+              "fret": 5
+            }
+          ],
+          "value": "quarter",
+          "technique": "slide"
+        }
+      ]
+    },
+    {
+      "title": "Nível 3: slides dentro de uma frase",
+      "startBpm": 60,
+      "targetBpm": 100,
+      "steps": [
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 4
+            }
+          ],
+          "value": "eighth"
+        },
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 5
+            }
+          ],
+          "value": "eighth",
+          "technique": "slide"
+        },
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 7
+            }
+          ],
+          "value": "quarter"
+        },
+        {
+          "notes": [
+            {
+              "string": 2,
+              "fret": 5
+            }
+          ],
+          "value": "eighth"
+        },
+        {
+          "notes": [
+            {
+              "string": 2,
+              "fret": 8
+            }
+          ],
+          "value": "eighth",
+          "technique": "slide"
+        },
+        {
+          "notes": [
+            {
+              "string": 1,
+              "fret": 5
+            }
+          ],
+          "value": "quarter"
+        }
+      ]
+    }
+  ]
+}

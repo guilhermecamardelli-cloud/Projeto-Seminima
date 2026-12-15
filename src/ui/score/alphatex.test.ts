@@ -52,4 +52,19 @@ describe('scoreTex', () => {
       '1.6.2 (1.6 1.5{acc forcesharp}).2',
     ]);
   });
+
+  it('writes the techniques of the steps, legato and slide on the note they leave (US-801)', () => {
+    const bars = sequenceBars([
+      { notes: [{ string: 3, fret: 5 }], value: 'quarter', technique: 'down' },
+      { notes: [{ string: 3, fret: 7 }], value: 'quarter', technique: 'legato' },
+      { notes: [{ string: 3, fret: 9 }], value: 'quarter', technique: 'slide' },
+      { notes: [{ string: 2, fret: 8 }], value: 'eighth', technique: 'bend' },
+      { notes: [{ string: 2, fret: 8 }], value: 'eighth', technique: 'up' },
+      { notes: [{ string: 1, fret: 5 }], value: 'whole', technique: 'vibrato' },
+    ]);
+    expect(scoreTex({ instrument: guitar, bars }).split('\n').slice(4)).toEqual([
+      '5.3{h}.4{sd} 7.3{sl}.4 9.3.4 8.2{b (0 4)}.8 8.2.8{su} |',
+      '5.1{v}.1',
+    ]);
+  });
 });
