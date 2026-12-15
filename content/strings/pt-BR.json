@@ -264,5 +264,10 @@
   "tuner.in-tune": "Afinada",
   "tuner.high": "Alta: afrouxe a corda",
   "tuner.denied": "O microfone foi recusado. Libere o microfone para este site nas configurações do navegador e ligue de novo.",
-  "tuner.unavailable": "Não foi possível abrir um microfone neste aparelho."
+  "tuner.unavailable": "Não foi possível abrir um microfone neste aparelho.",
+  "tabs.tuner": "Afinador",
+  "tuner.idle": "Toque em Ligar e depois uma corda solta.",
+  "tuner.reference.title": "Notas de referência",
+  "tuner.reference.intro": "Sem microfone? Toque uma corda abaixo para ouvir a nota certa e afine de ouvido. Toque de novo para parar.",
+  "tuner.reference.play": "Ouvir a corda {number} ({note})"
 }

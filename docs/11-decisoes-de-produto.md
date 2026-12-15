@@ -150,6 +150,7 @@ Registro das respostas do PO (Guilherme) à lista de dúvidas, em 04/12/2026. Ca
 | 84 | Meta do S13 | **Desktop instalado:** SP-04 (3, prazo fixo) → US-1102 (8) → US-1103 (3), 14 pontos. O spike escolhe o shell e fecha o ADR-0007 antes da US-1102. A US-1103 vem logo depois, porque o app desktop guarda o progresso separado do navegador, como o iPhone (ADR-0011). O nome do app segue provisório: ele está centralizado em `src/config/app.ts`, e trocar depois é uma mudança pequena. | Roadmap |
 | 85 | Shell desktop | **Electron**, escolhido pelo PO em 15/12/2026 depois do SP-04: o mesmo Chromium dos testes, Web MIDI para o R5 e nada de Rust. O tamanho (~116 MB) não pesa para uso pessoal. | ADR-0007, US-1102 |
 | 86 | Afinador sem microfone | O afinador ganha **notas de referência**: um botão por corda solta do instrumento escolhido toca a nota em som contínuo, para afinar de ouvido. Funciona sem microfone (o computador do PO não tem). A escolha da entrada de áudio e o guia da 5ª casa ficaram de fora. | US-406 |
+| 87 | Afinador em aba própria | Escolha do PO em 15/12/2026, depois de testar no iPhone: era preciso rolar a tela para ver o ponteiro. O afinador vira a **aba Afinador**, a quinta, e sai de baixo do metrônomo. No alto ficam a nota, a corda e o ponteiro, com o botão Ligar logo abaixo. Embaixo ficam as **notas de referência** da US-406, da corda mais grossa para a mais fina. A 360 px, as abas ocupam duas linhas. | US-407, US-406 |
 
 ## Consequência no roadmap
 Com o violão no MVP e a leitura antecipada, os releases foram reordenados:

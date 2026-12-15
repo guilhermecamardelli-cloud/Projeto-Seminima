@@ -44,6 +44,7 @@ function fakeContext() {
     createGain,
     createBufferSource,
     createBuffer: vi.fn(() => ({ copyToChannel: vi.fn() })),
+    createOscillator: vi.fn(() => ({ ...fakeSource(), type: '', frequency: { value: 0 } })),
   };
   const create = vi.fn(() => context as unknown as AudioContext);
   return { context, create, gains, sources };
@@ -573,5 +574,24 @@ describe('the steps of a sequence', () => {
   it('rejects a tempo that is not one for the clicks', () => {
     const { engine } = running();
     expect(() => void engine.playSteps(riff, { metronome: { ...at120, bpm: 0 } })).toThrow();
+  });
+
+  it('holds a steady tone at the pitch until stopped or replaced (US-406)', () => {
+    const { context, create, gains } = fakeContext();
+    const engine = createWebAudioEngine(create);
+    engine.holdNote(parsePitch('A2'));
+    const tone = context.createOscillator.mock.results[0]!.value as ReturnType<
+      typeof fakeSource
+    > & { type: string; frequency: { value: number } };
+    expect([tone.type, tone.frequency.value]).toEqual(['triangle', 110]);
+    expect(tone.start).toHaveBeenCalledWith(10);
+    expect(tone.stop).not.toHaveBeenCalled();
+    const held = gains.at(-1)!;
+    expect(held.gain.setTargetAtTime).toHaveBeenCalledWith(0.25, 10, 0.01);
+    engine.holdNote(parsePitch('E2'));
+    expect(tone.stop).toHaveBeenCalled();
+    engine.stop();
+    const second = context.createOscillator.mock.results[1]!.value as ReturnType<typeof fakeSource>;
+    expect(second.stop).toHaveBeenCalled();
   });
 });

@@ -29,6 +29,11 @@ export interface StepOptions {
 export interface AudioEngine {
   /** Plays the pitches together: one is a note, several are a chord. */
   playTogether(pitches: readonly Pitch[]): void;
+  /**
+   * Holds the pitch as a steady tone, to tune by ear (US-406), until stop() or another call that
+   * plays notes.
+   */
+  holdNote(pitch: Pitch): void;
   /** Plays one pitch after the other. Resolves at the end, or when something stops it. */
   playSequence(pitches: readonly Pitch[], secondsPerNote: number): Promise<void>;
   /**

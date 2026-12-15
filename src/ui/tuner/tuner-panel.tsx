@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import type { InstrumentDefinition } from '../../core/instrument/index.ts';
+import type { AudioEngine } from '../../audio/index.ts';
+import type { InstrumentDefinition, InstrumentString } from '../../core/instrument/index.ts';
 import { formatNote, type NotationStyle } from '../../core/notation/index.ts';
 import {
   detectFrequency,
@@ -22,6 +23,8 @@ const FRAME_SIZE = 4096;
 
 interface TunerPanelProps {
   readonly microphone: Microphone;
+  /** Plays the reference notes (US-406). */
+  readonly audio: AudioEngine;
   readonly instrument: InstrumentDefinition;
   readonly notation: NotationStyle;
 }
@@ -35,11 +38,14 @@ interface Heard {
  * The tuner (US-405): the microphone is on only while the tuner is, and the sound only passes
  * through memory (ADR-0012). It shows the note heard, the nearest open string and how far.
  */
-export function TunerPanel({ microphone, instrument, notation }: TunerPanelProps) {
+export function TunerPanel({ microphone, audio, instrument, notation }: TunerPanelProps) {
   const [isOn, setOn] = useState(false);
   const [isListening, setListening] = useState(false);
   const [problem, setProblem] = useState<MicrophoneError['reason']>();
   const [heard, setHeard] = useState<Heard>();
+  /** The string whose reference note is sounding (US-406). */
+  const [held, setHeld] = useState<number>();
+  const heldRef = useRef(false);
   const id = useId();
 
   // The instrument can change while listening: the reading follows it without reopening.
@@ -50,7 +56,26 @@ export function TunerPanel({ microphone, instrument, notation }: TunerPanelProps
   /** Turns the microphone off; set while it is on or opening. */
   const stopRef = useRef<() => void>(undefined);
 
-  useEffect(() => () => stopRef.current?.(), []);
+  // Leaving the tuner tab unmounts it: the microphone and a held note stop with it.
+  useEffect(
+    () => () => {
+      stopRef.current?.();
+      if (heldRef.current) audio.stop();
+    },
+    [audio],
+  );
+
+  function toggleReference(string: InstrumentString) {
+    if (held === string.index) {
+      audio.stop();
+      heldRef.current = false;
+      setHeld(undefined);
+    } else {
+      audio.holdNote(string.open);
+      heldRef.current = true;
+      setHeld(string.index);
+    }
+  }
 
   function turnOff() {
     stopRef.current?.();
@@ -121,54 +146,78 @@ export function TunerPanel({ microphone, instrument, notation }: TunerPanelProps
   const cents = heard ? Math.round(heard.reading.cents) : 0;
   const needle = Math.min(50, Math.max(-50, cents));
 
+  // From the thickest string, as they lie under the hand.
+  const strings = [...instrument.strings].sort((a, b) => b.index - a.index);
+
   return (
     <section className={styles.panel} aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`} className={styles.title}>
         {t('tuner.title')}
       </h2>
-      <p className={styles.hint}>{t('tuner.privacy')}</p>
+
+      <div className={styles.reading} aria-live="polite">
+        {heard ? (
+          <>
+            <p className={styles.note}>{formatNote(heard.pitch.note, notation)}</p>
+            <p className={styles.string}>
+              {t('tuner.string', {
+                number: heard.reading.string.index,
+                note: formatNote(heard.reading.string.open.note, notation),
+              })}
+            </p>
+            <div
+              className={styles.meter}
+              role="img"
+              aria-label={t('tuner.cents', { cents: cents > 0 ? `+${cents}` : `${cents}` })}
+            >
+              <span className={styles.center} />
+              <span
+                className={styles.needle}
+                data-state={heard.reading.state}
+                style={{ left: `${50 + needle}%` }}
+              />
+            </div>
+            <p className={styles.state} data-state={heard.reading.state}>
+              {t(`tuner.${heard.reading.state}`)}
+            </p>
+          </>
+        ) : (
+          <p className={styles.waiting}>
+            {t(!isOn ? 'tuner.idle' : isListening ? 'tuner.listening' : 'tuner.opening')}
+          </p>
+        )}
+      </div>
+
       <button type="button" className={styles.play} aria-pressed={isOn} onClick={toggle}>
         {t(isOn ? 'tuner.stop' : 'tuner.start')}
       </button>
-
       {problem && (
         <p className={styles.notice} role="alert">
           {t(`tuner.${problem}`)}
         </p>
       )}
+      <p className={styles.hint}>{t('tuner.privacy')}</p>
 
-      {isOn && (
-        <div className={styles.reading} aria-live="polite">
-          {heard ? (
-            <>
-              <p className={styles.note}>{formatNote(heard.pitch.note, notation)}</p>
-              <p className={styles.string}>
-                {t('tuner.string', {
-                  number: heard.reading.string.index,
-                  note: formatNote(heard.reading.string.open.note, notation),
-                })}
-              </p>
-              <div
-                className={styles.meter}
-                role="img"
-                aria-label={t('tuner.cents', { cents: cents > 0 ? `+${cents}` : `${cents}` })}
-              >
-                <span className={styles.center} />
-                <span
-                  className={styles.needle}
-                  data-state={heard.reading.state}
-                  style={{ left: `${50 + needle}%` }}
-                />
-              </div>
-              <p className={styles.state} data-state={heard.reading.state}>
-                {t(`tuner.${heard.reading.state}`)}
-              </p>
-            </>
-          ) : (
-            <p className={styles.hint}>{t(isListening ? 'tuner.listening' : 'tuner.opening')}</p>
-          )}
-        </div>
-      )}
+      <h3 className={styles.subtitle}>{t('tuner.reference.title')}</h3>
+      <p className={styles.hint}>{t('tuner.reference.intro')}</p>
+      <div className={styles.references}>
+        {strings.map((string) => {
+          const note = formatNote(string.open.note, notation);
+          return (
+            <button
+              key={string.index}
+              type="button"
+              className={styles.reference}
+              aria-pressed={held === string.index}
+              aria-label={t('tuner.reference.play', { number: string.index, note })}
+              onClick={() => toggleReference(string)}
+            >
+              <span className={styles.referenceNumber}>{string.index}</span>
+              {note}
+            </button>
+          );
+        })}
+      </div>
     </section>
   );
 }
