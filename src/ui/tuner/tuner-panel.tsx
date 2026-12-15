@@ -5,6 +5,7 @@ import {
   detectFrequency,
   nearestPitch,
   readString,
+  steadyFrequency,
   type StringReading,
 } from '../../core/tuning/index.ts';
 import { MicrophoneError, type Microphone } from '../../platform/index.ts';
@@ -13,8 +14,10 @@ import styles from './tuner-panel.module.css';
 
 /** How often the sound is read: about 12 times a second. */
 const READ_EVERY_MS = 80;
-/** A reading stays on screen this long after the string stops sounding. */
-const HOLD_MS = 1500;
+/** A reading stays on screen this long after the string stops sounding, to be read (#119). */
+const HOLD_MS = 4000;
+/** How many of the latest frequencies the needle follows, by their median: about 0.4 s. */
+const STEADY_FRAMES = 5;
 const FRAME_SIZE = 4096;
 
 interface TunerPanelProps {
@@ -79,12 +82,16 @@ export function TunerPanel({ microphone, instrument, notation }: TunerPanelProps
         setListening(true);
         const frame = new Float32Array(FRAME_SIZE);
         let lastHeard = 0;
+        let recent: number[] = [];
         const timer = setInterval(() => {
           input.read(frame);
-          const frequency = detectFrequency(frame, input.sampleRate);
+          const heardNow = detectFrequency(frame, input.sampleRate);
+          const now = Date.now();
+          if (heardNow !== undefined) recent = [...recent, heardNow].slice(-STEADY_FRAMES);
+          else if (now - lastHeard > HOLD_MS) recent = [];
+          const frequency = heardNow === undefined ? undefined : steadyFrequency(recent);
           const reading =
             frequency === undefined ? undefined : readString(instrumentRef.current, frequency);
-          const now = Date.now();
           if (frequency !== undefined && reading !== undefined) {
             lastHeard = now;
             setHeard({ pitch: nearestPitch(frequency).pitch, reading });
