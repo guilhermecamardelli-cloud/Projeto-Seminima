@@ -1,0 +1,90 @@
+import { describe, expect, it } from 'vitest';
+import type { InstrumentDefinition } from '../instrument/index.ts';
+import { parsePitch, pitchToString } from '../pitch/index.ts';
+import { centsFrom, detectFrequency, nearestPitch, readString, tuningState } from './index.ts';
+
+const RATE = 48_000;
+const SIZE = 2048;
+
+/** A plucked-string-like note: the 2nd harmonic louder than the fundamental, plus noise. */
+function pluck(frequency: number, noise = 0): Float32Array {
+  let seed = 7;
+  const random = () => ((seed = (seed * 1664525 + 1013904223) % 2 ** 32) / 2 ** 32) * 2 - 1;
+  const amplitudes = [0.6, 1, 0.7, 0.5, 0.35, 0.25];
+  return Float32Array.from({ length: SIZE }, (_, i) => {
+    let value = 0;
+    amplitudes.forEach((amplitude, h) => {
+      value += amplitude * Math.sin((2 * Math.PI * frequency * (h + 1) * i) / RATE + h);
+    });
+    return value + noise * random();
+  });
+}
+
+const guitar: InstrumentDefinition = {
+  id: 'guitar',
+  name: 'Guitarra',
+  family: 'fretted',
+  frets: 22,
+  markers: [],
+  strings: ['E4', 'B3', 'G3', 'D3', 'A2', 'E2'].map((open, at) => ({
+    index: at + 1,
+    open: parsePitch(open),
+  })),
+};
+
+describe('detectFrequency (US-405, ADR-0012)', () => {
+  it.each([82.41, 110, 146.83, 196, 246.94, 329.63, 659.26, 987.77])(
+    'finds %f Hz within 5 cents, without jumping an octave, even with noise',
+    (frequency) => {
+      for (const noise of [0, 0.3]) {
+        const found = detectFrequency(pluck(frequency, noise), RATE);
+        expect(found).toBeDefined();
+        expect(Math.abs(1200 * Math.log2(found! / frequency))).toBeLessThan(5);
+      }
+    },
+  );
+
+  it('finds nothing in silence, in a quiet hum or in noise', () => {
+    expect(detectFrequency(new Float32Array(SIZE), RATE)).toBeUndefined();
+    expect(
+      detectFrequency(
+        pluck(110).map((v) => v * 0.001),
+        RATE,
+      ),
+    ).toBeUndefined();
+    let seed = 3;
+    const noise = Float32Array.from({ length: SIZE }, () => {
+      seed = (seed * 1664525 + 1013904223) % 2 ** 32;
+      return (seed / 2 ** 32) * 2 - 1;
+    });
+    expect(detectFrequency(noise, RATE)).toBeUndefined();
+    expect(detectFrequency([1, -1], RATE)).toBeUndefined();
+  });
+});
+
+describe('tuning a string', () => {
+  it('names the nearest pitch and the cents to it', () => {
+    const { pitch, cents } = nearestPitch(445);
+    expect(pitchToString(pitch)).toBe('A4');
+    expect(cents).toBeCloseTo(19.56, 1);
+    expect(centsFrom(220, parsePitch('A3'))).toBeCloseTo(0);
+  });
+
+  it('says low, in tune or high, with 5 cents of room', () => {
+    expect([-6, -5, 0, 5, 6].map(tuningState)).toEqual([
+      'low',
+      'in-tune',
+      'in-tune',
+      'in-tune',
+      'high',
+    ]);
+  });
+
+  it('picks the open string nearest to what was heard, from the instrument data', () => {
+    const low = readString(guitar, 80)!;
+    expect([low.string.index, low.state]).toEqual([6, 'low']);
+    const g = readString(guitar, 196.5)!;
+    expect([g.string.index, g.state]).toEqual([3, 'in-tune']);
+    expect(readString({ ...guitar, strings: [] }, 100)).toBeUndefined();
+  });
+});

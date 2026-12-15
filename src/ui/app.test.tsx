@@ -8,7 +8,11 @@ import { loadCurriculum } from '../lessons/lessons.ts';
 import { loadPracticeExercises } from '../lessons/practice.ts';
 import { loadTechniques } from '../lessons/techniques.ts';
 import { StorageError, type KeyValueStore } from '../platform/index.ts';
-import { createInMemoryFiles, createInMemoryPlatform } from '../platform/memory/index.ts';
+import {
+  createInMemoryFiles,
+  createInMemoryMicrophone,
+  createInMemoryPlatform,
+} from '../platform/memory/index.ts';
 import {
   createProgressRepository,
   EMPTY_PROGRESS,
@@ -58,6 +62,7 @@ function renderApp(
       createScore={createScore}
       createFileScore={createFileScore}
       files={createInMemoryFiles([])}
+      microphone={createInMemoryMicrophone(() => 0)}
       repository={repository}
       start={start}
     />,

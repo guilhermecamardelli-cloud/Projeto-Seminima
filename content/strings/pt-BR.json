@@ -251,5 +251,18 @@
   "tempo.moderato": "Moderato",
   "tempo.allegro": "Allegro",
   "tempo.presto": "Presto",
-  "tempo.prestissimo": "Prestissimo"
+  "tempo.prestissimo": "Prestissimo",
+  "tuner.title": "Afinador",
+  "tuner.privacy": "Usa o microfone só enquanto estiver ligado. Nada é gravado nem enviado.",
+  "tuner.start": "Ligar",
+  "tuner.stop": "Desligar",
+  "tuner.opening": "Abrindo o microfone...",
+  "tuner.listening": "Toque uma corda solta.",
+  "tuner.string": "Corda {number} ({note})",
+  "tuner.cents": "{cents} cents",
+  "tuner.low": "Baixa: aperte a corda",
+  "tuner.in-tune": "Afinada",
+  "tuner.high": "Alta: afrouxe a corda",
+  "tuner.denied": "O microfone foi recusado. Libere o microfone para este site nas configurações do navegador e ligue de novo.",
+  "tuner.unavailable": "Não foi possível abrir um microfone neste aparelho."
 }
