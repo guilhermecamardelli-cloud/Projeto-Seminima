@@ -1,6 +1,6 @@
 # ADR-0012 — Detecção de altura do afinador: YIN no aparelho
 
-- **Status:** Proposta (aguarda o PO)
+- **Status:** Aceita (aprovada pelo PO em 14/12/2026, após o SP-03)
 - **Data:** 2026-12-14
 - **Relacionada:** SP-03, US-405, ADR-0006 (áudio), ADR-0007 (plataforma), RNF de privacidade
 
@@ -23,7 +23,7 @@ A autocorrelação simples erra a oitava quando o segundo harmônico é mais for
 3. **Biblioteca pronta (por exemplo `pitchy`, que usa McLeod/MPM).** Menos código nosso, mais uma dependência para um trecho pequeno e central.
 4. **Serviço externo.** Fora de questão: o áudio sairia do aparelho.
 
-## Decisão proposta
+## Decisão
 Usar o **YIN escrito no projeto**:
 - `core/tuning/` recebe um quadro de amostras (`Float32Array` e a taxa) e devolve a frequência, ou nada se não houver nota clara; e converte frequência em nota mais próxima e cents. Puro, sem Web Audio (regra 1).
 - O microfone fica atrás de `PlatformServices.microphone` (regra 7): `open()` devolve uma fonte de quadros e `close()` desliga a trilha. A versão web usa `getUserMedia` e um `AnalyserNode`; nada é gravado, os quadros só passam pela memória.
