@@ -38,7 +38,7 @@ A **US-1101** (camada `platform/`) fica no S2 para existir bem antes de `progres
 
 **Marco do R1.1:** fim do S8 — o autor monta, toca e salva sequências no braço, e o visual Madeira tem o metrônomo de pêndulo. **Alcançado em 13/12/2026**, com os 12 pontos do S8 entregues (retrospectiva do Sprint 8).
 
-**Reta final do R2 (decidida pelo PO em 14/12/2026):** o time fecha o R2 sem esperar o PO a cada história: decide as escolhas de produto pela opção recomendada, registra em `docs/11`, mescla com a CI verde e para quando o uso semanal chegar a 50%. O S10 terminou em 14/12/2026 com os 16 pontos; o S11 e o S12 foram planejados pelo time na mesma regra.
+**Reta final do R2 (decidida pelo PO em 14/12/2026):** o time fecha o R2 sem esperar o PO a cada história: decide as escolhas de produto pela opção recomendada, registra em `docs/11`, mescla com a CI verde e para quando o uso semanal chegar a 50%. O S10 terminou em 14/12/2026 com os 16 pontos; o S11 e o S12 foram planejados pelo time na mesma regra e terminaram no mesmo dia, com o R2 completo (retrospectiva dos Sprints 10 a 12). O ADR-0012 (afinador) foi aprovado pelo PO.
 
 **Primeiro sprint do R2:** o S9 entregou os 16 pontos em 14/12/2026: a alphaTab escolhida (ADR-0005), a tablatura das sequências e o campo harmônico completo (retrospectiva do Sprint 9).
 
