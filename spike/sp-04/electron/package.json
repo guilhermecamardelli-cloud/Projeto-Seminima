@@ -1,0 +1,38 @@
+{
+  "name": "seminima-desktop-spike-electron",
+  "private": true,
+  "version": "0.0.1",
+  "description": "SP-04: Electron shell over the web build",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --mac dmg --arm64"
+  },
+  "build": {
+    "appId": "dev.seminima.spike",
+    "productName": "Seminima",
+    "files": [
+      "main.cjs",
+      "app/**"
+    ],
+    "mac": {
+      "identity": null,
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "O afinador ouve a corda pelo microfone. Nada é gravado nem enviado."
+      }
+    },
+    "directories": {
+      "output": "out"
+    },
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": true
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  }
+}

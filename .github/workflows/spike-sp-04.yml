@@ -1,0 +1,92 @@
+# SP-04 (throwaway): build the same web app in Electron and in Tauri, on macOS and Windows,
+# and measure installer size and what each web engine offers. Never merged to main.
+name: SP-04 desktop spike
+
+on:
+  push:
+    branches: [spike/sp-04-desktop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shell:
+    name: ${{ matrix.shell }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+        shell: [electron, tauri]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Build the web app for the shell
+        run: |
+          OUT=spike/sp-04/${{ matrix.shell }}/app
+          BASE_PATH=/ npx vite build --outDir "$OUT" --emptyOutDir
+          cp spike/sp-04/measure.js "$OUT/measure.js"
+          node -e "const f=process.argv[1],fs=require('fs');fs.writeFileSync(f,fs.readFileSync(f,'utf8').replace('</head>','<script src=\"/measure.js\" defer></script></head>'))" "$OUT/index.html"
+      - if: matrix.shell == 'tauri'
+        uses: dtolnay/rust-toolchain@stable
+      - if: matrix.shell == 'tauri'
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: spike/sp-04/tauri/src-tauri
+      - name: Package with Tauri
+        if: matrix.shell == 'tauri'
+        working-directory: spike/sp-04/tauri
+        run: |
+          START=$(date +%s)
+          npx --yes @tauri-apps/cli@2 icon ../../../public/icons/icon-512.png -o src-tauri/icons
+          npx --yes @tauri-apps/cli@2 build
+          echo "BUILD_SECONDS=$(( $(date +%s) - START ))" >> "$GITHUB_ENV"
+          echo "BUNDLES=spike/sp-04/tauri/src-tauri/target/release/bundle" >> "$GITHUB_ENV"
+          BIN=src-tauri/target/release/seminima-spike; [ -f "$BIN.exe" ] && BIN="$BIN.exe"
+          echo "APP_BIN=spike/sp-04/tauri/$BIN" >> "$GITHUB_ENV"
+      - name: Package with Electron
+        if: matrix.shell == 'electron'
+        working-directory: spike/sp-04/electron
+        run: |
+          START=$(date +%s)
+          npm install --no-audit --no-fund
+          if [ "$RUNNER_OS" = macOS ]; then npx electron-builder --mac dmg --arm64; else npx electron-builder --win nsis --x64; fi
+          echo "BUILD_SECONDS=$(( $(date +%s) - START ))" >> "$GITHUB_ENV"
+          echo "BUNDLES=spike/sp-04/electron/out" >> "$GITHUB_ENV"
+          if [ "$RUNNER_OS" = macOS ]; then BIN=out/mac-arm64/Seminima.app/Contents/MacOS/Seminima; else BIN=out/win-unpacked/Seminima.exe; fi
+          echo "APP_BIN=spike/sp-04/electron/$BIN" >> "$GITHUB_ENV"
+      - name: Sizes
+        run: |
+          {
+            echo "## ${{ matrix.shell }} on ${{ matrix.os }}"
+            echo "Build: ${BUILD_SECONDS}s"
+            echo '```'
+            find "$BUNDLES" -maxdepth 3 \( -name '*.dmg' -o -name '*.exe' -o -name '*.msi' \) -not -path '*unpacked*' -exec ls -l {} \; | awk '{printf "%.1f MB  %s\n", $5/1048576, $9}'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Open the app and measure
+        run: |
+          node spike/sp-04/listen.cjs measure.json &
+          LISTENER=$!
+          "$APP_BIN" &
+          APP=$!
+          wait $LISTENER || true
+          kill $APP 2>/dev/null || true
+          { echo '```json'; cat measure.json 2>/dev/null || echo 'no measure'; echo; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.shell }}-${{ matrix.os }}
+          retention-days: 3
+          path: |
+            ${{ env.BUNDLES }}/**/*.dmg
+            ${{ env.BUNDLES }}/**/*.msi
+            ${{ env.BUNDLES }}/**/*setup*.exe
+            ${{ env.BUNDLES }}/*.exe

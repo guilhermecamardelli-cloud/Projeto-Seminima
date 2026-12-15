@@ -6,3 +6,9 @@ coverage
 *.tsbuildinfo
 test-results
 playwright-report
+spike/sp-04/*/app
+spike/sp-04/*/out
+spike/sp-04/*/node_modules
+spike/sp-04/tauri/src-tauri/target
+spike/sp-04/tauri/src-tauri/icons
+spike/sp-04/tauri/src-tauri/gen
