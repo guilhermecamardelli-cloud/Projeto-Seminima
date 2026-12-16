@@ -175,6 +175,7 @@ Base de tudo. Sem interface.
 
 **US-904 (ideia, futuro)** — Gamificação além do básico: conquistas, metas semanais e desafios.
 **US-903 (R5, 5)** — Exportar/importar progresso (arquivo) para trocar de dispositivo. *(a parte de formato web↔desktop foi antecipada em US-1103)*
+- Fechada sem código na reta final: a US-1103 já exporta e importa o progresso em arquivo, na web e no desktop, o que cobre a troca de dispositivo.
 
 ---
 
