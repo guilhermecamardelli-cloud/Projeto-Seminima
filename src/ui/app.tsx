@@ -195,6 +195,7 @@ export function App(props: AppProps) {
                     instrument={instrument}
                     createScore={createScore}
                     theme={theme}
+                    audio={audio}
                   />
                   <StatsPanel
                     progress={progress}
