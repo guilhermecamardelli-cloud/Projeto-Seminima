@@ -8,7 +8,7 @@ import {
 } from '../core/instrument/index.ts';
 import { parsePitch, pitchToString } from '../core/pitch/index.ts';
 import { InvalidContentError } from './errors.ts';
-import { loadInstruments, parseInstrument } from './instruments.ts';
+import { loadInstruments, loadKeyboards, parseInstrument } from './instruments.ts';
 import { loadVoicings } from './voicings.ts';
 
 const PATH = 'content/instruments/guitar-drop-d.json';
@@ -68,6 +68,7 @@ describe.each([
 describe('parseInstrument', () => {
   it('accepts a new tuning as data only', () => {
     const instrument = parseInstrument(PATH, dropD);
+    if (instrument.family !== 'fretted') throw new Error('not fretted');
     expect(pitchToString(pitchAt(instrument, { string: 6, fret: 7 }))).toBe('A2');
   });
 
@@ -77,7 +78,8 @@ describe('parseInstrument', () => {
     ['strings out of order', { strings: dropD.strings.toReversed() }, /numbered 1 to N/],
     ['a marker past the last fret', { markers: [24] }, /frets that exist/],
     ['no frets', { frets: 0 }, /frets/],
-    ['an unknown family', { family: 'keyboard' }, /family/],
+    ['an unknown family', { family: 'harp' }, /family/],
+    ['a keyboard with strings', { family: 'keyboard' }, /lowest|Unrecognized/],
     ['an unknown field', { fret: 22 }, /fret/],
     ['an id that is not kebab-case', { id: 'Drop D' }, /kebab-case/],
     ['an id different from the file name', { id: 'other' }, /file name must match/],
@@ -125,5 +127,17 @@ describe.each([
     const instrument = loadInstrument(id);
     expect(loadVoicings(loadInstruments()).some((v) => v.instruments.includes(id))).toBe(false);
     expect(sameTuning(instrument, loadInstrument('guitar-6-standard'))).toBe(false);
+  });
+});
+
+describe('keyboards (US-204)', () => {
+  it('loads the keyboards apart from the fretted instruments, the smallest first', () => {
+    expect(loadKeyboards().map(({ id }) => id)).toEqual(['keyboard-61', 'piano-88']);
+    expect(loadInstruments().every(({ family }) => family === 'fretted')).toBe(true);
+  });
+
+  it('refuses a keyboard of less than an octave', () => {
+    const small = { id: 'x', name: 'X', family: 'keyboard', lowest: 'C4', highest: 'B4' };
+    expect(() => parseInstrument('content/instruments/x.json', small)).toThrow(/an octave/);
   });
 });

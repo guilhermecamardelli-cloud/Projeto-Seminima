@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import type { InstrumentDefinition } from '../core/instrument/index.ts';
+import type { InstrumentDefinition, KeyboardDefinition } from '../core/instrument/index.ts';
+import { pitchToMidi } from '../core/pitch/index.ts';
 import { InvalidPitchError, parsePitch, type Pitch } from '../core/pitch/index.ts';
 import { InvalidContentError } from './errors.ts';
 
@@ -31,9 +32,27 @@ const instrumentSchema = z
     message: 'must be frets that exist',
   });
 
+const keyboardSchema = z
+  .strictObject({
+    id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'must be in kebab-case'),
+    name: z.string().min(1),
+    family: z.literal('keyboard'),
+    lowest: pitchSchema,
+    highest: pitchSchema,
+  })
+  .refine(({ lowest, highest }) => pitchToMidi(highest) - pitchToMidi(lowest) >= 12, {
+    path: ['highest'],
+    message: 'must be at least an octave above the lowest key',
+  });
+
 /** Validates one instrument file. The file is named after the id, which keeps ids unique. */
-export function parseInstrument(path: string, data: unknown): InstrumentDefinition {
-  const result = instrumentSchema.safeParse(data);
+export function parseInstrument(
+  path: string,
+  data: unknown,
+): InstrumentDefinition | KeyboardDefinition {
+  const keyboard =
+    typeof data === 'object' && data !== null && 'family' in data && data.family === 'keyboard';
+  const result = (keyboard ? keyboardSchema : instrumentSchema).safeParse(data);
   if (!result.success) {
     throw new InvalidContentError(`${path}: ${z.prettifyError(result.error)}`);
   }
@@ -48,11 +67,24 @@ export function parseInstrument(path: string, data: unknown): InstrumentDefiniti
  * guitars before the basses, US-205), then by name. Adding a file there is enough (RNF-09).
  */
 export function loadInstruments(): readonly InstrumentDefinition[] {
+  return loadAll()
+    .filter((instrument): instrument is InstrumentDefinition => instrument.family === 'fretted')
+    .sort((a, b) => b.strings.length - a.strings.length || a.name.localeCompare(b.name, 'pt-BR'));
+}
+
+/** The keyboards in content/instruments (US-204), from the smallest range. */
+export function loadKeyboards(): readonly KeyboardDefinition[] {
+  const range = ({ lowest, highest }: KeyboardDefinition) =>
+    pitchToMidi(highest) - pitchToMidi(lowest);
+  return loadAll()
+    .filter((instrument): instrument is KeyboardDefinition => instrument.family === 'keyboard')
+    .sort((a, b) => range(a) - range(b));
+}
+
+function loadAll(): readonly (InstrumentDefinition | KeyboardDefinition)[] {
   const files = import.meta.glob<unknown>('../../content/instruments/*.json', {
     eager: true,
     import: 'default',
   });
-  return Object.entries(files)
-    .map(([path, data]) => parseInstrument(path, data))
-    .sort((a, b) => b.strings.length - a.strings.length || a.name.localeCompare(b.name, 'pt-BR'));
+  return Object.entries(files).map(([path, data]) => parseInstrument(path, data));
 }

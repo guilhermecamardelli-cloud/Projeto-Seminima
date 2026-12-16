@@ -2,7 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createWebAudioEngine } from './audio/web/web-audio-engine.ts';
 import { APP_SLUG } from './config/app.ts';
-import { loadInstruments } from './lessons/instruments.ts';
+import { loadInstruments, loadKeyboards } from './lessons/instruments.ts';
 import { loadCurriculum } from './lessons/lessons.ts';
 import { loadPracticeExercises } from './lessons/practice.ts';
 import { loadProgressions } from './lessons/progressions.ts';
@@ -40,6 +40,7 @@ createRoot(rootElement).render(
       practice={loadPracticeExercises()}
       techniques={loadTechniques()}
       progressions={loadProgressions()}
+      keyboards={loadKeyboards()}
       curriculum={loadCurriculum()}
       audio={createWebAudioEngine()}
       createScore={createAlphaTabRenderer}

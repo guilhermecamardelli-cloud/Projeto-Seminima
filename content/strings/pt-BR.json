@@ -3,6 +3,7 @@
   "app.status": "Em construção.",
   "app.version": "versão {version}",
   "instrument.label": "Instrumento",
+  "keyboard.hint": "Toque numa tecla para ouvi-la. A tônica fica em destaque; role para os lados para ver o teclado todo.",
   "labels.legend": "Rótulos",
   "labels.name": "Nome",
   "labels.degree": "Grau",

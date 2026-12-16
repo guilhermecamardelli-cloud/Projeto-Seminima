@@ -1,0 +1,7 @@
+{
+  "id": "piano-88",
+  "name": "Piano de 88 teclas",
+  "family": "keyboard",
+  "lowest": "A0",
+  "highest": "C8"
+}
