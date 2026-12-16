@@ -1,0 +1,8 @@
+{
+  "id": "pop-one-five-six-four",
+  "order": 2,
+  "title": "I – V – vi – IV (pop)",
+  "quality": "major",
+  "sevenths": false,
+  "chords": [{ "degree": 1 }, { "degree": 5 }, { "degree": 6 }, { "degree": 4 }]
+}
