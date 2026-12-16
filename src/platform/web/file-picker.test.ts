@@ -41,4 +41,36 @@ describe('createFilePicker', () => {
     await expect(none.picker.open(['.gp'])).resolves.toBeUndefined();
     none.click.mockRestore();
   });
+
+  it('saves a file as a download made in the page (US-1103)', async () => {
+    vi.useFakeTimers();
+    const blobs: Blob[] = [];
+    URL.createObjectURL = vi.fn((blob: Blob) => {
+      blobs.push(blob);
+      return 'blob:progress';
+    });
+    const revoke = vi.fn<(url: string) => void>();
+    URL.revokeObjectURL = revoke;
+    const links: HTMLAnchorElement[] = [];
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      links.push(this);
+    });
+    await createFilePicker(document).save({
+      name: 'seminima-progresso-2026-12-16.json',
+      text: '{"a":1}',
+      type: 'application/json',
+    });
+    const clicked = links[0];
+    expect(clicked?.download).toBe('seminima-progresso-2026-12-16.json');
+    expect(clicked?.href).toBe('blob:progress');
+    expect(blobs[0]?.type).toBe('application/json');
+    await expect(blobs[0]?.text()).resolves.toBe('{"a":1}');
+    expect(revoke).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(60_000);
+    expect(revoke).toHaveBeenCalledWith('blob:progress');
+    click.mockRestore();
+    vi.useRealTimers();
+  });
 });

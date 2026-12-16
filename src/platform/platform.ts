@@ -36,9 +36,18 @@ export interface PickedFile {
   readonly bytes: Uint8Array;
 }
 
+/** A file the app hands to the user to keep, such as the progress (US-1103). */
+export interface FileToSave {
+  /** The suggested name, such as "seminima-progresso-2026-12-16.json". */
+  readonly name: string;
+  readonly text: string;
+  /** The media type, such as "application/json". */
+  readonly type: string;
+}
+
 /**
- * Files the user opens (US-703). On the web it is the browser's file picker; the desktop
- * implementation (US-1104) will use the system's dialog.
+ * Files the user opens (US-703) and saves (US-1103). On the web it is the browser's file
+ * picker and download; the desktop implementation (US-1104) will use the system's dialogs.
  */
 export interface FileService {
   /**
@@ -46,6 +55,8 @@ export interface FileService {
    * Resolves to undefined when the user cancels.
    */
   open(accept: readonly string[]): Promise<PickedFile | undefined>;
+  /** Hands the file to the user: where it goes is theirs to choose. It never leaves the device. */
+  save(file: FileToSave): Promise<void>;
 }
 
 /**

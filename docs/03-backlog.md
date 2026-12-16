@@ -190,7 +190,7 @@ Base de tudo. Sem interface.
 - Instaladores **sem assinatura digital** (decisão 81): a primeira abertura mostra o aviso do sistema, e o README explica como abrir. O Windows é conferido por um teste de fumaça no CI (o app abre e mostra a tela inicial); o teste à mão é só no macOS (decisão 82).
 
 **US-1103 (R3, 3)** — Quero que o **progresso seja o mesmo formato** na web e no desktop (exportar/importar), para migrar entre eles.
-- CA: arquivo JSON versionado exportado de um e importado no outro sem perda.
+- CA: arquivo JSON versionado exportado de um e importado no outro sem perda. Seção "Seu progresso" acima do rodapé; importar substitui o progresso depois de comparar os dois e confirmar; arquivos que não são progresso, danificados ou de versão mais nova são recusados sem mudar nada (decisão 89).
 
 **US-1104 (R3, 5)** — Como Guilherme, quero **abrir arquivos de tablatura/partitura do meu computador** no app desktop.
 - CA: diálogo "Abrir arquivo" via implementação desktop do `FileService` (a interface nasce na US-703); formatos suportados definidos após SP-01; na web, continua o seletor de arquivo.

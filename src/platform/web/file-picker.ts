@@ -2,7 +2,7 @@ import type { FileService } from '../platform.ts';
 
 /**
  * The browser's file picker (US-703): an input that is never on screen. The file is read in
- * the page and never sent anywhere.
+ * the page and never sent anywhere. Saving (US-1103) is a download made in the page.
  */
 export function createFilePicker(document: Document): FileService {
   return {
@@ -24,6 +24,17 @@ export function createFilePicker(document: Document): FileService {
         });
         input.click();
       });
+    },
+
+    save(file) {
+      const url = URL.createObjectURL(new Blob([file.text], { type: file.type }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = file.name;
+      link.click();
+      // Later, or some browsers cancel the download that just started.
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      return Promise.resolve();
     },
   };
 }

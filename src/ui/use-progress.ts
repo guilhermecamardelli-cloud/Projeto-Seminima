@@ -25,5 +25,13 @@ export function useProgress(repository: ProgressRepository, start: ProgressStart
       .catch((error: unknown) => setProblem(problemOf(error)));
   }
 
-  return { progress, problem, update };
+  /** Puts another progress in place of this one, as it is (US-1103). */
+  function replace(next: Progress) {
+    setProgress(next);
+    saving.current = saving.current
+      .then(() => repository.save(next))
+      .catch((error: unknown) => setProblem(problemOf(error)));
+  }
+
+  return { progress, problem, update, replace };
 }

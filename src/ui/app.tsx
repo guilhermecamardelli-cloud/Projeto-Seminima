@@ -41,6 +41,7 @@ import { Tabs } from './tabs.tsx';
 import { TwoWaySwitch } from './two-way-switch.tsx';
 import { ScoreFileView } from './score/score-file-view.tsx';
 import type { CreateFileScoreRenderer, CreateScoreRenderer } from './score/score-renderer.ts';
+import { ProgressFile } from './progress-file/progress-file.tsx';
 import { useProgress } from './use-progress.ts';
 
 type Area = 'explore' | 'practice' | 'lessons' | 'read' | 'tuner';
@@ -70,7 +71,7 @@ export function App(props: AppProps) {
   const { instruments, voicings, practice, curriculum, audio, createScore, repository, start } =
     props;
   const { createFileScore, files, microphone, techniques } = props;
-  const { progress, problem, update } = useProgress(repository, start);
+  const { progress, problem, update, replace } = useProgress(repository, start);
   const { settings } = progress;
   const theme = settings.theme ?? DEFAULT_THEME;
   const notation = settings.notationStyle ?? DEFAULT_NOTATION_STYLE;
@@ -246,6 +247,7 @@ export function App(props: AppProps) {
         />
         <MetronomePanel audio={audio} theme={theme} />
       </main>
+      <ProgressFile progress={progress} files={files} onReplace={replace} />
       <footer className={styles.footer}>
         {t('app.status')} · {t('app.version', { version: APP_VERSION })}
       </footer>

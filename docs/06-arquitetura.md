@@ -81,6 +81,8 @@ Interface `AudioEngine` com `playTogether` (uma nota ou um acorde), `playSequenc
 ### 3.5 `progress/` — Persistência
 Interface `ProgressRepository` (`load`, `save`). Grava pelo `KeyValueStore` de `platform/` (no navegador, `localStorage`/IndexedDB). Guarda também as configurações do usuário (`settings`: notação, instrumento, volume, visual), no mesmo documento versionado (§4.3). Trocar por backend no futuro não afeta o resto (padrão **Repository**).
 
+**Arquivo de progresso (US-1103, decisão 89):** `progress/transfer.ts` leva o progresso da web para o desktop e de volta. `exportProgress` escreve o documento de §4.3 dentro de um envelope `{app: "seminima", kind: "progress", exportedAt, progress}`, e `importProgress` lê o mesmo arquivo nos dois. O `app` do envelope faz parte do formato: não muda se o app trocar de nome. Um arquivo que não é progresso, um progresso danificado e um de versão mais nova são recusados com `ImportError`, sem tocar no que está salvo. Importar **substitui** o progresso inteiro, depois que o usuário compara lições, pontos e respostas dos dois (`summarize`) e confirma; o `ProgressFile` fica acima do rodapé e salva o arquivo com `FileService.save`.
+
 - **Abrir:** o `main.tsx` carrega o progresso (`startProgress`) antes de desenhar a tela, para o app já abrir no visual salvo.
 - **Salvar:** cada mudança (`completeLesson`, `recordAnswer`, `changeSettings`) é uma função pura. O `useProgress`, na `ui/`, aplica a mudança na tela e de novo sobre o que está salvo, uma por vez. Assim, duas abas abertas não apagam o que a outra salvou.
 - **Sequências salvas (US-311):** as regras ficam em `progress/sequences.ts`: salvar com nome, trocar os passos, renomear e apagar, sempre por `id`. O `id` vem de quem chama (`crypto.randomUUID()` na `ui/`), porque a mudança roda duas vezes, na tela e no que está salvo, e precisa dar o mesmo resultado nas duas. O `App` junta essas funções num `SequenceLibrary` e o passa ao painel da sequência.
@@ -101,7 +103,7 @@ interface PlatformServices {
     midi: boolean;                   // false até a US-1105 (R3)
     kind: "web" | "desktop";
   };
-  files: FileService;                // R2 (US-703) — open(extensões) → {name, bytes} ou undefined; web: seletor de arquivo; desktop (US-1104): diálogo nativo. Salvar entra quando alguma história precisar
+  files: FileService;                // R2 (US-703) — open(extensões) → {name, bytes} ou undefined; web: seletor de arquivo; desktop (US-1104): diálogo nativo. R3 (US-1103) — save({name, text, type}); web: download feito na página
   midi?: MidiService;                // R3 (US-1105) — listInputs(), onNote(cb); opcional
 }
 ```
