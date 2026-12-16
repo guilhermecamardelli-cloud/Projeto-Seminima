@@ -6,13 +6,16 @@ import {
   addAnswer,
   EMPTY_SCORE,
   findNote,
+  placeOfHeard,
   type FindNoteParams,
   type FindNoteQuestion,
   type FindNoteResult,
 } from '../../exercises/index.ts';
+import type { Microphone } from '../../platform/index.ts';
 import { Fretboard, type NoteMark } from '../fretboard/fretboard.tsx';
 import { t } from '../strings.ts';
 import styles from './practice.module.css';
+import { useHeardNotes } from './use-heard-notes.ts';
 
 interface FindNotePlayerProps {
   readonly title: string;
@@ -25,6 +28,8 @@ interface FindNotePlayerProps {
   readonly onBack: () => void;
   /** The text of the button that leaves the exercise. */
   readonly backText: string;
+  /** To answer by playing on the instrument (US-403); without it, only by touch. */
+  readonly microphone?: Microphone | undefined;
 }
 
 interface Answered {
@@ -35,6 +40,7 @@ interface Answered {
 /** "Touch the A on string 3": the user answers on the neck and hears the note (US-601). */
 export function FindNotePlayer(props: FindNotePlayerProps) {
   const { title, params, instrument, notation, audio, random, onAnswer, onBack, backText } = props;
+  const { microphone } = props;
   const context = { instrument, random };
   const [question, setQuestion] = useState(() => findNote.generate(params, context));
   const [answered, setAnswered] = useState<Answered>();
@@ -48,9 +54,16 @@ export function FindNotePlayer(props: FindNotePlayerProps) {
     onAnswer(result.correct);
   }
 
+  const heard = useHeardNotes(microphone, (midi) => {
+    if (answered) return;
+    answer(placeOfHeard(question, midi, instrument));
+  });
+  const listening = heard.state !== 'off';
+
   function next() {
     setQuestion(findNote.generate(params, context, question));
     setAnswered(undefined);
+    heard.wait();
   }
 
   const note = formatNote(question.note, notation);
@@ -70,13 +83,34 @@ export function FindNotePlayer(props: FindNotePlayerProps) {
         {t('practice.instrument', { instrument: instrument.name })}
       </p>
       <p className={styles.prompt}>{t('findNote.prompt', { note, string: question.string })}</p>
+      {microphone && (
+        <div className={styles.question}>
+          <button
+            type="button"
+            className={styles.listen}
+            aria-pressed={listening}
+            onClick={() => (listening ? heard.stop() : heard.start())}
+          >
+            {t(listening ? 'findNote.mic.off' : 'findNote.mic.on')}
+          </button>
+          <p className={styles.instrument} aria-live="polite">
+            {heard.state === 'on' ? t('findNote.mic.listening') : t('findNote.mic.hint')}
+          </p>
+          {heard.problem && (
+            <p className={styles.wrong} role="alert">
+              {t(`tuner.${heard.problem}`)}
+            </p>
+          )}
+        </div>
+      )}
 
       <Fretboard
         instrument={instrument}
         markFor={markFunction(question, answered, solution?.positions ?? [], notation)}
         centerFret={question.maxFret / 2}
         onPlay={(pitch, position) => {
-          audio.playTogether([pitch]);
+          // While listening, the app's own sound would be heard as an answer.
+          if (!listening) audio.playTogether([pitch]);
           answer(position);
         }}
       />

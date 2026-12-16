@@ -106,6 +106,7 @@ Base de tudo. Sem interface.
 - CA: uma aba **Afinador** ao lado de Explorar, Praticar, Lições e Ler (decisão 87); a nota, a corda e o ponteiro no alto, sem rolar, também a 360 px; o afinador sai de baixo do metrônomo; o microfone desliga ao sair da aba; as notas de referência da US-406 ficam na mesma página.
 
 **US-403 (R4, 3)** — Quero que os **exercícios reconheçam a nota** que eu toco, pelo microfone. Usa a detecção da US-405.
+- Feita na reta final (decisão 96): no exercício de achar a nota (Praticar e lições), o botão "Responder tocando" liga o microfone; a nota conta quando três leituras seguidas concordam (~0,25 s), em qualquer oitava, como um toque na casa dela na corda pedida. Depois de cada resposta, o app espera 1,2 s antes de ouvir de novo, para a nota que ainda soa não responder a próxima. Recusado ou sem microfone, aparece o aviso e o toque no braço continua.
 **US-404 (R4, 5)** — Quero **base de acompanhamento** (progressões) para tocar junto.
 - Feita na reta final (decisão 97): seção "Base de acompanhamento" na aba Praticar. Progressões em `content/progressions/` (graus do campo harmônico, tríades ou tétrades, um acorde por compasso); escolho a progressão, o tom e o andamento (50 a 160 BPM); a base toca em laço, o acorde em cada tempo e a tônica no baixo no primeiro, e o acorde da vez fica destacado. Para com o botão e ao sair da aba.
 

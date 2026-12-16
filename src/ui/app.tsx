@@ -193,6 +193,7 @@ export function App(props: AppProps) {
                     instrument={instrument}
                     notation={notation}
                     audio={audio}
+                    microphone={microphone}
                   />
                   <BackingTrack progressions={progressions} audio={audio} notation={notation} />
                   <TechniqueLibrary
@@ -222,6 +223,7 @@ export function App(props: AppProps) {
                   {...records}
                   instrument={lessonInstrument}
                   standInFor={lessonInstrument === instrument ? undefined : instrument.name}
+                  microphone={microphone}
                   voicings={voicings}
                   notation={notation}
                   audio={audio}

@@ -62,3 +62,20 @@ export function steadyFrequency(recent: readonly number[]): number | undefined {
   const middle = Math.floor(sorted.length / 2);
   return sorted.length % 2 === 1 ? sorted[middle] : (sorted[middle - 1]! + sorted[middle]!) / 2;
 }
+
+/** How many readings in a row must agree before a note counts as played (US-403): ~0.25 s. */
+export const STEADY_NOTE_READINGS = 3;
+
+/**
+ * The MIDI number of the note being played, once the latest readings all agree on it, or
+ * undefined while the sound is still settling (US-403). A pluck starts sharp for a moment.
+ */
+export function steadyNote(recent: readonly number[]): number | undefined {
+  if (recent.length < STEADY_NOTE_READINGS) return undefined;
+  const last = recent.slice(-STEADY_NOTE_READINGS).map((frequency) => midiOf(frequency));
+  return last.every((midi) => midi === last[0]) ? last[0] : undefined;
+}
+
+function midiOf(frequency: number): number {
+  return Math.round(69 + 12 * Math.log2(frequency / 440));
+}
