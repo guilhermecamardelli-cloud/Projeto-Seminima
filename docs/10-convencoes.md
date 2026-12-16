@@ -24,7 +24,7 @@ seminima/                    # pasta local: "Projeto Semínima"
 │   ├── lessons/             # carregador de currículo
 │   ├── audio/               # AudioEngine
 │   ├── progress/            # persistência
-│   ├── platform/            # PlatformServices: web/, memory/ (testes); desktop/ no R3
+│   ├── platform/            # PlatformServices: web/, desktop/ (US-1104), memory/ (testes)
 │   └── ui/                  # componentes React, páginas
 ├── desktop/                 # app desktop (R3): processo principal do Electron e assinatura ad hoc; instalador em electron-builder.yml
 ├── tests/

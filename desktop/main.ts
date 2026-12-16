@@ -1,11 +1,12 @@
 /**
  * The desktop app (US-1102, ADR-0007): the same web build in an Electron window.
  * The page gets no Node and no shell API: everything platform-specific stays behind
- * PlatformServices, and a typed bridge only arrives with the stories that need one (US-1104).
+ * PlatformServices. The one bridge, preload.cts, offers only the system's file dialogs (US-1104).
  */
 import { app, BrowserWindow, net, protocol, session } from 'electron';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { handleFileDialogs } from './dialogs.ts';
 import { APP_SCHEME, APP_URL, appFileFor, isAllowedPermission, isInsideApp } from './serve.ts';
 
 /** The web build, copied next to this file by npm run desktop:build. */
@@ -27,7 +28,12 @@ function openWindow(): BrowserWindow {
     minWidth: 360,
     minHeight: 600,
     show: false,
-    webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false },
+    webPreferences: {
+      contextIsolation: true,
+      sandbox: true,
+      nodeIntegration: false,
+      preload: path.join(import.meta.dirname, 'preload.cjs'),
+    },
   });
   window.once('ready-to-show', () => window.show());
   // Never to a site, never a second window (RNF-16).
@@ -40,17 +46,22 @@ function openWindow(): BrowserWindow {
 }
 
 async function checkSmoke(window: BrowserWindow): Promise<void> {
-  const tabs = (await window.webContents.executeJavaScript(`new Promise((done) => {
+  const { count: tabs, bridge } = (await window.webContents
+    .executeJavaScript(`new Promise((done) => {
     const started = Date.now();
     const look = () => {
       const count = document.querySelectorAll('main [role=tab]').length;
-      if (count > 0 || Date.now() - started > 20000) done(count);
-      else setTimeout(look, 200);
+      if (count > 0 || Date.now() - started > 20000) {
+        done({ count, bridge: typeof window.electron?.openFile === 'function' });
+      } else setTimeout(look, 200);
     };
     look();
-  })`)) as number;
-  process.stdout.write(`SMOKE tabs=${tabs} electron=${process.versions.electron}\n`);
-  app.exit(tabs > 0 ? 0 : 1);
+  })`)) as { count: number; bridge: boolean };
+  const shown = bridge ? 'yes' : 'no';
+  process.stdout.write(
+    `SMOKE tabs=${tabs} bridge=${shown} electron=${process.versions.electron}\n`,
+  );
+  app.exit(tabs > 0 && bridge ? 0 : 1);
 }
 
 void app.whenReady().then(() => {
@@ -66,6 +77,7 @@ void app.whenReady().then(() => {
   session.defaultSession.setPermissionCheckHandler((_, permission) =>
     isAllowedPermission(permission),
   );
+  handleFileDialogs();
   const window = openWindow();
   if (smoke) window.webContents.once('did-finish-load', () => void checkSmoke(window));
   app.on('second-instance', () => {

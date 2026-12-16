@@ -16,6 +16,6 @@
     "noFallthroughCasesInSwitch": true,
     "erasableSyntaxOnly": true
   },
-  "include": ["*.ts"],
+  "include": ["*.ts", "*.cts"],
   "exclude": ["*.test.ts"]
 }

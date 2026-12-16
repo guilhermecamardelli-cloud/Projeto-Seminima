@@ -50,8 +50,9 @@ export default defineConfig([
     extends: [reactHooks.configs.flat['recommended-latest']],
   },
   {
-    // The web implementation of PlatformServices is the one place allowed to use storage.
-    files: ['src/platform/web/**/*.ts'],
+    // The implementations of PlatformServices are the one place allowed to use storage and the
+    // desktop shell's bridge (US-1104).
+    files: ['src/platform/web/**/*.ts', 'src/platform/desktop/**/*.ts'],
     rules: { 'no-restricted-globals': 'off', 'no-restricted-properties': 'off' },
   },
   {

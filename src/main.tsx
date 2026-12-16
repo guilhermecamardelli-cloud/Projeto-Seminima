@@ -7,6 +7,7 @@ import { loadCurriculum } from './lessons/lessons.ts';
 import { loadPracticeExercises } from './lessons/practice.ts';
 import { loadTechniques } from './lessons/techniques.ts';
 import { loadVoicings } from './lessons/voicings.ts';
+import { createDesktopPlatform, findDesktopBridge } from './platform/desktop/index.ts';
 import { createWebPlatform } from './platform/web/index.ts';
 import { createProgressRepository, startProgress } from './progress/index.ts';
 import { App } from './ui/app.tsx';
@@ -22,7 +23,10 @@ if (!rootElement) {
 }
 
 const instruments = loadInstruments();
-const platform = createWebPlatform(APP_SLUG);
+// The desktop app (US-1104) offers the system's file dialogs; the browser, its own picker.
+const bridge = findDesktopBridge(window);
+const platform =
+  bridge === undefined ? createWebPlatform(APP_SLUG) : createDesktopPlatform(APP_SLUG, bridge);
 const repository = createProgressRepository(platform.storage);
 // Before the first paint, so that the app does not open in one look and jump to the saved one.
 const start = await startProgress(repository);

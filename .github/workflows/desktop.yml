@@ -1,5 +1,6 @@
 # Desktop app (US-1102, ADR-0007).
-# Every PR to main: build the Mac and Windows apps and check that each opens and shows the app
+# Every PR to main: build the Mac and Windows apps and check that each opens, shows the app
+# and offers the file dialogs' bridge (US-1104)
 # (the smoke test of decision 82: Windows is only checked here).
 # Every push to main: the same, then the installers replace the ones on the "desktop" release
 # page, at a fixed address (decision 88). Not signed (decision 81): see the README.
@@ -54,7 +55,7 @@ jobs:
         run: |
           out=$("${{ matrix.app }}" 2>&1 || true)
           echo "$out"
-          echo "$out" | grep -E 'SMOKE tabs=[1-9]'
+          echo "$out" | grep -E 'SMOKE tabs=[1-9][0-9]* bridge=yes'
       - uses: actions/upload-artifact@v7
         with:
           name: desktop-${{ matrix.name }}
