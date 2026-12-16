@@ -31,7 +31,7 @@ describe('the desktop platform (US-1104)', () => {
     const file = { name: 'p.json', text: '{}', type: 'application/json' };
     await files.save(file);
     expect(saveFile).toHaveBeenCalledWith(file);
-    expect(capabilities).toEqual({ kind: 'desktop', nativeFileDialogs: true, midi: false });
+    expect(capabilities).toEqual({ kind: 'desktop', nativeFileDialogs: true, midi: true });
   });
 
   it('passes on a cancel', async () => {

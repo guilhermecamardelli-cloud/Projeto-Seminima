@@ -11,11 +11,13 @@ import {
   type FindNoteQuestion,
   type FindNoteResult,
 } from '../../exercises/index.ts';
-import type { Microphone } from '../../platform/index.ts';
+import type { Microphone, MidiService } from '../../platform/index.ts';
 import { Fretboard, type NoteMark } from '../fretboard/fretboard.tsx';
 import { t } from '../strings.ts';
 import styles from './practice.module.css';
+import { midiToPitch } from '../../core/pitch/index.ts';
 import { useHeardNotes } from './use-heard-notes.ts';
+import { useMidiNotes } from './use-midi-notes.ts';
 
 interface FindNotePlayerProps {
   readonly title: string;
@@ -30,6 +32,8 @@ interface FindNotePlayerProps {
   readonly backText: string;
   /** To answer by playing on the instrument (US-403); without it, only by touch. */
   readonly microphone?: Microphone | undefined;
+  /** To answer on a MIDI keyboard (US-1105); only where the platform has MIDI. */
+  readonly midi?: MidiService | undefined;
 }
 
 interface Answered {
@@ -40,7 +44,7 @@ interface Answered {
 /** "Touch the A on string 3": the user answers on the neck and hears the note (US-601). */
 export function FindNotePlayer(props: FindNotePlayerProps) {
   const { title, params, instrument, notation, audio, random, onAnswer, onBack, backText } = props;
-  const { microphone } = props;
+  const { microphone, midi } = props;
   const context = { instrument, random };
   const [question, setQuestion] = useState(() => findNote.generate(params, context));
   const [answered, setAnswered] = useState<Answered>();
@@ -59,6 +63,14 @@ export function FindNotePlayer(props: FindNotePlayerProps) {
     answer(placeOfHeard(question, midi, instrument));
   });
   const listening = heard.state !== 'off';
+
+  // A key on a MIDI keyboard sounds, and answers in any octave, as a note heard does.
+  const keys = useMidiNotes(midi, (key) => {
+    audio.playTogether([midiToPitch(key)]);
+    if (answered) return;
+    answer(placeOfHeard(question, key, instrument));
+  });
+  const keysOn = keys.state !== 'off';
 
   function next() {
     setQuestion(findNote.generate(params, context, question));
@@ -99,6 +111,31 @@ export function FindNotePlayer(props: FindNotePlayerProps) {
           {heard.problem && (
             <p className={styles.wrong} role="alert">
               {t(`tuner.${heard.problem}`)}
+            </p>
+          )}
+        </div>
+      )}
+
+      {midi && (
+        <div className={styles.question}>
+          <button
+            type="button"
+            className={styles.listen}
+            aria-pressed={keysOn}
+            onClick={() => (keysOn ? keys.stop() : keys.start())}
+          >
+            {t(keysOn ? 'findNote.midi.off' : 'findNote.midi.on')}
+          </button>
+          <p className={styles.instrument} aria-live="polite">
+            {keys.state !== 'on'
+              ? t('findNote.midi.hint')
+              : keys.devices.length > 0
+                ? t('findNote.midi.connected', { devices: keys.devices.join(', ') })
+                : t('findNote.midi.none')}
+          </p>
+          {keys.problem && (
+            <p className={styles.wrong} role="alert">
+              {t(`midi.${keys.problem}`)}
             </p>
           )}
         </div>

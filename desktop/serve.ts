@@ -28,7 +28,7 @@ export function isInsideApp(url: string): boolean {
   return url.startsWith(APP_URL);
 }
 
-/** The only permission the app asks for: the microphone, for the tuner (US-405). */
+/** The permissions the app asks for: the microphone, for the tuner (US-405), and MIDI (US-1105). */
 export function isAllowedPermission(permission: string): boolean {
-  return permission === 'media';
+  return permission === 'media' || permission === 'midi';
 }

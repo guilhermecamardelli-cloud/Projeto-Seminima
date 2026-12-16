@@ -100,14 +100,14 @@ interface PlatformServices {
   storage: KeyValueStore;            // R1 — get/set/remove (web: localStorage/IndexedDB; desktop: idem ou arquivo)
   capabilities: {                    // R1 — o que existe nesta plataforma
     nativeFileDialogs: boolean;      // false até o desktop (R3)
-    midi: boolean;                   // false até a US-1105 (R3)
+    midi: boolean;                   // US-1105 (R5): web, se o navegador tem Web MIDI; desktop, sempre
     kind: "web" | "desktop";
   };
   files: FileService;                // R2 (US-703) — open(extensões) → {name, bytes} ou undefined; web: seletor de arquivo; desktop (US-1104): diálogo Abrir do sistema. R3 (US-1103) — save({name, text, type}); web: download feito na página; desktop (US-1104): diálogo Salvar do sistema
-  midi?: MidiService;                // R3 (US-1105) — listInputs(), onNote(cb); opcional
+  midi: MidiService;                 // R5 (US-1105) — open(onNote, onDevices) → {close}; web e desktop: Web MIDI (o Electron libera a permissão "midi", não a SysEx); MidiError 'unavailable' | 'denied'
 }
 ```
-No R1 só existiam `storage` e `capabilities` (US-1101). `files` entrou com a US-703, só com `open`; `midi` entra com a US-1105. Não se cria interface sem uso.
+No R1 só existiam `storage` e `capabilities` (US-1101). `files` entrou com a US-703, só com `open`; `midi` entrou com a US-1105 (decisão 100). Não se cria interface sem uso.
 Regras:
 - A interface pergunta `capabilities` para mostrar ou esconder recursos (ex.: botão "Abrir do computador").
 - Nenhum módulo fora de `platform/` acessa `localStorage`, `window.electron` (ou equivalente) ou APIs nativas diretamente.

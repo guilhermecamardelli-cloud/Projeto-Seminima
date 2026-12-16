@@ -32,6 +32,8 @@ describe('the desktop shell (US-1102)', () => {
     expect(isInsideApp('app://seminima/#lessons')).toBe(true);
     expect(isInsideApp('https://example.com/')).toBe(false);
     expect(isAllowedPermission('media')).toBe(true);
-    expect(['geolocation', 'notifications', 'midi'].some(isAllowedPermission)).toBe(false);
+    // US-1105: the keys of a MIDI keyboard, but not SysEx, which can rewrite the device.
+    expect(isAllowedPermission('midi')).toBe(true);
+    expect(['geolocation', 'notifications', 'midiSysex'].some(isAllowedPermission)).toBe(false);
   });
 });

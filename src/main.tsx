@@ -47,6 +47,7 @@ createRoot(rootElement).render(
       createFileScore={createAlphaTabFileRenderer}
       files={platform.files}
       microphone={platform.microphone}
+      midi={platform.capabilities.midi ? platform.midi : undefined}
       repository={repository}
       start={start}
     />
