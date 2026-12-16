@@ -53,7 +53,8 @@ describe('ScoreFileView (US-703)', () => {
     expect(await screen.findByText('Aberto: estudo.gp (Estudo em Mi).')).toBeInTheDocument();
     expect(service.asked).toEqual([SCORE_FILE_EXTENSIONS]);
     expect(SCORE_FILE_EXTENSIONS).toEqual(expect.arrayContaining(['.gp5', '.musicxml']));
-    expect(renderer.showTrack).toHaveBeenLastCalledWith(0);
+    // The track is drawn after the file name shows up: wait for it, or the test is flaky in CI.
+    await waitFor(() => expect(renderer.showTrack).toHaveBeenLastCalledWith(0));
     expect(renderer.load).toHaveBeenCalledWith(song.bytes, guitar);
     expect(screen.getByRole('img', { name: 'Partitura do arquivo aberto' })).toBeVisible();
   });
