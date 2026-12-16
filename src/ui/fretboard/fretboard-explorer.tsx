@@ -22,6 +22,7 @@ import {
   lowestPitch,
   type FretPosition,
   type InstrumentDefinition,
+  type KeyboardDefinition,
 } from '../../core/instrument/index.ts';
 import { chromaticInterval, type Interval } from '../../core/interval/index.ts';
 import {
@@ -83,6 +84,8 @@ interface FretboardExplorerProps {
   readonly instruments: readonly InstrumentDefinition[];
   readonly voicings: readonly ChordVoicing[];
   readonly initialInstrumentId: string;
+  /** The keyboards (US-204), only for the choice: choosing one shows the KeyboardExplorer. */
+  readonly keyboards?: readonly KeyboardDefinition[] | undefined;
   /** Told when the user picks another instrument, so that Practice uses the same. */
   readonly onInstrumentChange?: ((id: string) => void) | undefined;
   readonly notation: NotationStyle;
@@ -193,7 +196,7 @@ export function FretboardExplorer(props: FretboardExplorerProps) {
               onInstrumentChange?.(event.target.value);
             }}
           >
-            {instruments.map((option) => (
+            {[...instruments, ...(props.keyboards ?? [])].map((option) => (
               <option key={option.id} value={option.id}>
                 {option.name}
               </option>

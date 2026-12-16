@@ -17,3 +17,6 @@ Adotar a opção 2. Instrumentos de trastes são definidos por dados (cordas, no
 - (+) Violão, baixo, afinações alternativas viram só dados (RNF-09).
 - (+) O núcleo permanece testável e pequeno.
 - (−) O piano pode exigir ajustes no contrato; por isso, rascunhar o modelo de teclado no papel já no R1.
+
+## Atualização (R5, US-204)
+O teclado chegou como previsto: `family: "keyboard"` em `content/instruments/`, só com a extensão (`lowest` e `highest`). O contrato ficou em dois tipos, `InstrumentDefinition` (trastes) e `KeyboardDefinition` (teclas, `core/instrument/keyboard.ts`), em vez de um tipo único com posições genéricas: quase tudo que existe hoje (caixas, CAGED, digitações, tablatura, exercícios no braço) depende de cordas, e um tipo único obrigaria cada um desses pontos a tratar o teclado. A tecla é o próprio número MIDI, então "da posição à nota" é direto. `loadInstruments` continua devolvendo só os de trastes, e `loadKeyboards` devolve os teclados. A interface escolhe a vista pela família, num único lugar (`app.tsx`): o `KeyboardExplorer` para teclado, o `FretboardExplorer` para trastes. Ver a decisão 99.

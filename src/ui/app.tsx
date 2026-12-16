@@ -3,7 +3,11 @@ import { DEFAULT_VOLUME, type AudioEngine } from '../audio/index.ts';
 import { APP_NAME, DEFAULT_INSTRUMENT_ID } from '../config/app.ts';
 import { APP_VERSION } from '../config/version.ts';
 import type { ChordVoicing } from '../core/fretboard/index.ts';
-import { sameTuning, type InstrumentDefinition } from '../core/instrument/index.ts';
+import {
+  sameTuning,
+  type InstrumentDefinition,
+  type KeyboardDefinition,
+} from '../core/instrument/index.ts';
 import { DEFAULT_NOTATION_STYLE } from '../core/notation/index.ts';
 import type { Curriculum } from '../lessons/lessons.ts';
 import type { PracticeExercise } from '../lessons/practice.ts';
@@ -30,6 +34,7 @@ import { FretboardExplorer } from './fretboard/fretboard-explorer.tsx';
 import type { SequenceLibrary } from './fretboard/saved-sequences.tsx';
 import { LessonsView } from './lessons/lessons-view.tsx';
 import { BackingTrack } from './practice/backing-track.tsx';
+import { KeyboardExplorer } from './keyboard/keyboard-explorer.tsx';
 import { MetronomePanel } from './metronome/metronome-panel.tsx';
 import { TunerPanel } from './tuner/tuner-panel.tsx';
 import { PracticeView } from './practice/practice-view.tsx';
@@ -58,6 +63,8 @@ interface AppProps {
   readonly createScore: CreateScoreRenderer;
   /** The library of techniques (US-801), from content/techniques. */
   readonly techniques: readonly Technique[];
+  /** The keyboards (US-204), from content/instruments. */
+  readonly keyboards?: readonly KeyboardDefinition[] | undefined;
   /** The progressions of the backing track (US-404), from content/progressions. */
   readonly progressions?: readonly Progression[] | undefined;
   /** Draws a score file the user opens (US-703). */
@@ -75,6 +82,7 @@ export function App(props: AppProps) {
   const { instruments, voicings, practice, curriculum, audio, createScore, repository, start } =
     props;
   const { createFileScore, files, microphone, techniques, progressions = [] } = props;
+  const { keyboards = [] } = props;
   const { progress, problem, update, replace } = useProgress(repository, start);
   const { settings } = progress;
   const theme = settings.theme ?? DEFAULT_THEME;
@@ -84,6 +92,8 @@ export function App(props: AppProps) {
   // The saved instrument may have left content/instruments.
   const standard = instruments.find(({ id }) => id === DEFAULT_INSTRUMENT_ID);
   const instrument = instruments.find(({ id }) => id === settings.instrumentId) ?? standard;
+  // On a keyboard (US-204), what depends on strings shows the standard guitar.
+  const keyboard = keyboards.find(({ id }) => id === settings.instrumentId);
   // The lessons are written for six strings in standard tuning: on a bass or another tuning
   // they show on the guitar, and say so (US-205, decision 93).
   const lessonInstrument =
@@ -165,8 +175,18 @@ export function App(props: AppProps) {
             {
               id: 'explore',
               text: t('tabs.explore'),
-              panel: (
+              panel: keyboard ? (
+                <KeyboardExplorer
+                  instruments={instruments}
+                  keyboards={keyboards}
+                  keyboardId={keyboard.id}
+                  onInstrumentChange={(instrumentId) => set({ instrumentId })}
+                  notation={notation}
+                  audio={audio}
+                />
+              ) : (
                 <FretboardExplorer
+                  keyboards={keyboards}
                   instruments={instruments}
                   voicings={voicings}
                   initialInstrumentId={instrument?.id ?? DEFAULT_INSTRUMENT_ID}
@@ -222,7 +242,10 @@ export function App(props: AppProps) {
                   onAnswer={answer}
                   {...records}
                   instrument={lessonInstrument}
-                  standInFor={lessonInstrument === instrument ? undefined : instrument.name}
+                  standInFor={
+                    keyboard?.name ??
+                    (lessonInstrument === instrument ? undefined : instrument.name)
+                  }
                   microphone={microphone}
                   voicings={voicings}
                   notation={notation}

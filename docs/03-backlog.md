@@ -43,6 +43,7 @@ Base de tudo. Sem interface.
 **US-205 (R4, 3)** — Quero o **baixo** (4 e 5 cordas) como instrumento.
 - Feita na reta final (decisão 93): baixo de 4 cordas (G2 D2 A1 E1, 20 casas) e de 5 cordas (com B0, 24 casas), só por dados. No seletor, os instrumentos com mais cordas vêm primeiro. As lições foram escritas para seis cordas na afinação padrão: com o baixo escolhido, elas aparecem na guitarra, com um aviso. Acordes no baixo mostram que não há digitação.
 **US-204 (R5, 8)** — Quero piano/teclado como instrumento, com modelo de teclas.
+- Feita na reta final (decisão 99): teclado de 61 teclas e piano de 88 como dados (`family: "keyboard"`); escolhidos no Explorar, mostram escalas e acordes nas teclas, com nome ou grau, e cada tecla toca a nota. As abas que dependem de cordas mostram a guitarra padrão e avisam nas lições.
 
 ---
 
