@@ -36,7 +36,7 @@
   "region.box": "Caixa {number}",
   "caged.legend": "Forma (CAGED)",
   "caged.voicing": "Digitação",
-  "caged.form": "Forma de {form}, trastes {first} a {last}: a digitação aberta de {form} levada pelo braço.",
+  "caged.form": "Forma de {form}, trastes {first} a {last}: a digitação aberta de {open} levada pelo braço.",
   "box.frets": "Trastes {first} a {last}.",
   "box.sameAsMajor": "Mesma forma da pentatônica maior de {root}.",
   "box.sameAsMinor": "Mesma forma da pentatônica menor de {root}.",

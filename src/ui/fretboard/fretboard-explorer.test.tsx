@@ -330,8 +330,22 @@ describe('FretboardExplorer', () => {
     // The E form of C: a barre on the 8th fret, root on strings 6, 4 and 1.
     expect(fretsWith(ROOT_HINT, 6)).toEqual([8]);
     expect(fretsWith(ROOT_HINT, 4)).toEqual([10]);
-    choose('Acorde', 'Menor');
+    choose('Acorde', 'Com sétima (7)');
     expect(screen.queryByRole('group', { name: 'Forma (CAGED)' })).not.toBeInTheDocument();
+  });
+
+  it('shows the CAGED forms of a minor chord too (US-313)', () => {
+    renderExplorer();
+    fireEvent.click(screen.getByRole('radio', { name: 'Acorde' }));
+    choose('Acorde', 'Menor');
+    const forms = within(screen.getByRole('group', { name: 'Forma (CAGED)' }))
+      .getAllByRole('radio')
+      .map((radio) => radio.closest('label')!.textContent);
+    expect(forms).toEqual(['Digitação', 'C', 'A', 'G', 'E', 'D']);
+    fireEvent.click(screen.getByRole('radio', { name: 'A' }));
+    expect(
+      screen.getByText('Forma de A, trastes 3 a 5: a digitação aberta de Am levada pelo braço.'),
+    ).toBeInTheDocument();
   });
 
   it('writes the notes in solfège on the neck, in the roots and in the box', () => {

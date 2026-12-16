@@ -1,0 +1,10 @@
+{
+  "id": "c-minor-open",
+  "chord": {
+    "root": "C",
+    "type": "minor"
+  },
+  "instruments": ["guitar-6-standard", "acoustic-steel-standard", "classical-nylon-standard"],
+  "frets": [3, 1, 0, 1, 3, null],
+  "fingers": [4, 2, null, 1, 3, null]
+}

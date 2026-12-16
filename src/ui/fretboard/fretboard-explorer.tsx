@@ -3,6 +3,7 @@ import type { AudioEngine } from '../../audio/index.ts';
 import { CHORD_TYPES, createChord, type ChordType } from '../../core/chord/index.ts';
 import {
   cagedVoicings,
+  isCagedChordType,
   pentatonicBoxes,
   type CagedForm,
   freeNotesOn,
@@ -134,7 +135,10 @@ export function FretboardExplorer(props: FretboardExplorerProps) {
   const shownBox = region === 'neck' ? undefined : boxes[Number(region.slice(4)) - 1];
 
   const chord = isChord ? createChord(root, chordType) : undefined;
-  const caged = chord && chordType === 'major' ? cagedVoicings(voicings, instrument, root) : [];
+  const caged =
+    chord && isCagedChordType(chordType)
+      ? cagedVoicings(voicings, instrument, root, chordType)
+      : [];
   const shownForm = caged.find(({ form }) => form === chordForm);
   const voicing =
     shownForm?.voicing ??
@@ -299,6 +303,7 @@ export function FretboardExplorer(props: FretboardExplorerProps) {
             {shownForm &&
               t('caged.form', {
                 form: shownForm.form,
+                open: chordType === 'minor' ? `${shownForm.form}m` : shownForm.form,
                 first: shownForm.firstFret,
                 last: shownForm.lastFret,
               })}
