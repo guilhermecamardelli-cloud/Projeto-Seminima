@@ -1,5 +1,7 @@
 dist
 coverage
+build
+release
 node_modules
 package-lock.json
 # Documentation is written by hand; Prettier would rewrap tables and lists.

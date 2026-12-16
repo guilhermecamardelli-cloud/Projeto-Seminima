@@ -55,10 +55,15 @@ const pwa = VitePWA({
   },
 });
 
-export default defineConfig({
+/**
+ * `vite build --mode desktop` is the build for the desktop app (US-1102, ADR-0007): the same
+ * app, without the service worker. Electron serves the files from the package, so there is
+ * nothing to keep offline, and a service worker cannot register on its app:// origin (SP-04).
+ */
+export default defineConfig(({ mode }) => ({
   base,
   define: { 'import.meta.env.VITE_APP_VERSION': JSON.stringify(buildVersion()) },
-  plugins: [react(), appNameInHtml(), pwa],
+  plugins: [react(), appNameInHtml(), ...(mode === 'desktop' ? [] : [pwa])],
   test: {
     projects: [
       {
@@ -69,6 +74,10 @@ export default defineConfig({
           include: ['src/**/*.test.ts'],
           exclude: ['src/ui/**'],
         },
+      },
+      {
+        extends: true,
+        test: { name: 'desktop', environment: 'node', include: ['desktop/**/*.test.ts'] },
       },
       {
         extends: true,
@@ -94,4 +103,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));

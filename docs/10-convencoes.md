@@ -26,7 +26,7 @@ seminima/                    # pasta local: "Projeto Semínima"
 │   ├── progress/            # persistência
 │   ├── platform/            # PlatformServices: web/, memory/ (testes); desktop/ no R3
 │   └── ui/                  # componentes React, páginas
-├── desktop/                 # (R3) shell desktop: processo principal, ponte (preload), empacotamento
+├── desktop/                 # app desktop (R3): processo principal do Electron e assinatura ad hoc; instalador em electron-builder.yml
 ├── tests/
 │   ├── integration/
 │   └── e2e/
@@ -69,6 +69,7 @@ O nome **Semínima** é provisório. Em identificadores técnicos (repositório,
 | `npm run format` / `npm run format:check` | Prettier (código; os `.md` ficam de fora) |
 | `npm run arch` | Teste de arquitetura (dependency-cruiser, regras em `.dependency-cruiser.cjs`) |
 | `npm run e2e` | Testes de ponta a ponta com o Playwright (`tests/e2e/`), contra o build servido pelo `vite preview`; na primeira vez, `npx playwright install chromium` |
+| `npm run desktop` / `npm run desktop:dist` | Abre o app desktop (Electron) com o build atual / cria o instalador do sistema em `release/` (US-1102) |
 | `npm run check` | Tudo o que o CI checa: tipos, lint, formatação, arquitetura, testes com cobertura e os de ponta a ponta |
 
 ## Regras automáticas de arquitetura

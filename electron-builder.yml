@@ -1,0 +1,37 @@
+# Installers for the desktop app (US-1102, ADR-0007). Built by .github/workflows/desktop.yml.
+# Not signed (decision 81): the first launch shows the system's warning; see the README.
+appId: dev.seminima.app
+# productName (package.json) names the files and has no accent: Electron fails to start from a
+# path with "í" (found in US-1102). The name people see, with the accent, is set below.
+directories:
+  output: release
+# Only the shell and the web build: the app's libraries are already bundled into it.
+files:
+  - build/desktop/**/*
+  - package.json
+  - '!node_modules/**/*'
+icon: public/icons/icon-512.png
+afterPack: desktop/sign-ad-hoc.mjs
+mac:
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+  category: public.app-category.education
+  # No Apple account (decision 81): the builder does not sign, and desktop/sign-ad-hoc.mjs signs
+  # ad hoc instead, because Apple chips do not run an app whose signature no longer matches.
+  identity: null
+  extendInfo:
+    CFBundleDisplayName: Semínima
+    NSMicrophoneUsageDescription: O afinador ouve a corda pelo microfone. Nada é gravado nem enviado.
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+nsis:
+  oneClick: true
+  shortcutName: Semínima
+# Fixed names, so that the release page always has the same files (decision 88).
+dmg:
+  artifactName: Seminima-mac-${arch}.${ext}
+artifactName: Seminima-windows-${arch}.${ext}
+publish: null

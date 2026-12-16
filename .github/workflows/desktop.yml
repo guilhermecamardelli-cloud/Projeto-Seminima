@@ -1,0 +1,86 @@
+# Desktop app (US-1102, ADR-0007).
+# Every PR to main: build the Mac and Windows apps and check that each opens and shows the app
+# (the smoke test of decision 82: Windows is only checked here).
+# Every push to main: the same, then the installers replace the ones on the "desktop" release
+# page, at a fixed address (decision 88). Not signed (decision 81): see the README.
+name: Desktop
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Mac
+            os: macos-latest
+            target: --mac
+            app: release/mac-arm64/Seminima.app/Contents/MacOS/Seminima
+          - name: Windows
+            os: windows-latest
+            target: --win
+            app: release/win-unpacked/Seminima.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Build the installers
+        run: npm run desktop:build && npx electron-builder ${{ matrix.target }}
+      - name: Smoke test (opens and shows the app)
+        shell: bash
+        env:
+          SEMINIMA_SMOKE: '1'
+        run: |
+          out=$("${{ matrix.app }}" 2>&1 || true)
+          echo "$out"
+          echo "$out" | grep -E 'SMOKE tabs=[1-9]'
+      - uses: actions/upload-artifact@v7
+        with:
+          name: desktop-${{ matrix.name }}
+          path: |
+            release/*.dmg
+            release/*.exe
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Release page
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: installers
+          merge-multiple: true
+      - name: Replace the installers on the "desktop" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          version=$(echo "$GITHUB_SHA" | cut -c1-7)
+          gh release delete desktop --cleanup-tag --yes || true
+          gh release create desktop installers/* \
+            --target "$GITHUB_SHA" \
+            --title "App desktop (versão $version)" \
+            --notes "Instaladores da versão $version, a mesma do site. Como instalar e abrir: veja \"App desktop\" no README."
