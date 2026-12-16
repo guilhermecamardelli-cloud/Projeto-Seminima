@@ -1,0 +1,14 @@
+{
+  "id": "bass-5-standard",
+  "name": "Baixo 5 cordas (afinação padrão)",
+  "family": "fretted",
+  "strings": [
+    { "index": 1, "open": "G2" },
+    { "index": 2, "open": "D2" },
+    { "index": 3, "open": "A1" },
+    { "index": 4, "open": "E1" },
+    { "index": 5, "open": "B0" }
+  ],
+  "frets": 24,
+  "markers": [3, 5, 7, 9, 12, 15, 17, 19, 21, 24]
+}

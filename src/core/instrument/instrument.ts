@@ -49,6 +49,14 @@ export function pitchAt(
     : midiToPitch(pitchToMidi(string.open) + position.fret, preference);
 }
 
+/** Whether two instruments have the same strings, tuned to the same pitches (US-205). */
+export function sameTuning(a: InstrumentDefinition, b: InstrumentDefinition): boolean {
+  return (
+    a.strings.length === b.strings.length &&
+    a.strings.every(({ open }, index) => pitchToMidi(open) === pitchToMidi(b.strings[index]!.open))
+  );
+}
+
 /** The lowest pitch of the instrument, from a fret on. */
 export function lowestPitch(instrument: InstrumentDefinition, fret = 0): Pitch {
   const pitches = instrument.strings.map(({ index }) =>

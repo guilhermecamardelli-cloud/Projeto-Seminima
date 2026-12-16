@@ -141,7 +141,11 @@ const curriculum: Curriculum = {
   ],
 };
 
-function renderLessons(notation: NotationStyle = 'letters', completed = new Set<string>()) {
+function renderLessons(
+  notation: NotationStyle = 'letters',
+  completed = new Set<string>(),
+  standInFor?: string,
+) {
   const audio = {
     playTogether: vi.fn<AudioEngine['playTogether']>(),
     playSequence: vi.fn<AudioEngine['playSequence']>(() => Promise.resolve()),
@@ -168,6 +172,7 @@ function renderLessons(notation: NotationStyle = 'letters', completed = new Set<
       notation={notation}
       audio={audio}
       random={() => 0}
+      standInFor={standInFor}
     />,
   );
   return { audio, onComplete };
@@ -180,6 +185,18 @@ const neckMarks = () =>
     .map((button) => button.textContent.replace(/\(.*\)/, '').trim());
 
 describe('LessonsView', () => {
+  it('says when the lessons show on the guitar in place of the instrument chosen (US-205)', () => {
+    renderLessons('letters', new Set(), 'Baixo 4 cordas (afinação padrão)');
+    expect(screen.getByRole('note')).toHaveTextContent(
+      'Com Baixo 4 cordas (afinação padrão) escolhido, elas aparecem na Guitarra 6 cordas',
+    );
+  });
+
+  it('says nothing about the instrument when the lessons show on it', () => {
+    renderLessons();
+    expect(screen.queryByRole('note')).not.toBeInTheDocument();
+  });
+
   it('lists the lessons by level and module, with the concluded ones marked', () => {
     renderLessons('letters', new Set(['scale']));
     const level = screen.getByRole('region', { name: 'Iniciante' });

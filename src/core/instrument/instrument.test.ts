@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { parsePitch, pitchToString } from '../pitch/index.ts';
 import { InvalidPositionError } from './errors.ts';
-import { lowestPitch, pitchAt, positionsOf, type InstrumentDefinition } from './instrument.ts';
+import {
+  lowestPitch,
+  pitchAt,
+  positionsOf,
+  sameTuning,
+  type InstrumentDefinition,
+} from './instrument.ts';
 
 /** Tuning from string 1 (thinnest) to N. */
 function fretted(tuning: string, frets: number): InstrumentDefinition {
@@ -14,6 +20,15 @@ function fretted(tuning: string, frets: number): InstrumentDefinition {
 const guitar = fretted('E4 B3 G3 D3 A2 E2', 22);
 const dropD = fretted('E4 B3 G3 D3 A2 D2', 22);
 const bass = fretted('G2 D2 A1 E1', 20);
+
+describe('sameTuning (US-205)', () => {
+  it('compares the strings and their pitches, not the frets or the names', () => {
+    expect(sameTuning(guitar, fretted('E4 B3 G3 D3 A2 E2', 19))).toBe(true);
+    expect(sameTuning(guitar, dropD)).toBe(false);
+    expect(sameTuning(guitar, bass)).toBe(false);
+    expect(sameTuning(bass, fretted('G2 D2 A1 E1 B0', 24))).toBe(false);
+  });
+});
 
 describe('pitchAt', () => {
   it.each([

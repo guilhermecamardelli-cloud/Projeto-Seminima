@@ -164,6 +164,7 @@
   "scoreFile.label": "Partitura do arquivo aberto",
   "lessons.title": "Lições",
   "lessons.intro": "Siga na ordem ou escolha qualquer lição. As concluídas ganham um ✓.",
+  "lessons.standIn": "As lições foram escritas para seis cordas na afinação padrão. Com {chosen} escolhido, elas aparecem na {shown}.",
   "level.beginner": "Iniciante",
   "level.intermediate": "Intermediário",
   "level.advanced": "Avançado",

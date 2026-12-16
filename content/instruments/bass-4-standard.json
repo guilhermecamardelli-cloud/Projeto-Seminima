@@ -1,0 +1,13 @@
+{
+  "id": "bass-4-standard",
+  "name": "Baixo 4 cordas (afinação padrão)",
+  "family": "fretted",
+  "strings": [
+    { "index": 1, "open": "G2" },
+    { "index": 2, "open": "D2" },
+    { "index": 3, "open": "A1" },
+    { "index": 4, "open": "E1" }
+  ],
+  "frets": 20,
+  "markers": [3, 5, 7, 9, 12, 15, 17, 19]
+}

@@ -40,6 +40,7 @@ Base de tudo. Sem interface.
 - CA: definido só por dados (mesmo modelo da guitarra, com as particularidades do instrumento); testes de mapeamento posição ↔ nota. A seleção na interface e o braço ficam na US-301; o áudio, na US-401; as digitações de acordes, na US-303.
 
 **US-205 (R4, 3)** — Quero o **baixo** (4 e 5 cordas) como instrumento.
+- Feita na reta final (decisão 93): baixo de 4 cordas (G2 D2 A1 E1, 20 casas) e de 5 cordas (com B0, 24 casas), só por dados. No seletor, os instrumentos com mais cordas vêm primeiro. As lições foram escritas para seis cordas na afinação padrão: com o baixo escolhido, elas aparecem na guitarra, com um aviso. Acordes no baixo mostram que não há digitação.
 **US-204 (R5, 8)** — Quero piano/teclado como instrumento, com modelo de teclas.
 
 ---
