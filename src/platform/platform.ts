@@ -7,7 +7,26 @@ export interface PlatformServices {
   readonly storage: KeyValueStore;
   readonly files: FileService;
   readonly microphone: Microphone;
+  readonly midi: MidiService;
   readonly capabilities: Capabilities;
+}
+
+/** MIDI keyboards (US-1105): the keys pressed on any keyboard connected. */
+export interface MidiService {
+  /**
+   * Starts listening to every MIDI keyboard, and to those connected later. `onNote` gets the
+   * MIDI number of each key pressed; `onDevices` gets the names of the keyboards connected,
+   * at once and on each change. Rejects with MidiError when there is no MIDI or it is refused.
+   */
+  open(
+    onNote: (midi: number) => void,
+    onDevices: (names: readonly string[]) => void,
+  ): Promise<MidiConnection>;
+}
+
+export interface MidiConnection {
+  /** Stops listening. Calling it twice is not an error. */
+  close(): void;
 }
 
 /**

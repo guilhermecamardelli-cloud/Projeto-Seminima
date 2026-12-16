@@ -69,3 +69,5 @@ Ver `docs/09-plano-testes.md`.
 ## Quadro (Kanban simples)
 `Backlog → Pronto para sprint → Em andamento → Em revisão → Feito`
 Pode ser o GitHub Projects ligado ao repositório.
+
+**Reta final (16/12):** o R4 (US-205, 202, 604, 403, 404, 504) e o R5 (US-204, 1105) foram feitos de uma vez, pelo time, com as escolhas de produto pela opção recomendada (decisões 93 a 100) e o teste do PO depois. A US-903 do R5 já estava coberta pela US-1103 (exportar e importar o progresso em arquivo, no mesmo formato na web e no desktop) e foi fechada sem código.

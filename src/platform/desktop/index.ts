@@ -1,6 +1,8 @@
 import type { FileToSave, PickedFile, PlatformServices } from '../platform.ts';
 import { createLocalStorageStore } from '../web/local-storage-store.ts';
 import { createWebMicrophone } from '../web/microphone.ts';
+import { webMidiAccess } from '../web/index.ts';
+import { createWebMidi } from '../web/midi.ts';
 
 /**
  * What the desktop app's preload (desktop/preload.cts) puts on the window: the system's Open
@@ -38,6 +40,8 @@ export function createDesktopPlatform(namespace: string, bridge: DesktopBridge):
       save: (file) => bridge.saveFile(file),
     },
     microphone: createWebMicrophone(navigator.mediaDevices ?? undefined, () => new AudioContext()),
-    capabilities: { kind: 'desktop', nativeFileDialogs: true, midi: false },
+    // Electron has Web MIDI; the shell grants it (desktop/serve.ts).
+    midi: createWebMidi(webMidiAccess(navigator)),
+    capabilities: { kind: 'desktop', nativeFileDialogs: true, midi: true },
   };
 }

@@ -5,6 +5,7 @@ import type {
   KeyValueStore,
   Microphone,
   MicrophoneInput,
+  MidiService,
   PickedFile,
   PlatformServices,
 } from '../platform.ts';
@@ -18,6 +19,7 @@ export function createInMemoryPlatform(capabilities: Partial<Capabilities> = {})
     storage: createInMemoryStore(),
     files: createInMemoryFiles([]),
     microphone: createInMemoryMicrophone(() => 0),
+    midi: createInMemoryMidi(),
     capabilities: { kind: 'web', nativeFileDialogs: false, midi: false, ...capabilities },
   };
 }
@@ -88,6 +90,52 @@ export function createInMemoryMicrophone(
         },
       };
       return Promise.resolve(input);
+    },
+  };
+}
+
+/**
+ * A MidiService for tests (US-1105): `press` plays a key on the keyboards, `connect` changes
+ * the keyboards connected, and `fail` makes the next open reject with that error.
+ */
+export function createInMemoryMidi(
+  devices: readonly string[] = ['Teclado de teste'],
+): MidiService & {
+  press(midi: number): void;
+  connect(names: readonly string[]): void;
+  fail(error: Error | undefined): void;
+  readonly listening: boolean;
+} {
+  let listeners: {
+    onNote: (midi: number) => void;
+    onDevices: (names: readonly string[]) => void;
+  }[] = [];
+  let connected = devices;
+  let failure: Error | undefined;
+  return {
+    open(onNote, onDevices) {
+      if (failure) return Promise.reject(failure);
+      const listener = { onNote, onDevices };
+      listeners = [...listeners, listener];
+      onDevices(connected);
+      return Promise.resolve({
+        close() {
+          listeners = listeners.filter((other) => other !== listener);
+        },
+      });
+    },
+    press(midi) {
+      for (const { onNote } of listeners) onNote(midi);
+    },
+    connect(names) {
+      connected = names;
+      for (const { onDevices } of listeners) onDevices(names);
+    },
+    fail(error) {
+      failure = error;
+    },
+    get listening() {
+      return listeners.length > 0;
     },
   };
 }

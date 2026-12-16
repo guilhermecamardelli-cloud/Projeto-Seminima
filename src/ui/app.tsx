@@ -13,7 +13,7 @@ import type { Curriculum } from '../lessons/lessons.ts';
 import type { PracticeExercise } from '../lessons/practice.ts';
 import type { Progression } from '../lessons/progressions.ts';
 import type { Technique } from '../lessons/techniques.ts';
-import type { FileService, Microphone } from '../platform/index.ts';
+import type { FileService, Microphone, MidiService } from '../platform/index.ts';
 import {
   changeSettings,
   completeLesson,
@@ -73,6 +73,8 @@ interface AppProps {
   readonly files: FileService;
   /** For the tuner (US-405). */
   readonly microphone: Microphone;
+  /** MIDI keyboards (US-1105), where the platform has MIDI. */
+  readonly midi?: MidiService | undefined;
   readonly repository: ProgressRepository;
   /** What was saved when the app opened. */
   readonly start: ProgressStart;
@@ -214,6 +216,7 @@ export function App(props: AppProps) {
                     notation={notation}
                     audio={audio}
                     microphone={microphone}
+                    midi={props.midi}
                   />
                   <BackingTrack progressions={progressions} audio={audio} notation={notation} />
                   <TechniqueLibrary
@@ -247,6 +250,7 @@ export function App(props: AppProps) {
                     (lessonInstrument === instrument ? undefined : instrument.name)
                   }
                   microphone={microphone}
+                  midi={props.midi}
                   voicings={voicings}
                   notation={notation}
                   audio={audio}

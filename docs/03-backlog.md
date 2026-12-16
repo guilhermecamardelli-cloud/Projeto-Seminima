@@ -175,6 +175,7 @@ Base de tudo. Sem interface.
 
 **US-904 (ideia, futuro)** — Gamificação além do básico: conquistas, metas semanais e desafios.
 **US-903 (R5, 5)** — Exportar/importar progresso (arquivo) para trocar de dispositivo. *(a parte de formato web↔desktop foi antecipada em US-1103)*
+- Fechada sem código na reta final: a US-1103 já exporta e importa o progresso em arquivo, na web e no desktop, o que cobre a troca de dispositivo.
 
 ---
 
@@ -192,7 +193,7 @@ Base de tudo. Sem interface.
 
 ## Épico E11 — Plataforma desktop
 **US-1101 (M, 3)** — Como desenvolvedor, quero uma **camada `platform/`** com `PlatformServices`, `KeyValueStore` e `Capabilities`, com implementação web e em memória, para isolar o que depende da plataforma.
-- CA: nenhuma chamada direta a `localStorage` ou APIs de shell fora de `platform/`; testes com `createInMemoryPlatform()`; teste de arquitetura (dependency-cruiser) no CI. O uso do `KeyValueStore` por `progress/` fica na US-901. `FileService` e `MidiService` **não** entram no R1: `FileService` chega com a US-703 (R2, seletor de arquivo da web) e ganha a versão desktop na US-1104; `MidiService` chega com a US-1105 (R3). Até lá, `capabilities` informa `nativeFileDialogs: false` e `midi: false`.
+- CA: nenhuma chamada direta a `localStorage` ou APIs de shell fora de `platform/`; testes com `createInMemoryPlatform()`; teste de arquitetura (dependency-cruiser) no CI. O uso do `KeyValueStore` por `progress/` fica na US-901. `FileService` e `MidiService` **não** entram no R1: `FileService` chega com a US-703 (R2, seletor de arquivo da web) e ganha a versão desktop na US-1104; `MidiService` chegou com a US-1105 (R5). Até lá, `capabilities` informa `nativeFileDialogs: false` e `midi: false`.
 
 **US-1102 (R3, 8)** — Como Guilherme, quero **instalar o app no desktop** (macOS e Windows), para estudar sem abrir o navegador.
 - CA: o app abre numa janela própria com a mesma interface; funciona offline; instaladores para **macOS e Windows** gerados pelo CI (matriz de sistemas); atualizações de conteúdo vêm junto com a versão.
@@ -208,6 +209,7 @@ Base de tudo. Sem interface.
 **US-1105 (R5, 5)** — Quero **conectar um teclado MIDI** (principalmente no desktop) para tocar e responder exercícios.
 - CA: cria a interface `MidiService` em `platform/` e suas implementações; lista dispositivos; notas recebidas acionam o exercício; na web, mostrar aviso se o navegador não suportar.
 - Movida do R3 para o R5, junto do piano (US-204), pela decisão 83.
+- Feita na reta final (decisão 100): `MidiService` em `platform/` (Web MIDI na web e no desktop; versão de memória nos testes). No exercício de achar a nota, "Usar teclado MIDI" liga o teclado: a tecla soa e responde, em qualquer oitava; mostra os teclados conectados ou avisa que não há nenhum; sem MIDI no navegador (Safari, Firefox), avisa.
 
 ---
 
