@@ -16,7 +16,7 @@ const platformGlobals = ['localStorage', 'sessionStorage', 'indexedDB'].map((nam
 const shellGlobals = ['electron', '__TAURI__'];
 
 export default defineConfig([
-  globalIgnores(['dist', 'coverage', 'node_modules', 'spike']),
+  globalIgnores(['dist', 'coverage', 'node_modules', 'spike', 'build', 'release']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [js.configs.recommended, tseslint.configs.recommendedTypeChecked],
