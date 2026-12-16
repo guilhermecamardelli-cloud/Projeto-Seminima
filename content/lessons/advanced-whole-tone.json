@@ -1,0 +1,25 @@
+{
+  "id": "advanced-whole-tone",
+  "level": "advanced",
+  "module": 1,
+  "order": 30,
+  "title": "Tons inteiros: a escala sem centro",
+  "goal": "Montar a escala de tons inteiros e ouvir por que ela não tem tônica clara.",
+  "prerequisites": ["intermediate-modes-intro"],
+  "body": "markdown/advanced-whole-tone.md",
+  "visualization": {
+    "type": "scale",
+    "root": "C",
+    "scale": "whole-tone",
+    "labels": "degree"
+  },
+  "exercises": [
+    {
+      "title": "Que escala?",
+      "type": "identify-scale",
+      "params": {
+        "pool": ["whole-tone", "diminished-half-whole", "major", "blues"]
+      }
+    }
+  ]
+}

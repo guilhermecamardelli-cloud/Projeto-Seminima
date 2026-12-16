@@ -59,6 +59,10 @@ const EXPECTED_SCALES: Readonly<Record<ScaleType, readonly string[]>> = {
   'major-pentatonic': ['C D E G A', 'G A B D E', 'E F# G# B C#', 'F# G# A# C# D#', 'Eb F G Bb C'],
   'minor-pentatonic': ['A C D E G', 'E G A B D', 'G Bb C D F', 'C# E F# G# B', 'F Ab Bb C Eb'],
   blues: ['A C D Eb E G', 'E G A Bb B D', 'G Bb C Db D F', 'C Eb F Gb G Bb', 'F# A B C C# E'],
+  // US-504: the symmetric scales.
+  'whole-tone': ['C D E Gb Ab Bb', 'G A B Db Eb F'],
+  'diminished-half-whole': ['G Ab Bb B C# D E F', 'C Db Eb E F# G A Bb'],
+  'diminished-whole-half': ['C D Eb F Gb Ab A B', 'A B C D Eb F F# G#'],
 };
 
 describe.each(SCALE_TYPES)('%s scale', (type) => {

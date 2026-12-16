@@ -7,5 +7,8 @@
   { "level": "intermediate", "number": 1, "title": "Pentatônica pelo braço" },
   { "level": "intermediate", "number": 2, "title": "Modos" },
   { "level": "intermediate", "number": 3, "title": "Campo harmônico" },
-  { "level": "intermediate", "number": 4, "title": "Arpejos" }
+  { "level": "intermediate", "number": 4, "title": "Arpejos" },
+  { "level": "advanced", "number": 1, "title": "Escalas simétricas" },
+  { "level": "advanced", "number": 2, "title": "Substituições" },
+  { "level": "advanced", "number": 3, "title": "Improvisação" }
 ]

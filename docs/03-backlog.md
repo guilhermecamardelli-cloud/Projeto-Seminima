@@ -123,6 +123,7 @@ Base de tudo. Sem interface.
 
 **US-503 (R2, 5)** — Conteúdo intermediário: pentatônicas, modos, campo harmônico, arpejos.
 **US-504 (R4, 5)** — Conteúdo avançado: substituições, escalas simétricas, improvisação.
+- Feita na reta final (decisão 98): três módulos do nível avançado e quatro lições próprias: tons inteiros, as duas diminutas, substituição de trítono e improvisar com notas-alvo (usando a base da US-404). O núcleo ganha as escalas de tons inteiros, diminuta semitom-tom e diminuta tom-semitom, que também aparecem no Explorar.
 
 ---
 

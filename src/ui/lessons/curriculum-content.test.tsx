@@ -2,6 +2,8 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { describe, expect, it } from 'vitest';
 import type { AudioEngine } from '../../audio/index.ts';
 import {
+  earChord,
+  earInterval,
   findNote,
   identifyChord,
   identifyInterval,
@@ -33,6 +35,8 @@ const IDENTIFY: Readonly<Record<string, IdentifyExercise<string>>> = {
   'identify-interval': identifyInterval,
   'identify-scale': identifyScale,
   'identify-chord': identifyChord,
+  'ear-interval': earInterval,
+  'ear-chord': earChord,
 };
 
 function seeded(seed: number): () => number {
