@@ -189,6 +189,7 @@ export function App(props: AppProps) {
                     instrument={instrument}
                     notation={notation}
                     audio={audio}
+                    microphone={microphone}
                   />
                   <TechniqueLibrary
                     techniques={techniques}
@@ -217,6 +218,7 @@ export function App(props: AppProps) {
                   {...records}
                   instrument={lessonInstrument}
                   standInFor={lessonInstrument === instrument ? undefined : instrument.name}
+                  microphone={microphone}
                   voicings={voicings}
                   notation={notation}
                   audio={audio}

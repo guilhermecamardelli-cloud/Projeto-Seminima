@@ -1,5 +1,12 @@
 import { pitchAt, type FretPosition, type InstrumentDefinition } from '../core/instrument/index.ts';
-import { areEnharmonic, LETTERS, ROOT_NOTES, type Note } from '../core/pitch/index.ts';
+import {
+  areEnharmonic,
+  LETTERS,
+  pitchToMidi,
+  ROOT_NOTES,
+  SEMITONES_PER_OCTAVE,
+  type Note,
+} from '../core/pitch/index.ts';
 import { pick, type ExerciseType } from './exercise.ts';
 
 export interface FindNoteParams {
@@ -88,4 +95,21 @@ function isSameQuestion(a: FindNoteQuestion, b: FindNoteQuestion | undefined): b
     a.note.letter === b.note.letter &&
     a.note.accidental === b.note.accidental
   );
+}
+
+/**
+ * The place on the string asked about that sounds the note heard, in any octave (US-403): the
+ * user answers by playing, and the answer is checked as a touch on that place would be. The
+ * octave played on the instrument decides between two places of the same note, when it can.
+ */
+export function placeOfHeard(
+  question: FindNoteQuestion,
+  midi: number,
+  instrument: InstrumentDefinition,
+): FretPosition {
+  const open = pitchToMidi(pitchAt(instrument, { string: question.string, fret: 0 }));
+  const exact = midi - open;
+  if (exact >= 0 && exact <= question.maxFret) return { string: question.string, fret: exact };
+  const fret = ((exact % SEMITONES_PER_OCTAVE) + SEMITONES_PER_OCTAVE) % SEMITONES_PER_OCTAVE;
+  return { string: question.string, fret };
 }

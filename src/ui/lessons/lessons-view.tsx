@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { AudioEngine } from '../../audio/index.ts';
+import type { Microphone } from '../../platform/index.ts';
 import type { ChordVoicing } from '../../core/fretboard/index.ts';
 import type { InstrumentDefinition } from '../../core/instrument/index.ts';
 import type { NotationStyle } from '../../core/notation/index.ts';
@@ -21,6 +22,8 @@ interface LessonsViewProps extends DrillRecords {
   readonly voicings: readonly ChordVoicing[];
   readonly notation: NotationStyle;
   readonly audio: AudioEngine;
+  /** To answer find-note by playing (US-403). */
+  readonly microphone?: Microphone | undefined;
   /** The instrument chosen, when the lessons show on another one (US-205). */
   readonly standInFor?: string | undefined;
   /** Math.random in the app; tests give a fixed sequence. */
