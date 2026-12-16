@@ -26,6 +26,9 @@ describe('loadPracticeExercises', () => {
       'identify-chord-sevenths',
       'metronome-drill-major',
       'metronome-drill-minor-pentatonic',
+      'ear-interval-basic',
+      'ear-chord-triads',
+      'ear-chord-sevenths',
     ]);
   });
 });

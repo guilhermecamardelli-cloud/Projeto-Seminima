@@ -1,0 +1,7 @@
+{
+  "id": "ear-interval-basic",
+  "order": 11,
+  "title": "Ouvido: intervalos até a oitava",
+  "type": "ear-interval",
+  "params": { "pool": ["m2", "M2", "m3", "M3", "P4", "P5", "M6", "P8"] }
+}
