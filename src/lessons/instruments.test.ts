@@ -86,3 +86,23 @@ describe('parseInstrument', () => {
     expect(parse).toThrow(PATH);
   });
 });
+
+// US-205: the basses are only data, on the same model.
+describe('the basses', () => {
+  it('have 4 and 5 strings, an octave below the lowest guitar strings', () => {
+    expect(
+      loadInstrument('bass-4-standard').strings.map(({ open }) => pitchToString(open)),
+    ).toEqual('G2 D2 A1 E1'.split(' '));
+    const five = loadInstrument('bass-5-standard');
+    expect(five.strings.map(({ open }) => pitchToString(open))).toEqual(
+      'G2 D2 A1 E1 B0'.split(' '),
+    );
+    expect(pitchToString(pitchAt(five, { string: 5, fret: 5 }))).toBe('E1');
+  });
+
+  it('come after the guitars and acoustic guitars, which have more strings', () => {
+    const ids = loadInstruments().map(({ id }) => id);
+    expect(ids[0]).toBe('guitar-6-standard');
+    expect(ids.slice(-2)).toEqual(['bass-5-standard', 'bass-4-standard']);
+  });
+});

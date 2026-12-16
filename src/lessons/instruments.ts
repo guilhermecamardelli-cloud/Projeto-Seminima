@@ -43,7 +43,10 @@ export function parseInstrument(path: string, data: unknown): InstrumentDefiniti
   return result.data;
 }
 
-/** Every instrument in content/instruments, by name. Adding a file there is enough (RNF-09). */
+/**
+ * Every instrument in content/instruments, those with more strings first (guitars and acoustic
+ * guitars before the basses, US-205), then by name. Adding a file there is enough (RNF-09).
+ */
 export function loadInstruments(): readonly InstrumentDefinition[] {
   const files = import.meta.glob<unknown>('../../content/instruments/*.json', {
     eager: true,
@@ -51,5 +54,5 @@ export function loadInstruments(): readonly InstrumentDefinition[] {
   });
   return Object.entries(files)
     .map(([path, data]) => parseInstrument(path, data))
-    .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+    .sort((a, b) => b.strings.length - a.strings.length || a.name.localeCompare(b.name, 'pt-BR'));
 }

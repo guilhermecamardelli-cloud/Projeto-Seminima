@@ -21,13 +21,23 @@ interface LessonsViewProps extends DrillRecords {
   readonly voicings: readonly ChordVoicing[];
   readonly notation: NotationStyle;
   readonly audio: AudioEngine;
+  /** The instrument chosen, when the lessons show on another one (US-205). */
+  readonly standInFor?: string | undefined;
   /** Math.random in the app; tests give a fixed sequence. */
   readonly random?: (() => number) | undefined;
 }
 
 /** The Lessons tab (US-501): the curriculum in order, a lesson, or one of its exercises. */
 export function LessonsView(props: LessonsViewProps) {
-  const { curriculum, completed, onComplete, onAnswer, random = Math.random, ...shared } = props;
+  const {
+    curriculum,
+    completed,
+    onComplete,
+    onAnswer,
+    standInFor,
+    random = Math.random,
+    ...shared
+  } = props;
   const [lessonId, setLessonId] = useState<string>();
   const [exerciseIndex, setExerciseIndex] = useState<number>();
   const index = curriculum.lessons.findIndex(({ id }) => id === lessonId);
@@ -123,6 +133,11 @@ export function LessonsView(props: LessonsViewProps) {
       <p className={styles.intro}>
         {curriculum.lessons.length > 0 ? t('lessons.intro') : t('lessons.none')}
       </p>
+      {standInFor !== undefined && (
+        <p className={styles.intro} role="note">
+          {t('lessons.standIn', { chosen: standInFor, shown: shared.instrument.name })}
+        </p>
+      )}
       {LEVELS.map((level) => {
         const modules = curriculum.modules.filter(
           (module) =>

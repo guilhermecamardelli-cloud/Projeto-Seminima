@@ -33,7 +33,9 @@ describe('loadVoicings', () => {
   // Every file is checked against core/chord when it loads: loading them all is the test.
   it('fits the guitar and both acoustic guitars', () => {
     for (const voicing of voicings) {
-      expect(voicing.instruments.toSorted()).toEqual(instruments.map(({ id }) => id).toSorted());
+      expect(voicing.instruments.toSorted()).toEqual(
+        ['acoustic-steel-standard', 'classical-nylon-standard', 'guitar-6-standard'].toSorted(),
+      );
     }
   });
 });

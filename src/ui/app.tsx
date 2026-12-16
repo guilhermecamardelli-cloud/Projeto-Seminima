@@ -3,7 +3,7 @@ import { DEFAULT_VOLUME, type AudioEngine } from '../audio/index.ts';
 import { APP_NAME, DEFAULT_INSTRUMENT_ID } from '../config/app.ts';
 import { APP_VERSION } from '../config/version.ts';
 import type { ChordVoicing } from '../core/fretboard/index.ts';
-import type { InstrumentDefinition } from '../core/instrument/index.ts';
+import { sameTuning, type InstrumentDefinition } from '../core/instrument/index.ts';
 import { DEFAULT_NOTATION_STYLE } from '../core/notation/index.ts';
 import type { Curriculum } from '../lessons/lessons.ts';
 import type { PracticeExercise } from '../lessons/practice.ts';
@@ -78,9 +78,12 @@ export function App(props: AppProps) {
   const volume = settings.volume ?? DEFAULT_VOLUME;
   const [area, setArea] = useState<Area>('explore');
   // The saved instrument may have left content/instruments.
-  const instrument =
-    instruments.find(({ id }) => id === settings.instrumentId) ??
-    instruments.find(({ id }) => id === DEFAULT_INSTRUMENT_ID);
+  const standard = instruments.find(({ id }) => id === DEFAULT_INSTRUMENT_ID);
+  const instrument = instruments.find(({ id }) => id === settings.instrumentId) ?? standard;
+  // The lessons are written for six strings in standard tuning: on a bass or another tuning
+  // they show on the guitar, and say so (US-205, decision 93).
+  const lessonInstrument =
+    instrument && standard && !sameTuning(instrument, standard) ? standard : instrument;
 
   const set = (changes: UserSettings) => update((saved) => changeSettings(saved, changes));
   // Each change runs twice, on screen and on what is saved: the day is read once, before it.
@@ -204,14 +207,15 @@ export function App(props: AppProps) {
             {
               id: 'lessons',
               text: t('tabs.lessons'),
-              panel: instrument && (
+              panel: instrument && lessonInstrument && (
                 <LessonsView
                   curriculum={curriculum}
                   completed={new Set(progress.completedLessons)}
                   onComplete={complete}
                   onAnswer={answer}
                   {...records}
-                  instrument={instrument}
+                  instrument={lessonInstrument}
+                  standInFor={lessonInstrument === instrument ? undefined : instrument.name}
                   voicings={voicings}
                   notation={notation}
                   audio={audio}

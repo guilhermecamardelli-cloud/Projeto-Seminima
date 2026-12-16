@@ -10,6 +10,7 @@ import {
   type ExerciseContext,
   type IdentifyExercise,
 } from '../../exercises/index.ts';
+import { sameTuning } from '../../core/instrument/index.ts';
 import { loadInstruments } from '../../lessons/instruments.ts';
 import { loadCurriculum, type LessonExercise } from '../../lessons/lessons.ts';
 import { loadVoicings } from '../../lessons/voicings.ts';
@@ -19,8 +20,12 @@ import { LessonVisual } from './lesson-visual.tsx';
  * The check of US-502 and US-505: every lesson in content/lessons works on every instrument of the app.
  * Its drawing fits on the neck, and its exercises always have a question with an answer.
  */
-const instruments = loadInstruments();
-const voicings = loadVoicings(instruments);
+const allInstruments = loadInstruments();
+const voicings = loadVoicings(allInstruments);
+// The lessons are written for six strings in standard tuning; the others show them on the
+// guitar (US-205, decision 93).
+const guitar = allInstruments.find(({ id }) => id === 'guitar-6-standard')!;
+const instruments = allInstruments.filter((instrument) => sameTuning(instrument, guitar));
 const { lessons } = loadCurriculum();
 const QUESTIONS = 60;
 
