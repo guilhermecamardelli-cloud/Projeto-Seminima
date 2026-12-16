@@ -54,11 +54,18 @@
 }
 
 @media (max-width: 47.5rem) {
-  .tab {
-    max-width: none;
+  /* Five tabs do not fit in one line at 360 px: they wrap to a second line (US-407). */
+  .list {
+    flex-wrap: wrap;
   }
 
-  /* Three tabs and the pill fit in 360 px only with less room around each word. */
+  .tab {
+    flex: 1 1 auto;
+    max-width: none;
+    padding-inline: 0.75rem;
+  }
+
+  /* The pill fits in 360 px only with less room around each word. */
   [data-theme='wood'] .list {
     gap: 0.25rem;
     width: auto;

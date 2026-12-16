@@ -43,7 +43,7 @@ import { ScoreFileView } from './score/score-file-view.tsx';
 import type { CreateFileScoreRenderer, CreateScoreRenderer } from './score/score-renderer.ts';
 import { useProgress } from './use-progress.ts';
 
-type Area = 'explore' | 'practice' | 'lessons' | 'read';
+type Area = 'explore' | 'practice' | 'lessons' | 'read' | 'tuner';
 
 interface AppProps {
   readonly instruments: readonly InstrumentDefinition[];
@@ -229,12 +229,22 @@ export function App(props: AppProps) {
                 />
               ),
             },
+            {
+              id: 'tuner',
+              text: t('tabs.tuner'),
+              // Only while open: leaving the tab turns the microphone off (US-407).
+              panel: instrument && area === 'tuner' && (
+                <TunerPanel
+                  microphone={microphone}
+                  audio={audio}
+                  instrument={instrument}
+                  notation={notation}
+                />
+              ),
+            },
           ]}
         />
         <MetronomePanel audio={audio} theme={theme} />
-        {instrument && (
-          <TunerPanel microphone={microphone} instrument={instrument} notation={notation} />
-        )}
       </main>
       <footer className={styles.footer}>
         {t('app.status')} · {t('app.version', { version: APP_VERSION })}

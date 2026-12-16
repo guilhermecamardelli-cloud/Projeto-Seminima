@@ -99,6 +99,9 @@ Base de tudo. Sem interface.
 **US-406 (R3, 2)** — Como Guilherme, quero **ouvir a nota de cada corda solta** no afinador, para afinar de ouvido quando não tenho microfone.
 - CA: um botão por corda do instrumento escolhido (dos dados do instrumento, ADR-0004), com o nome da nota na notação escolhida; tocar um botão faz a nota soar contínua até tocar de novo ou escolher outra corda; usa o volume do app; funciona sem microfone e sem pedir permissão (decisão 86).
 
+**US-407 (R3, 2)** — Como Guilherme, quero o **afinador numa página própria**, para ver a nota e o ponteiro sem rolar a tela.
+- CA: uma aba **Afinador** ao lado de Explorar, Praticar, Lições e Ler (decisão 87); a nota, a corda e o ponteiro no alto, sem rolar, também a 360 px; o afinador sai de baixo do metrônomo; o microfone desliga ao sair da aba; as notas de referência da US-406 ficam na mesma página.
+
 **US-403 (R4, 3)** — Quero que os **exercícios reconheçam a nota** que eu toco, pelo microfone. Usa a detecção da US-405.
 **US-404 (R4, 5)** — Quero **base de acompanhamento** (progressões) para tocar junto.
 

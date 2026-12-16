@@ -17,6 +17,8 @@ const RELEASE_SECONDS = 0.03;
 const LAST_NOTE_EXTRA_SECONDS = 0.8;
 /** Six notes together, each at this level over the square root of 6, do not distort. */
 const NOTE_GAIN = 0.4;
+/** A held tone sounds louder than a plucked note, which fades: a bit lower (US-406). */
+const HELD_GAIN = 0.25;
 
 /**
  * The metronome is scheduled on the clock of the audio, not on timers (ADR-0006, RNF-04):
@@ -42,7 +44,7 @@ interface Output {
 }
 
 interface Voice {
-  readonly source: AudioBufferSourceNode;
+  readonly source: AudioScheduledSourceNode;
   readonly gain: GainNode;
 }
 
@@ -310,6 +312,24 @@ export function createWebAudioEngine(
       const start = current.context.currentTime;
       const level = NOTE_GAIN / Math.sqrt(pitches.length);
       for (const buffer of ready) startVoice(current, buffer, start, level);
+    },
+
+    holdNote(pitch) {
+      stopNotes();
+      const current = open();
+      const { context, master } = current;
+      // A triangle wave: steady and soft, with a clear pitch to tune against.
+      const tone = context.createOscillator();
+      tone.type = 'triangle';
+      tone.frequency.value = pitchToFrequency(pitch);
+      const gain = context.createGain();
+      const start = context.currentTime;
+      gain.gain.value = 0;
+      // A short fade in, so that it starts without a click.
+      gain.gain.setTargetAtTime(HELD_GAIN, start, 0.01);
+      tone.connect(gain).connect(master);
+      tone.start(start);
+      voices.push({ source: tone, gain });
     },
 
     playSequence(pitches, secondsPerNote) {
