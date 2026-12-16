@@ -36,6 +36,7 @@ Base de tudo. Sem interface.
 - CA: guitarra 6 cordas afinação padrão definida em dados; dada (corda, traste) devolve a nota e vice-versa; adicionar afinação nova não exige mudar código; testes.
 
 **US-202 (R4, 3)** — Quero afinações alternativas (Drop D, DADGAD, meio tom abaixo).
+- Feita na reta final (decisão 94): as três afinações são guitarras de dados (`guitar-6-drop-d`, `guitar-6-dadgad`, `guitar-6-half-step-down`), no seletor logo depois da afinação padrão. Não herdam as digitações da afinação padrão; as lições aparecem na guitarra padrão, como no baixo (decisão 93); o afinador e as notas de referência usam as cordas da afinação escolhida.
 **US-203 (M, 2)** — Como Guilherme, quero o **violão** (aço e nylon) como instrumento, para estudar no meu violão também.
 - CA: definido só por dados (mesmo modelo da guitarra, com as particularidades do instrumento); testes de mapeamento posição ↔ nota. A seleção na interface e o braço ficam na US-301; o áudio, na US-401; as digitações de acordes, na US-303.
 
