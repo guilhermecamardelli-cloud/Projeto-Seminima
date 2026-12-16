@@ -107,6 +107,7 @@ Base de tudo. Sem interface.
 
 **US-403 (R4, 3)** — Quero que os **exercícios reconheçam a nota** que eu toco, pelo microfone. Usa a detecção da US-405.
 **US-404 (R4, 5)** — Quero **base de acompanhamento** (progressões) para tocar junto.
+- Feita na reta final (decisão 97): seção "Base de acompanhamento" na aba Praticar. Progressões em `content/progressions/` (graus do campo harmônico, tríades ou tétrades, um acorde por compasso); escolho a progressão, o tom e o andamento (50 a 160 BPM); a base toca em laço, o acorde em cada tempo e a tônica no baixo no primeiro, e o acorde da vez fica destacado. Para com o botão e ao sair da aba.
 
 ---
 

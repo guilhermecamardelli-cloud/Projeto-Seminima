@@ -5,6 +5,7 @@ import { APP_SLUG } from './config/app.ts';
 import { loadInstruments } from './lessons/instruments.ts';
 import { loadCurriculum } from './lessons/lessons.ts';
 import { loadPracticeExercises } from './lessons/practice.ts';
+import { loadProgressions } from './lessons/progressions.ts';
 import { loadTechniques } from './lessons/techniques.ts';
 import { loadVoicings } from './lessons/voicings.ts';
 import { createDesktopPlatform, findDesktopBridge } from './platform/desktop/index.ts';
@@ -38,6 +39,7 @@ createRoot(rootElement).render(
       voicings={loadVoicings(instruments)}
       practice={loadPracticeExercises()}
       techniques={loadTechniques()}
+      progressions={loadProgressions()}
       curriculum={loadCurriculum()}
       audio={createWebAudioEngine()}
       createScore={createAlphaTabRenderer}

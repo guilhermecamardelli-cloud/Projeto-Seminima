@@ -1,0 +1,8 @@
+{
+  "id": "minor-andalusian",
+  "order": 6,
+  "title": "i – VII – VI – V (cadência andaluza)",
+  "quality": "minor",
+  "sevenths": false,
+  "chords": [{ "degree": 1 }, { "degree": 7 }, { "degree": 6 }, { "degree": 5 }]
+}

@@ -1,0 +1,8 @@
+{
+  "id": "two-five-one",
+  "order": 3,
+  "title": "IIm7 – V7 – I7M (jazz)",
+  "quality": "major",
+  "sevenths": true,
+  "chords": [{ "degree": 2 }, { "degree": 5 }, { "degree": 1 }, { "degree": 1 }]
+}
