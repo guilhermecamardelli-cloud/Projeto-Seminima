@@ -65,7 +65,7 @@ O custo é o tamanho de ~116 MB, que não pesa para uso pessoal, e trocar a vers
 
 ## Segurança (RNF-16)
 - Interface sem acesso direto a Node/sistema; isolamento de contexto ativo.
-- Ponte mínima e tipada exposta apenas pelos serviços de `platform/` (ex.: abrir arquivo, listar dispositivos MIDI).
+- Ponte mínima e tipada exposta apenas pelos serviços de `platform/` (ex.: abrir arquivo, listar dispositivos MIDI). A primeira é `desktop/preload.cts` (US-1104): só abrir e salvar arquivo pelos diálogos do sistema, com cada pedido conferido no processo principal.
 - Carregar apenas conteúdo local empacotado; sem navegação para sites externos.
 - Manter o shell e suas dependências atualizados.
 

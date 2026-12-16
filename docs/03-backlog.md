@@ -193,7 +193,8 @@ Base de tudo. Sem interface.
 - CA: arquivo JSON versionado exportado de um e importado no outro sem perda. Seção "Seu progresso" acima do rodapé; importar substitui o progresso depois de comparar os dois e confirmar; arquivos que não são progresso, danificados ou de versão mais nova são recusados sem mudar nada (decisão 89).
 
 **US-1104 (R3, 5)** — Como Guilherme, quero **abrir arquivos de tablatura/partitura do meu computador** no app desktop.
-- CA: diálogo "Abrir arquivo" via implementação desktop do `FileService` (a interface nasce na US-703); formatos suportados definidos após SP-01; na web, continua o seletor de arquivo.
+- CA: diálogo "Abrir arquivo" via implementação desktop do `FileService` (a interface nasce na US-703); os formatos são os da US-703 (Guitar Pro e MusicXML); na web, continua o seletor de arquivo.
+- Escolha do PO (decisão 90): uma ponte própria só com abrir e salvar, mesmo com o Electron já mostrando a janela do sistema para o seletor da web. O diálogo tem título, o filtro diz o que abre e o app lembra a última pasta; salvar o progresso (US-1103) usa o mesmo caminho.
 
 **US-1105 (R5, 5)** — Quero **conectar um teclado MIDI** (principalmente no desktop) para tocar e responder exercícios.
 - CA: cria a interface `MidiService` em `platform/` e suas implementações; lista dispositivos; notas recebidas acionam o exercício; na web, mostrar aviso se o navegador não suportar.
