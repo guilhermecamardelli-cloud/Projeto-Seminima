@@ -29,7 +29,14 @@ export type NoteSequence = readonly SequenceStep[];
 export interface TimedStep {
   readonly pitches: readonly Pitch[];
   readonly seconds: number;
+  /** Semitones the note rises to as it sounds, without a new attack: a bend (US-802). */
+  readonly bend?: number;
+  /** The note before glides to this one, without a new attack: a slide (US-802). */
+  readonly slide?: boolean;
 }
+
+/** A bend in this app is a whole tone (US-801). */
+export const BEND_SEMITONES = 2;
 
 export function isRest(step: SequenceStep): boolean {
   return step.notes.length === 0;
@@ -85,9 +92,11 @@ export function timeSteps(
   sequence: NoteSequence,
   bpm: number,
 ): readonly TimedStep[] {
-  return sequence.map(({ notes, value }) => ({
+  return sequence.map(({ notes, value, technique }) => ({
     pitches: freeNotesOn(instrument, notes).map(({ pitch }) => pitch),
     seconds: noteSeconds(value, bpm),
+    ...(technique === 'bend' ? { bend: BEND_SEMITONES } : {}),
+    ...(technique === 'slide' ? { slide: true } : {}),
   }));
 }
 

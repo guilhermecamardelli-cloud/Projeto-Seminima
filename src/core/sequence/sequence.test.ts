@@ -114,6 +114,25 @@ describe('timeSteps', () => {
     expect(timed.map(({ seconds }) => seconds)).toEqual([0.5, 0.25, 1, 0.125]);
   });
 
+  it('marks the bends and slides, which sound as a rise in pitch (US-802)', () => {
+    const timed = timeSteps(
+      guitar,
+      [
+        { notes: [{ string: 3, fret: 5 }], value: 'quarter' },
+        { notes: [{ string: 3, fret: 7 }], value: 'quarter', technique: 'slide' },
+        { notes: [{ string: 3, fret: 7 }], value: 'half', technique: 'bend' },
+        { notes: [{ string: 3, fret: 7 }], value: 'quarter', technique: 'down' },
+      ],
+      60,
+    );
+    expect(timed.map(({ bend, slide }) => ({ bend, slide }))).toEqual([
+      { bend: undefined, slide: undefined },
+      { bend: undefined, slide: true },
+      { bend: 2, slide: undefined },
+      { bend: undefined, slide: undefined },
+    ]);
+  });
+
   it('keeps a whole note for four beats', () => {
     expect(timeSteps(guitar, [{ notes: [], value: 'whole' }], 60)[0]!.seconds).toBe(4);
   });

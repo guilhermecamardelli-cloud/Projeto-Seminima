@@ -15,6 +15,9 @@ const NOTE_SECONDS = 3;
 const RELEASE_SECONDS = 0.03;
 /** The last note of a sequence rings a little longer. */
 const LAST_NOTE_EXTRA_SECONDS = 0.8;
+/** How long a slide takes to reach the new note, and a bend to reach its height (US-802). */
+const SLIDE_SECONDS = 0.08;
+const BEND_SECONDS = 0.2;
 /** Six notes together, each at this level over the square root of 6, do not distort. */
 const NOTE_GAIN = 0.4;
 /** A held tone sounds louder than a plucked note, which fades: a bit lower (US-406). */
@@ -46,6 +49,19 @@ interface Output {
 interface Voice {
   readonly source: AudioScheduledSourceNode;
   readonly gain: GainNode;
+}
+
+/** A plucked note, whose pitch can glide (US-802). */
+interface StringVoice extends Voice {
+  readonly source: AudioBufferSourceNode;
+}
+
+/** A note that goes on into the next step, which slides from it (US-802). */
+interface Carried {
+  readonly voice: StringVoice;
+  /** The pitch it was plucked at, and how far it has glided from it, in cents. */
+  readonly midi: number;
+  readonly cents: number;
 }
 
 interface Metronome {
@@ -83,6 +99,8 @@ interface Stepper {
   readonly timer: ReturnType<typeof setInterval>;
   readonly onStep: ((index: number) => void) | undefined;
   readonly end: (finished: boolean) => void;
+  /** The note of the last booked step, when the next step slides from it. */
+  carried: Carried | undefined;
 }
 
 interface Limit {
@@ -138,7 +156,7 @@ export function createWebAudioEngine(
     buffer: AudioBuffer,
     start: number,
     level: number,
-  ): Voice {
+  ): StringVoice {
     const source = context.createBufferSource();
     const gain = context.createGain();
     source.buffer = buffer;
@@ -158,17 +176,37 @@ export function createWebAudioEngine(
     }
     const until = context.currentTime + LOOKAHEAD_SECONDS;
     while (!playing.done && playing.time < until) {
-      const { pitches, seconds } = playing.steps[playing.index]!;
+      const step = playing.steps[playing.index]!;
+      const { pitches, seconds } = step;
       const isLast = playing.index === playing.steps.length - 1;
       const end = playing.time + seconds;
       const ring = isLast && !playing.loop ? LAST_NOTE_EXTRA_SECONDS : 0;
       const level = NOTE_GAIN / Math.sqrt(pitches.length);
-      for (const pitch of pitches) {
-        const voice = startVoice(current, bufferOf(context, pitch), playing.time, level);
-        voice.source.onended = () => {
-          voices = voices.filter((other) => other !== voice);
-        };
-        release(voice, end + ring);
+      const next = isLast
+        ? playing.loop
+          ? playing.steps[0]
+          : undefined
+        : playing.steps[playing.index + 1];
+      // A slide goes from one note to one note: the note of this step rings on into the next.
+      const slidesOn = next?.slide === true && next.pitches.length === 1 && pitches.length === 1;
+      const carried = playing.carried;
+      playing.carried = undefined;
+      if (step.slide === true && carried !== undefined && pitches.length === 1) {
+        const cents = (pitchToMidi(pitches[0]!) - carried.midi) * 100;
+        glide(carried.voice, carried.cents, cents, playing.time, SLIDE_SECONDS, seconds);
+        if (slidesOn) playing.carried = { ...carried, cents };
+        else release(carried.voice, end + ring);
+      } else {
+        for (const pitch of pitches) {
+          const voice = startVoice(current, bufferOf(context, pitch), playing.time, level);
+          voice.source.onended = () => {
+            voices = voices.filter((other) => other !== voice);
+          };
+          const cents = (step.bend ?? 0) * 100;
+          if (cents !== 0) glide(voice, 0, cents, playing.time, BEND_SECONDS, seconds);
+          if (slidesOn) playing.carried = { voice, midi: pitchToMidi(pitch), cents };
+          else release(voice, end + ring);
+        }
       }
       playing.upcoming.push({ time: playing.time, index: playing.index });
       playing.time = end;
@@ -378,6 +416,7 @@ export function createWebAudioEngine(
           timer: setInterval(() => bookSteps(current, playing), SCHEDULE_EVERY_MS),
           onStep,
           end,
+          carried: undefined,
         };
         stepper = playing;
         bookSteps(current, playing);
@@ -458,6 +497,22 @@ export function createWebAudioEngine(
 /** The ear does not hear loudness in a straight line; the square feels even along the slider. */
 function gainOf(volume: number): number {
   return volume ** 2;
+}
+
+/**
+ * Moves the pitch of a sounding note from one height to another, in cents, without plucking it
+ * again (US-802): quickly for a slide, a little slower for a bend, and never past half the step.
+ */
+function glide(
+  { source }: StringVoice,
+  from: number,
+  to: number,
+  start: number,
+  seconds: number,
+  stepSeconds: number,
+): void {
+  source.detune.setValueAtTime(from, start);
+  source.detune.linearRampToValueAtTime(to, start + Math.min(seconds, stepSeconds / 2));
 }
 
 function release({ source, gain }: Voice, time: number): void {

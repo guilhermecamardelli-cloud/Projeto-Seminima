@@ -17,6 +17,11 @@ function fakeSource() {
     connect: vi.fn((next: unknown) => next),
     start: vi.fn<(time: number) => void>(),
     stop: vi.fn<(time: number) => void>(),
+    detune: {
+      value: 0,
+      setValueAtTime: vi.fn<(value: number, time: number) => void>(),
+      linearRampToValueAtTime: vi.fn<(value: number, time: number) => void>(),
+    },
   };
 }
 
@@ -456,6 +461,42 @@ describe('the steps of a sequence', () => {
       { time: 0.03, gain: 0.283 },
       { time: 1.53, gain: 0.4 },
     ]);
+  });
+
+  it('bends a note up without plucking it again (US-802)', () => {
+    const { engine, advance, sources, round } = running();
+    void engine.playSteps([{ pitches: pitches('G3'), seconds: 1, bend: 2 }]);
+    advance(2);
+    expect(sources).toHaveLength(1);
+    const { detune } = sources[0]!;
+    expect(detune.setValueAtTime.mock.calls.map(([value, time]) => [value, round(time)])).toEqual([
+      [0, 0.03],
+    ]);
+    expect(
+      detune.linearRampToValueAtTime.mock.calls.map(([value, time]) => [value, round(time)]),
+    ).toEqual([[200, 0.23]]);
+  });
+
+  it('slides from one note to the next as one sound (US-802)', () => {
+    const { engine, advance, sources, gains, round } = running();
+    void engine.playSteps([
+      { pitches: pitches('C4'), seconds: 0.5 },
+      { pitches: pitches('D4'), seconds: 0.5, slide: true },
+      { pitches: pitches('E4'), seconds: 0.5, slide: true },
+      { pitches: pitches('C4'), seconds: 0.5 },
+    ]);
+    advance(3);
+    // C4 is plucked once and glides to D4 and E4; the last C4 is a new note.
+    expect(sources).toHaveLength(2);
+    const { detune } = sources[0]!;
+    expect(
+      detune.linearRampToValueAtTime.mock.calls.map(([value, time]) => [value, round(time)]),
+    ).toEqual([
+      [200, 0.61],
+      [400, 1.11],
+    ]);
+    // It is let go only at the end of the last slide.
+    expect(round(gains[1]!.gain.setTargetAtTime.mock.calls[0]![1] as number)).toBe(1.53);
   });
 
   it('holds each note to the end of its step; the last one rings a little longer', () => {

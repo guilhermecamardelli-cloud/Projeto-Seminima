@@ -153,6 +153,7 @@ Base de tudo. Sem interface.
 
 **US-802 (R2.1, 3)** — Quero **ouvir cada exercício de técnica** e tocá-lo junto, no andamento que escolher.
 - CA: um botão toca o exercício no andamento inicial, com a marcação do passo atual na pauta e na tablatura (como nas sequências da US-310); posso subir o andamento até o alvo; o bend e o slide soam como uma subida de altura, não como duas notas separadas.
+- Feita na reta final (decisão 92): um botão Tocar e um controle deslizante de andamento, do inicial ao alvo, em cada exercício; o andamento fica travado enquanto toca. Sem metrônomo junto e sem repetir em laço, nesta primeira versão.
 
 ---
 
