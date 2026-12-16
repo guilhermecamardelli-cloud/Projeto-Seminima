@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { InstrumentDefinition } from '../core/instrument/index.ts';
 import { noteToString, parseNote, parsePitch } from '../core/pitch/index.ts';
 import type { ExerciseContext } from './exercise.ts';
-import { findNote, type FindNoteQuestion } from './find-note.ts';
+import { findNote, placeOfHeard, type FindNoteQuestion } from './find-note.ts';
 import { addAnswer, EMPTY_SCORE } from './session.ts';
 
 const guitar: InstrumentDefinition = {
@@ -94,6 +94,24 @@ describe('findNote.check', () => {
   it('tells which note was touched', () => {
     const { played } = findNote.check(question('A', 3), { string: 3, fret: 4 }, context(0));
     expect(noteToString(played)).toBe('B');
+  });
+});
+
+describe('placeOfHeard (US-403)', () => {
+  const a3 = question('A', 3);
+  it('finds the place that sounds the note played, on the string asked about', () => {
+    // A3 is MIDI 57, the 2nd fret of the G string (G3, 55).
+    expect(placeOfHeard(a3, 57, guitar)).toEqual({ string: 3, fret: 2 });
+    // A4 would be fret 14, past fret 12: the same note an octave down.
+    expect(placeOfHeard(a3, 69, guitar)).toEqual({ string: 3, fret: 2 });
+  });
+
+  it('takes the note in any octave, and a wrong note as the place where it would be', () => {
+    expect(findNote.check(a3, placeOfHeard(a3, 45, guitar), context(0)).correct).toBe(true);
+    expect(findNote.check(a3, placeOfHeard(a3, 81, guitar), context(0)).correct).toBe(true);
+    const wrong = findNote.check(a3, placeOfHeard(a3, 59, guitar), context(0));
+    expect(wrong.correct).toBe(false);
+    expect(noteToString(wrong.played)).toBe('B');
   });
 });
 

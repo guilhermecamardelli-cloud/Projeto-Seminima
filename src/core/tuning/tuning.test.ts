@@ -4,6 +4,7 @@ import { parsePitch, pitchToString } from '../pitch/index.ts';
 import {
   centsFrom,
   detectFrequency,
+  steadyNote,
   nearestPitch,
   readString,
   steadyFrequency,
@@ -152,5 +153,14 @@ describe('tuning a string', () => {
     expect(steadyFrequency([])).toBeUndefined();
     expect(steadyFrequency([110, 220, 109, 111, 55])).toBe(110);
     expect(steadyFrequency([100, 104])).toBe(102);
+  });
+});
+
+describe('steadyNote (US-403)', () => {
+  it('tells the note once the latest readings agree on it', () => {
+    expect(steadyNote([440, 441])).toBeUndefined();
+    expect(steadyNote([470, 440, 441, 439])).toBe(69);
+    // The pluck starts sharp: a reading a semitone above keeps it waiting.
+    expect(steadyNote([440, 466, 440])).toBeUndefined();
   });
 });

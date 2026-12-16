@@ -3,6 +3,7 @@ import type { AudioEngine } from '../../audio/index.ts';
 import type { InstrumentDefinition } from '../../core/instrument/index.ts';
 import type { NotationStyle } from '../../core/notation/index.ts';
 import type { PracticeExercise } from '../../lessons/practice.ts';
+import type { Microphone } from '../../platform/index.ts';
 import { t } from '../strings.ts';
 import type { DrillRecords } from './drill-player.tsx';
 import { ExercisePlayer } from './exercise-player.tsx';
@@ -17,12 +18,14 @@ interface PracticeViewProps extends DrillRecords {
   readonly onAnswer: (exerciseType: string, correct: boolean) => void;
   /** Math.random in the app; tests give a fixed sequence. */
   readonly random?: (() => number) | undefined;
+  /** To answer find-note by playing (US-403). */
+  readonly microphone?: Microphone | undefined;
 }
 
 /** The Practice tab (decision 28): the list of exercises, or the one being played. */
 export function PracticeView(props: PracticeViewProps) {
   const { exercises, instrument, notation, audio, onAnswer, random = Math.random } = props;
-  const { bestBpm, onGoodRound } = props;
+  const { bestBpm, onGoodRound, microphone } = props;
   const [chosenId, setChosenId] = useState<string>();
   const chosen = exercises.find(({ id }) => id === chosenId);
 
@@ -40,6 +43,7 @@ export function PracticeView(props: PracticeViewProps) {
         onAnswer={onAnswer}
         bestBpm={bestBpm}
         onGoodRound={onGoodRound}
+        microphone={microphone}
         onBack={() => setChosenId(undefined)}
         backText={t('practice.back')}
       />
