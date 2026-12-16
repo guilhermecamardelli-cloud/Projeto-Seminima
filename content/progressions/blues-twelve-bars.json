@@ -1,0 +1,21 @@
+{
+  "id": "blues-twelve-bars",
+  "order": 4,
+  "title": "Blues de 12 compassos",
+  "quality": "major",
+  "sevenths": false,
+  "chords": [
+    { "degree": 1, "type": "7" },
+    { "degree": 1, "type": "7" },
+    { "degree": 1, "type": "7" },
+    { "degree": 1, "type": "7" },
+    { "degree": 4, "type": "7" },
+    { "degree": 4, "type": "7" },
+    { "degree": 1, "type": "7" },
+    { "degree": 1, "type": "7" },
+    { "degree": 5, "type": "7" },
+    { "degree": 4, "type": "7" },
+    { "degree": 1, "type": "7" },
+    { "degree": 5, "type": "7" }
+  ]
+}

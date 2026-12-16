@@ -7,6 +7,7 @@ import { sameTuning, type InstrumentDefinition } from '../core/instrument/index.
 import { DEFAULT_NOTATION_STYLE } from '../core/notation/index.ts';
 import type { Curriculum } from '../lessons/lessons.ts';
 import type { PracticeExercise } from '../lessons/practice.ts';
+import type { Progression } from '../lessons/progressions.ts';
 import type { Technique } from '../lessons/techniques.ts';
 import type { FileService, Microphone } from '../platform/index.ts';
 import {
@@ -28,6 +29,7 @@ import styles from './app.module.css';
 import { FretboardExplorer } from './fretboard/fretboard-explorer.tsx';
 import type { SequenceLibrary } from './fretboard/saved-sequences.tsx';
 import { LessonsView } from './lessons/lessons-view.tsx';
+import { BackingTrack } from './practice/backing-track.tsx';
 import { MetronomePanel } from './metronome/metronome-panel.tsx';
 import { TunerPanel } from './tuner/tuner-panel.tsx';
 import { PracticeView } from './practice/practice-view.tsx';
@@ -56,6 +58,8 @@ interface AppProps {
   readonly createScore: CreateScoreRenderer;
   /** The library of techniques (US-801), from content/techniques. */
   readonly techniques: readonly Technique[];
+  /** The progressions of the backing track (US-404), from content/progressions. */
+  readonly progressions?: readonly Progression[] | undefined;
   /** Draws a score file the user opens (US-703). */
   readonly createFileScore: CreateFileScoreRenderer;
   /** Opens files from the device (US-703, ADR-0007). */
@@ -70,7 +74,7 @@ interface AppProps {
 export function App(props: AppProps) {
   const { instruments, voicings, practice, curriculum, audio, createScore, repository, start } =
     props;
-  const { createFileScore, files, microphone, techniques } = props;
+  const { createFileScore, files, microphone, techniques, progressions = [] } = props;
   const { progress, problem, update, replace } = useProgress(repository, start);
   const { settings } = progress;
   const theme = settings.theme ?? DEFAULT_THEME;
@@ -191,6 +195,7 @@ export function App(props: AppProps) {
                     audio={audio}
                     microphone={microphone}
                   />
+                  <BackingTrack progressions={progressions} audio={audio} notation={notation} />
                   <TechniqueLibrary
                     techniques={techniques}
                     instrument={instrument}
