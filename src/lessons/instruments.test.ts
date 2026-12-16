@@ -3,11 +3,13 @@ import {
   InvalidPositionError,
   pitchAt,
   positionsOf,
+  sameTuning,
   type InstrumentDefinition,
 } from '../core/instrument/index.ts';
 import { parsePitch, pitchToString } from '../core/pitch/index.ts';
 import { InvalidContentError } from './errors.ts';
 import { loadInstruments, parseInstrument } from './instruments.ts';
+import { loadVoicings } from './voicings.ts';
 
 const PATH = 'content/instruments/guitar-drop-d.json';
 
@@ -104,5 +106,24 @@ describe('the basses', () => {
     const ids = loadInstruments().map(({ id }) => id);
     expect(ids[0]).toBe('guitar-6-standard');
     expect(ids.slice(-2)).toEqual(['bass-5-standard', 'bass-4-standard']);
+  });
+});
+
+// US-202: the other tunings are guitars too, only with other open strings.
+describe.each([
+  ['guitar-6-drop-d', 'E4 B3 G3 D3 A2 D2'],
+  ['guitar-6-dadgad', 'D4 A3 G3 D3 A2 D2'],
+  ['guitar-6-half-step-down', 'Eb4 Bb3 Gb3 Db3 Ab2 Eb2'],
+])('%s', (id, tuning) => {
+  it('tunes its open strings', () => {
+    expect(loadInstrument(id).strings.map(({ open }) => pitchToString(open))).toEqual(
+      tuning.split(' '),
+    );
+  });
+
+  it('has no voicings of the standard tuning and does not count as it for the lessons', () => {
+    const instrument = loadInstrument(id);
+    expect(loadVoicings(loadInstruments()).some((v) => v.instruments.includes(id))).toBe(false);
+    expect(sameTuning(instrument, loadInstrument('guitar-6-standard'))).toBe(false);
   });
 });

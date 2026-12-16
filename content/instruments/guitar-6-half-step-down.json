@@ -1,0 +1,15 @@
+{
+  "id": "guitar-6-half-step-down",
+  "name": "Guitarra 6 cordas (meio tom abaixo)",
+  "family": "fretted",
+  "strings": [
+    { "index": 1, "open": "Eb4" },
+    { "index": 2, "open": "Bb3" },
+    { "index": 3, "open": "Gb3" },
+    { "index": 4, "open": "Db3" },
+    { "index": 5, "open": "Ab2" },
+    { "index": 6, "open": "Eb2" }
+  ],
+  "frets": 22,
+  "markers": [3, 5, 7, 9, 12, 15, 17, 19, 21]
+}
