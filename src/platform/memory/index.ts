@@ -1,6 +1,7 @@
 import type {
   Capabilities,
   FileService,
+  FileToSave,
   KeyValueStore,
   Microphone,
   MicrophoneInput,
@@ -38,15 +39,23 @@ function createInMemoryStore(): KeyValueStore {
 
 /**
  * A FileService for tests: each open() gives the next of `files`, and undefined (the user
- * cancelled) once they are over. `asked` keeps the extensions of every call.
+ * cancelled) once they are over. `asked` keeps the extensions of every call, `saved` every
+ * file saved.
  */
-export function createInMemoryFiles(
-  files: readonly PickedFile[],
-): FileService & { readonly asked: (readonly string[])[] } {
+export function createInMemoryFiles(files: readonly PickedFile[]): FileService & {
+  readonly asked: (readonly string[])[];
+  readonly saved: FileToSave[];
+} {
   const queue = [...files];
   const asked: (readonly string[])[] = [];
+  const saved: FileToSave[] = [];
   return {
     asked,
+    saved,
+    save: (file) => {
+      saved.push(file);
+      return Promise.resolve();
+    },
     open: (accept) => {
       asked.push(accept);
       return Promise.resolve(queue.shift());
