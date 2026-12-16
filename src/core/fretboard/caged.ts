@@ -36,20 +36,29 @@ export function moveVoicing(voicing: ChordVoicing, root: Note): ChordVoicing {
   };
 }
 
+/** The chord types the CAGED system covers: major (US-304) and minor (US-313). */
+export const CAGED_CHORD_TYPES = ['major', 'minor'] as const;
+export type CagedChordType = (typeof CAGED_CHORD_TYPES)[number];
+
+export function isCagedChordType(type: string): type is CagedChordType {
+  return (CAGED_CHORD_TYPES as readonly string[]).includes(type);
+}
+
 /**
- * The CAGED system for a major chord (US-304, decision 75): the open voicings of C, A, G, E and
- * D major, moved to the root, in order up the neck. A form is left out when the instrument has
- * no open voicing for it or the moved form does not fit.
+ * The CAGED system for a major or minor chord (US-304, US-313, decision 75): the open voicings
+ * of C, A, G, E and D of that type, moved to the root, in order up the neck. A form is left out
+ * when the instrument has no open voicing for it or the moved form does not fit.
  */
 export function cagedVoicings(
   voicings: readonly ChordVoicing[],
   instrument: InstrumentDefinition,
   root: Note,
+  type: CagedChordType = 'major',
 ): readonly CagedVoicing[] {
   return CAGED_FORMS.flatMap((form) => {
     const open = voicings.find(
       ({ chord, frets, instruments }) =>
-        chord.type === 'major' &&
+        chord.type === type &&
         noteToString(chord.root) === noteToString(parseNote(form)) &&
         instruments.includes(instrument.id) &&
         frets.some((fret) => fret === 0),

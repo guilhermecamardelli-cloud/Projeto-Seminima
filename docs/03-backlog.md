@@ -83,6 +83,7 @@ Base de tudo. Sem interface.
 
 **US-313 (R2.1, 3)** — Quero as **formas CAGED também nos acordes menores**, como já existem nos maiores (US-304).
 - CA: as digitações abertas de Cm e Gm entram em `content/voicings/`, com as notas conferidas pelo núcleo; o seletor "Forma (CAGED)" aparece também para acordes menores, com as formas C, A, G, E e D movidas para a tônica escolhida; acordes de outros tipos continuam sem o seletor.
+- Feita na reta final (decisão 91): Cm `x31013` e Gm `310033`, as formas mais comuns; o texto da forma diz a digitação aberta de origem ("a digitação aberta de Am").
 
 ---
 

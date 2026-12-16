@@ -16,11 +16,15 @@ const guitar: InstrumentDefinition = {
   markers: [],
 };
 
-/** Open major voicings, frets from string 1 on. */
-function open(root: string, frets: (number | null)[]): ChordVoicing {
+/** Open voicings, frets from string 1 on. */
+function open(
+  root: string,
+  frets: (number | null)[],
+  type: ChordVoicing['chord']['type'] = 'major',
+): ChordVoicing {
   return {
-    id: `${root.toLowerCase()}-major-open`,
-    chord: { root: parseNote(root), type: 'major' },
+    id: `${root.toLowerCase()}-${type}-open`,
+    chord: { root: parseNote(root), type },
     instruments: ['guitar'],
     frets,
     fingers: frets.map(() => null),
@@ -55,6 +59,25 @@ describe('cagedVoicings (US-304)', () => {
       forms.map(({ form, firstFret, lastFret }) => `${form} ${firstFret}-${lastFret}`),
     ).toEqual(['C 0-3', 'A 3-5', 'G 5-8', 'E 8-10', 'D 10-13']);
     for (const { voicing } of forms) {
+      expect(voicingNotes(guitar, voicing).length).toBeGreaterThan(0);
+    }
+  });
+
+  it('gives the five forms of a minor chord from the open minor voicings (US-313)', () => {
+    const minor = [
+      open('C', [3, 1, 0, 1, 3, null], 'minor'),
+      open('A', [0, 1, 2, 2, 0, null], 'minor'),
+      open('G', [3, 3, 0, 0, 1, 3], 'minor'),
+      open('E', [0, 0, 0, 2, 2, 0], 'minor'),
+      open('D', [1, 3, 2, 0, null, null], 'minor'),
+    ];
+    const forms = cagedVoicings([...voicings, ...minor], guitar, parseNote('A'), 'minor');
+    expect(
+      forms.map(({ form, firstFret, lastFret }) => `${form} ${firstFret}-${lastFret}`),
+    ).toEqual(['A 0-2', 'G 2-5', 'E 5-7', 'D 7-10', 'C 9-12']);
+    for (const { voicing } of forms) {
+      expect(voicing.chord.type).toBe('minor');
+      // Throws when a note is not in the minor chord.
       expect(voicingNotes(guitar, voicing).length).toBeGreaterThan(0);
     }
   });

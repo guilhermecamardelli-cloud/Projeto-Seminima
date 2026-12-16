@@ -19,10 +19,14 @@ describe('loadVoicings', () => {
   const voicings = loadVoicings(instruments);
 
   // Decision 29: the chords of the beginner curriculum.
-  it('has a voicing for each chord of the beginner curriculum', () => {
+  it('has a voicing for each chord of the beginner curriculum, and the CAGED minor forms', () => {
     const chords = voicings.map(({ chord }) => formatChord(chord, 'letters')).sort();
     expect(chords).toEqual(
-      ['C', 'A', 'G', 'E', 'D', 'F', 'Am', 'Em', 'Dm', 'A7', 'B7', 'C7', 'D7', 'E7', 'G7'].sort(),
+      [
+        ...['C', 'A', 'G', 'E', 'D', 'F', 'Am', 'Em', 'Dm', 'A7', 'B7', 'C7', 'D7', 'E7', 'G7'],
+        // US-313: the open C and G minor, so that the five CAGED forms exist for minor chords.
+        ...['Cm', 'Gm'],
+      ].sort(),
     );
   });
 
