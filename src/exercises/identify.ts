@@ -298,3 +298,10 @@ export const identifyChord: IdentifyExercise<ChordType> = identifyExercise({
     };
   },
 });
+
+/**
+ * The same questions by ear (US-604): the sound comes first and the neck only after the answer.
+ * Their own ids keep their answers apart in the statistics.
+ */
+export const earInterval: IdentifyExercise<string> = { ...identifyInterval, id: 'ear-interval' };
+export const earChord: IdentifyExercise<ChordType> = { ...identifyChord, id: 'ear-chord' };

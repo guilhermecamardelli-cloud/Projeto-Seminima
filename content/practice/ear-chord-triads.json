@@ -1,0 +1,7 @@
+{
+  "id": "ear-chord-triads",
+  "order": 12,
+  "title": "Ouvido: tríades",
+  "type": "ear-chord",
+  "params": { "pool": ["major", "minor", "diminished", "augmented"] }
+}

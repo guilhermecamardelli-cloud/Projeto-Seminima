@@ -134,6 +134,7 @@ Base de tudo. Sem interface.
 **US-603 (M, 3)** — Quero **treino com metrônomo** (ex.: escala em colcheias com BPM crescente) e registro do BPM máximo.
 - CA: o exercício define escala, figura, BPM inicial e incremento; o app toca o metrônomo e mostra a escala no braço; cada rodada tem um compasso de contagem e depois o tempo de subir e descer a escala uma vez, e então o metrônomo para sozinho (decisão 46); como o R1 não detecta notas, o usuário marca "consegui" ou "não consegui" a cada rodada; "consegui" sobe o BPM pelo incremento, "não consegui" encerra; o maior BPM com "consegui" é salvo em `bestBpm` por exercício; o motor do exercício não toca som (quem toca é a `ui/` via `AudioEngine`); testes do motor sem relógio real.
 **US-604 (R4, 8)** — Quero exercícios de **ouvido** (identificar intervalo/acorde pelo som).
+- Feita na reta final (decisão 95): os tipos `ear-interval` e `ear-chord` usam as perguntas de identificar intervalo e acorde, mas o som toca sozinho a cada pergunta e o braço só aparece depois da resposta; o botão Ouvir repete. Três exercícios em `content/practice/` (intervalos, tríades, acordes com sétima). As respostas contam no progresso com o tipo próprio, separadas das de identificar.
 
 ---
 
