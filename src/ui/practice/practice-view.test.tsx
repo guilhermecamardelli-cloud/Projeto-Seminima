@@ -62,7 +62,25 @@ describe('PracticeView', () => {
       'Acordes com sétima',
       'Treino com metrônomo: escala maior',
       'Treino com metrônomo: pentatônica menor',
+      'Ouvido: intervalos até a oitava',
+      'Ouvido: tríades',
+      'Ouvido: acordes com sétima',
     ]);
+  });
+
+  it('plays an ear question by itself and shows the neck only after the answer (US-604)', () => {
+    const { audio } = renderPractice();
+    start('Ouvido: tríades');
+    expect(screen.getByText('Que acorde você ouviu?')).toBeInTheDocument();
+    expect(audio.playTogether).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('region', { name: /Braço/ })).not.toBeInTheDocument();
+    const options = within(screen.getByRole('group', { name: 'Respostas' })).getAllByRole('button');
+    fireEvent.click(options[0]!);
+    expect(screen.getByRole('region', { name: /Braço/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Ouvir' }));
+    expect(audio.playTogether).toHaveBeenCalledTimes(2);
+    fireEvent.click(screen.getByRole('button', { name: 'Próxima' }));
+    expect(audio.playTogether).toHaveBeenCalledTimes(3);
   });
 
   it('asks for a note and offers only the frets of that string', () => {

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { AudioEngine } from '../../audio/index.ts';
 import type { FretPosition, InstrumentDefinition } from '../../core/instrument/index.ts';
 import { intervalToString, parseInterval } from '../../core/interval/index.ts';
@@ -11,6 +11,8 @@ import {
 import type { Note } from '../../core/pitch/index.ts';
 import {
   addAnswer,
+  earChord,
+  earInterval,
   EMPTY_SCORE,
   identifyChord,
   identifyInterval,
@@ -23,14 +25,16 @@ import { Fretboard, type NoteMark } from '../fretboard/fretboard.tsx';
 import { t, type StringKey } from '../strings.ts';
 import styles from './practice.module.css';
 
-/** The exercises of this player: every type but find-note. */
-export type IdentifySpec = Extract<ExerciseSpec, { type: `identify-${string}` }>;
+/** The exercises of this player: naming what is shown and heard, or only heard (US-604). */
+export type IdentifySpec = Extract<ExerciseSpec, { type: `identify-${string}` | `ear-${string}` }>;
 type IdentifyType = IdentifySpec['type'];
 
 const EXERCISES: Readonly<Record<IdentifyType, IdentifyExercise<string>>> = {
   'identify-interval': identifyInterval,
   'identify-scale': identifyScale,
   'identify-chord': identifyChord,
+  'ear-interval': earInterval,
+  'ear-chord': earChord,
 };
 
 /** How each type names its answers, in the user's language. */
@@ -38,6 +42,8 @@ const NAME_OF: Readonly<Record<IdentifyType, (name: string) => string>> = {
   'identify-interval': (name) => formatInterval(parseInterval(name)),
   'identify-scale': (name) => t(`scale.${name}` as StringKey),
   'identify-chord': (name) => t(`chord.${name}` as StringKey),
+  'ear-interval': (name) => formatInterval(parseInterval(name)),
+  'ear-chord': (name) => t(`chord.${name}` as StringKey),
 };
 
 /** The time each note of an interval or scale lasts, in seconds. */
@@ -66,11 +72,20 @@ export function IdentifyPlayer(props: IdentifyPlayerProps) {
   const [question, setQuestion] = useState(() => engine.generate(exercise.params, context));
   const [chosen, setChosen] = useState<string>();
   const [score, setScore] = useState(EMPTY_SCORE);
+  /** By ear (US-604): the question is the sound, and the neck shows only after the answer. */
+  const byEar = exercise.type.startsWith('ear-');
 
   function listen() {
     if (question.play === 'harmonic') audio.playTogether(question.sound);
     else void audio.playSequence(question.sound, SECONDS_PER_NOTE);
   }
+
+  // By ear, each question plays as it comes: the tap that brought it allows the sound.
+  useEffect(() => {
+    if (!byEar) return;
+    if (question.play === 'harmonic') audio.playTogether(question.sound);
+    else void audio.playSequence(question.sound, SECONDS_PER_NOTE);
+  }, [audio, byEar, question]);
 
   function choose(option: string) {
     if (chosen !== undefined) return;
@@ -101,7 +116,9 @@ export function IdentifyPlayer(props: IdentifyPlayerProps) {
         </p>
       </div>
       <p className={styles.instrument}>
-        {t('practice.instrument', { instrument: instrument.name })} {t('identify.hint')}
+        {byEar
+          ? t('ear.hint')
+          : `${t('practice.instrument', { instrument: instrument.name })} ${t('identify.hint')}`}
       </p>
       <div className={styles.question}>
         <p className={styles.prompt}>{t(`${exercise.type}.prompt`)}</p>
@@ -110,12 +127,14 @@ export function IdentifyPlayer(props: IdentifyPlayerProps) {
         </button>
       </div>
 
-      <Fretboard
-        instrument={instrument}
-        markFor={markFunction(question, answered, notation)}
-        centerFret={centerOf(question.shown.map(({ position }) => position))}
-        onPlay={(pitch) => audio.playTogether([pitch])}
-      />
+      {(!byEar || answered) && (
+        <Fretboard
+          instrument={instrument}
+          markFor={markFunction(question, answered, notation)}
+          centerFret={centerOf(question.shown.map(({ position }) => position))}
+          onPlay={(pitch) => audio.playTogether([pitch])}
+        />
+      )}
 
       <div role="group" aria-label={t('identify.options')} className={styles.options}>
         {question.options.map((option) => (

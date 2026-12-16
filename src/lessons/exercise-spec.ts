@@ -85,6 +85,8 @@ export const exerciseSchema = z.discriminatedUnion('type', [
   identifySchema('identify-interval', intervalName),
   identifySchema('identify-scale', z.enum(SCALE_TYPES)),
   identifySchema('identify-chord', z.enum(CHORD_TYPES)),
+  identifySchema('ear-interval', intervalName),
+  identifySchema('ear-chord', z.enum(CHORD_TYPES)),
   metronomeDrillSchema,
 ]);
 
