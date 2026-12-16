@@ -26,10 +26,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # Intel Mac: GitHub often has no Apple-chip Mac free (three runs cancelled after #127).
+          # It still builds both dmgs; the smoke test opens the Intel one, and the PO checks
+          # the Apple-chip one on their Mac.
           - name: Mac
-            os: macos-latest
+            os: macos-15-intel
             target: --mac
-            app: release/mac-arm64/Seminima.app/Contents/MacOS/Seminima
+            app: release/mac/Seminima.app/Contents/MacOS/Seminima
           - name: Windows
             os: windows-latest
             target: --win
