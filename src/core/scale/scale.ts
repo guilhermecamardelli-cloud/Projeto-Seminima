@@ -16,6 +16,9 @@ export const SCALE_TYPES = [
   'major-pentatonic',
   'minor-pentatonic',
   'blues',
+  'whole-tone',
+  'diminished-half-whole',
+  'diminished-whole-half',
 ] as const;
 
 export type ScaleType = (typeof SCALE_TYPES)[number];
@@ -40,6 +43,13 @@ export const SCALE_FORMULAS: Readonly<Record<ScaleType, ScaleFormula>> = {
   'minor-pentatonic': parseIntervals('P1 m3 P4 P5 m7'),
   // The blue note is a diminished 5th: A blues has Eb, not D#.
   blues: parseIntervals('P1 m3 P4 d5 P5 m7'),
+  // US-504: the symmetric scales. Whole tones only, spelled as over a 7(♭5) chord:
+  // C D E Gb Ab Bb. A spelling with A4, A5 and A6 would need triple sharps on some roots.
+  'whole-tone': parseIntervals('P1 M2 M3 d5 m6 m7'),
+  // Half step then whole step, over the dominant: G Ab Bb B C# D E F.
+  'diminished-half-whole': parseIntervals('P1 m2 m3 M3 A4 P5 M6 m7'),
+  // Whole step then half step, over the diminished chord: C D Eb F Gb Ab A B.
+  'diminished-whole-half': parseIntervals('P1 M2 m3 P4 d5 m6 M6 M7'),
 };
 
 /**

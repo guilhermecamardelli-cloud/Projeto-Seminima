@@ -1,0 +1,25 @@
+{
+  "id": "advanced-diminished",
+  "level": "advanced",
+  "module": 1,
+  "order": 31,
+  "title": "As duas escalas diminutas",
+  "goal": "Diferenciar a diminuta semitom-tom, do acorde dominante, da tom-semitom, do acorde diminuto.",
+  "prerequisites": ["advanced-whole-tone"],
+  "body": "markdown/advanced-diminished.md",
+  "visualization": {
+    "type": "scale",
+    "root": "G",
+    "scale": "diminished-half-whole",
+    "labels": "degree"
+  },
+  "exercises": [
+    {
+      "title": "Que escala?",
+      "type": "identify-scale",
+      "params": {
+        "pool": ["diminished-half-whole", "diminished-whole-half", "whole-tone", "harmonic-minor"]
+      }
+    }
+  ]
+}

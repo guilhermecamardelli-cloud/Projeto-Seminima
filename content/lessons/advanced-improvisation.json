@@ -1,0 +1,25 @@
+{
+  "id": "advanced-improvisation",
+  "level": "advanced",
+  "module": 3,
+  "order": 33,
+  "title": "Improvisar com notas-alvo",
+  "goal": "Improvisar sobre uma progressão mirando as notas dos acordes nos tempos fortes.",
+  "prerequisites": ["advanced-tritone-substitution", "intermediate-arpeggios-sevenths"],
+  "body": "markdown/advanced-improvisation.md",
+  "visualization": {
+    "type": "scale",
+    "root": "A",
+    "scale": "minor-pentatonic",
+    "labels": "degree"
+  },
+  "exercises": [
+    {
+      "title": "Que acorde você ouviu?",
+      "type": "ear-chord",
+      "params": {
+        "pool": ["major", "minor", "7", "m7"]
+      }
+    }
+  ]
+}
